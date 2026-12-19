@@ -1,0 +1,36 @@
+const cacheName='shikshapatri-kids-v5'
+const files=[...Array.from({length:212},(_,i)=>'scenes/'+(i+1)+'.webp'),'./','index.html','app.js','style.css','fonts.css','0.ttf','1.ttf','2.ttf','3.ttf','4.ttf','verses.json','icons.webp','story.webp','manifest.webmanifest','apple-touch-icon.png','icon-32.png','icon-192.png','icon-512.png']
+const paths=new Set(files.map(f=>new URL(f,self.registration.scope).pathname))
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(cacheName)
+  const reload=f=>new Request(f,{cache:'reload'})
+  await cache.addAll(files.slice(212).map(reload))
+  for(let i=0;i<212;i+=6){
+    await Promise.all(files.slice(i,Math.min(i+6,212)).map(f=>
+      cache.add(reload(f)).catch(()=>cache.add(f)).catch(()=>{})))
+  }
+  await self.skipWaiting()
+})()))
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for(const key of await caches.keys()){
+    if(key.startsWith('shikshapatri-kids-')&&key!==cacheName)await caches.delete(key)
+  }
+  await self.clients.claim()
+})()))
+self.addEventListener('fetch',event=>{
+  const req=event.request,url=new URL(req.url)
+  if(req.method!=='GET'||url.origin!==location.origin||!paths.has(url.pathname))return
+  event.respondWith((async()=>{
+    const cache=await caches.open(cacheName)
+    if(url.pathname.includes('/scenes/')){
+      const saved=await cache.match(url.pathname)
+      if(saved)return saved
+    }
+    try{
+      const res=await fetch(req)
+      if(res.ok&&!res.redirected) await cache.put(url.pathname,res.clone()).catch(()=>{})
+      if(res.status<500)return res
+    }catch{}
+    return (await cache.match(url.pathname))||Response.error()
+  })())
+})
