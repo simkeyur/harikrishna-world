@@ -1,5 +1,5 @@
-const cacheName='shikshapatri-kids-v19'
-const files=[...Array.from({length:212},(_,i)=>'scenes/'+(i+1)+'.webp'),'./','index.html','app.js','db.js','lib/sql-wasm.js','lib/sql-wasm.wasm','shikshapatri.db','style.css','fonts.css','0.ttf','1.ttf','2.ttf','3.ttf','4.ttf','icons.webp','story.webp','manifest.webmanifest','apple-touch-icon.png','icon-32.png','icon-192.png','icon-512.png']
+const cacheName='shikshapatri-kids-v24'
+const files=[...Array.from({length:212},(_,i)=>'scenes/'+(i+1)+'.webp'),'./','index.html','playlists.js','app.js','db.js','lib/sql-wasm.js','lib/sql-wasm.wasm','shikshapatri.db','style.css','fonts.css','0.ttf','1.ttf','2.ttf','3.ttf','4.ttf','icons.webp','story.webp','manifest.webmanifest','apple-touch-icon.png','icon-32.png','icon-192.png','icon-512.png']
 const paths=new Set(files.map(f=>new URL(f,self.registration.scope).pathname))
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(cacheName)

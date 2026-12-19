@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Harikrishna World",
   "short_name": "Harikrishna",
-  "description": "A joyful kids' Satsang world with Shikshapatri lessons, quizzes, and more coming soon.",
+  "description": "A joyful kids' Satsang world with Shikshapatri lessons, quizzes, and Bal Ghanshyam videos.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -14,7 +14,8 @@
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
   "shortcuts": [
-    {"name": "Shikshapatri", "url": "./#home"},
-    {"name": "Quiz", "url": "./#quiz"}
+    {"name": "Read", "url": "./#read"},
+    {"name": "Watch", "url": "./#watch"},
+    {"name": "Play", "url": "./#play"}
   ]
 }
