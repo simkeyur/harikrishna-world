@@ -12,7 +12,7 @@ nav a{display:flex;gap:8px;align-items:center}
 nav a:hover,.active,.minor{background:#e4f3e9;color:#17634a}
 svg{width:1.3em;height:1.3em;flex:none;vertical-align:middle}
 .brand,h1,h2,h3{font:800 1.65rem/1.12 'Baloo 2',Nunito,sans-serif;margin:0;letter-spacing:-.025em}
-.brand{gap:9px}.brand svg{width:46px;height:46px}.brand span b{color:#df6022}
+.brand{gap:9px}.brand svg{width:46px;height:46px}.brand span{display:flex;flex-direction:column;line-height:1.02}.brand span b{color:#df6022;font-size:.82em;letter-spacing:.01em}
 .lang{border-radius:40px;background:#f5f2e9;padding:4px}
 .lang button{font-size:.94rem;padding:8px 16px}
 .lang .on{color:white;background:#17634a}
@@ -147,7 +147,7 @@ html:lang(gu) .page p{line-height:1.75}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}nav a{padding:9px}nav{gap:2px}.brand{font-size:1.4rem}.lang button{padding:8px 12px}.intro p{max-width:90%}}
 @media(max-width:850px){header{flex-wrap:wrap;padding:14px 0}nav{order:3;width:100%;justify-content:center;gap:12px}nav a{padding:9px 15px}.hero:before{left:38%}.intro{padding:35px 0 38px 4%}.rows{grid-template-columns:1fr}.art{width:80px}.card{gap:10px}}
 @media(max-width:680px){.hero{display:flex;flex-direction:column;border-radius:24px}.hero:before{position:static;mask-image:linear-gradient(0deg,transparent,#000 20%);aspect-ratio:1.67;background-position:50% 36%}.intro{text-align:center;width:100%;padding:0 12px 30px;margin-top:-14px}h1,html:lang(gu) h1{font-size:clamp(2.1rem,9vw,3rem);line-height:1.12}h1 span{display:inline}.intro p{font-size:1.05rem;margin:10px auto 17px;max-width:310px}.cta{padding:11px 21px;font-size:1.05rem}.brand{font-size:1.19rem;gap:4px}.brand svg{width:34px;height:34px}.lang button{font-size:.87rem;padding:7px 10px}nav{gap:0;justify-content:space-around}nav a{font-size:.95rem;gap:5px;padding:9px}.grid{grid-template-columns:1fr;gap:12px}.card{padding:9px 15px;gap:18px}.title{margin:25px 0 14px}h2{font-size:1.65rem}.title a{font-size:.96rem}.page p{font-size:1.28rem}.page{padding:20px 5%}.minor{padding:10px 14px}.row{gap:10px;padding:14px}.row .art{width:52px}.reader{margin-top:12px}}
-@media(max-width:380px){nav svg{display:none}.brand span b{display:none}.lang button{padding:7px 8px}}
+@media(max-width:380px){nav svg{display:none}.lang button{padding:7px 8px}}
 @media(min-width:1000px){.hero:before{background-position:center 23%}}pre{overflow-wrap:anywhere}
 .brand img{width:44px;height:44px;border-radius:12px}
 #install{display:block;margin:0 auto 16px;min-height:44px}
@@ -156,14 +156,16 @@ dialog::backdrop{background:#0f322967;backdrop-filter:blur(6px)}
 nav a,.lang button,.brand,.minor,.cta{touch-action:manipulation}
 @media(max-width:1060px){
  html{scroll-padding-top:76px;scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom))}
- body{padding:0 env(safe-area-inset-right) calc(28px + env(safe-area-inset-bottom)) env(safe-area-inset-left);overflow-x:clip}
- header{position:sticky;top:0;z-index:25;width:100%;padding:calc(10px + env(safe-area-inset-top)) 4% 10px;flex-wrap:wrap;gap:4px;background:rgba(255,253,247,.96);border-bottom:1px solid #193e3514}
+ body{padding:0 env(safe-area-inset-right) calc(100px + env(safe-area-inset-bottom)) env(safe-area-inset-left);overflow-x:clip}
+ header{position:sticky;top:0;z-index:25;width:100%;padding:calc(10px + env(safe-area-inset-top)) 4% 10px;flex-wrap:nowrap;gap:4px;background:rgba(255,253,247,.96);border-bottom:1px solid #193e3514}
  body[data-view="read"] header{background:var(--topic-bg,#fffdf7)}
+ body[data-view="read"] nav{display:none}
  .brand img{width:38px;height:38px;border-radius:11px}
- nav{order:3;width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:4px}
- nav a{flex-direction:column;justify-content:center;gap:2px;padding:5px 0;font-size:.88rem;line-height:1.25;border-radius:16px}
- nav svg{display:block;width:23px;height:23px}
- nav a.active{color:#fff;background:linear-gradient(165deg,#238160,#10593f);box-shadow:0 2px 6px #174e3836,inset 0 1px 1px #ffffff69}
+ nav{position:fixed;z-index:30;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,460px);display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:6px;border:1px solid rgba(255,255,255,.88);border-radius:36px;background:rgba(255,255,250,.56);-webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%);box-shadow:0 10px 32px rgba(24,55,47,.18),0 2px 6px rgba(25,62,53,.10),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35)}
+ nav a{flex-direction:column;justify-content:center;gap:2px;padding:7px 0;min-height:56px;font-size:.86rem;line-height:1.2;white-space:nowrap;border-radius:30px;color:#214a3e;transition:background .18s,color .18s,transform .12s}
+ nav a:active{transform:scale(.95)}
+ nav svg{display:block;width:22px;height:22px}
+ nav a.active{color:#fff;background:linear-gradient(165deg,#248a66,#0f5c41);box-shadow:0 3px 10px rgba(17,78,56,.34),inset 0 1px 1px rgba(255,255,255,.55)}
  .lang button{min-height:38px}
  .page .art{width:100px}
  .actions a,.title a{display:inline-flex;align-items:center;min-height:44px}
@@ -178,9 +180,8 @@ nav a,.lang button,.brand,.minor,.cta{touch-action:manipulation}
  .row{overflow-wrap:anywhere}
 }
 @media(max-width:435px){
- .brand{font-size:1.13rem;gap:6px}
- .brand img{width:34px;height:34px}
- html:lang(gu) .brand span b{display:none}
+ .brand{font-size:1.18rem;gap:7px}
+ .brand img{width:36px;height:36px}
  .lang button{padding:6px 9px}
  .title{gap:6px}
  html:lang(gu) .title h2{font-size:1.35rem}
@@ -265,8 +266,8 @@ nav a,.lang button,.brand,.minor,.cta{touch-action:manipulation}
 }
 
 .collection-title{margin:24px 0 14px}
-.video-heading,.video-controls:not([hidden]),.movie div{display:flex;align-items:center;gap:8px}
-.video-heading,.movie div{justify-content:space-between}
+.video-heading,.video-controls:not([hidden]){display:flex;align-items:center;gap:8px}
+.video-heading{justify-content:space-between}
 .video-heading h2{margin:0}
 .video-heading a,.movie a{color:#17634a;font-size:.9rem;font-weight:800}
 .video-controls button{background:#e4f3e9;color:#17634a;border-radius:50%;width:40px;height:40px}
