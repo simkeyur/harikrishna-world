@@ -1,20 +1,20 @@
 {
-  "id":"./",
-  "name":"Shikshapatri for Kids",
-  "short_name":"Shikshapatri",
-  "description":"Read all 212 shlokas in simple English and Gujarati.",
-  "start_url":"./",
-  "scope":"./",
-  "display":"standalone",
-  "background_color":"#fffdf7",
-  "theme_color":"#fffdf7",
-  "icons":[
-    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
-    {"src":"icon-512.png","sizes":"512x512","type":"image/png"},
-    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  "id": "./",
+  "name": "Harikrishna World",
+  "short_name": "Harikrishna",
+  "description": "A joyful kids' Satsang world with Shikshapatri lessons, quizzes, and more coming soon.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffdf7",
+  "theme_color": "#fffdf7",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
-  "shortcuts":[
-    {"name":"All Shlokas","url":"./#all"},
-    {"name":"My Stars","url":"./#stars"}
+  "shortcuts": [
+    {"name": "Shikshapatri", "url": "./#home"},
+    {"name": "Quiz", "url": "./#quiz"}
   ]
 }

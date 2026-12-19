@@ -1,0 +1,8 @@
+.DS_Store
+*.bundle
+scenes/108.png
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+*.tmp
+__pycache__/

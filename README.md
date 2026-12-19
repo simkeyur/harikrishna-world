@@ -1,17 +1,17 @@
-# Shikshapatri for Kids
+# Harikrishna World
 
-A bilingual, illustrated progressive web app with 212 short lessons in English and Gujarati, the original Sanskrit shlokas, and stars saved on the reader's device.
-
-[Open the published app](https://shikshapatri-for-kids.featherylemon10.chatgpt.site)
+A joyful, bilingual (English & Gujarati) kids' Satsang progressive web app. The first live mini-app inside **Harikrishna World** is **Shikshapatri for Kids** — featuring all 212 illustrated shlokas, original Sanskrit verses and translations, and 12 interactive topic quizzes (150 questions) powered by local SQLite (`sql.js`) + IndexedDB.
 
 ## Run locally
 
 From this directory, run `python3 -m http.server 8000` and open <http://localhost:8000/>. No build step or package installation is required.
 
-## Maintain the reader
+## Project structure
 
-- `verses.json` contains one entry per shloka, ordered from 1 to 212.
-- `scenes/108.webp`, for example, is the illustration for shloka 108. Keep filenames aligned with verse numbers.
-- `app.js` contains the reader, topics, discussion questions and bilingual image descriptions.
-- `sw.js` caches assets for offline use. Bump the cache version when replacing images, and let the first online visit finish before testing offline.
-- Serve the repository root over HTTPS for installation and offline use outside localhost.
+- `index.html`, `style.css`, `app.js` — Harikrishna World hub, Shikshapatri reader, slider dock, and Quiz Mode.
+- `db.js` & `lib/sql-wasm.{js,wasm}` — offline SQLite runtime (`shikshapatri.db` for content/quizzes, IndexedDB-persisted `user.sqlite` for quiz attempts & stars).
+- `shikshapatri.db` — SQLite database holding `topics`, `shlokas`, `quizzes`, `quiz_questions`, `quiz_options`, and `quiz_responses` schema.
+- `scenes/1.webp`–`scenes/212.webp` — illustrations for all 212 shlokas.
+- `scripts/build_db.py` & `scripts/import_quizzes.py` — database rebuild and quiz import helpers.
+- `sw.js` — offline service worker (bump `cacheName` when replacing assets or images).
+- `firebase.json` & `.firebaserc` — Firebase Hosting config for `harikrishna-world`.
