@@ -29,39 +29,45 @@ function worldPage() {
    <a class="cta" href="#read">${book}${t('Start Reading', 'વાંચવાનું શરૂ કરીએ')}${arrow}</a>
   </div>
  </section>
+ <section class="world-section games" aria-labelledby="home-games">
+  <div class="video-heading">
+   <div><h2 id="home-games">${t('Play','રમીએ')}${sparkIcon}</h2>
+   <a href="#play">${t('All games','બધી રમતો')} →</a></div>
+   ${stripControls()}
+  </div>
+  <div class="world-apps game-cards game-strip">${gameCards(true)}</div>
+ </section>
  ${videoRow(playlists[0], true)}`
 }
 
 function activityPage(reading) {
-    const cards = reading ? [
+    if (!reading) return `<section class="world-section"><h2>${t('Play', 'રમીએ')}${sparkIcon}</h2>
+        <div class="world-apps game-cards">${gameCards()}</div></section>`
+    const cards = [
         ['#shikshapatri', 0, t('Shikshapatri', 'શિક્ષાપત્રી'), t('Read 212 illustrated shlokas.', 'ચિત્રો સાથે ૨૧૨ શ્લોકો વાંચીએ.')],
         ['', 5, t('Vachanamrut', 'વચનામૃત'), t('Discover Maharaj’s teachings.', 'મહારાજના ઉપદેશો સમજીએ.')],
         ['', 7, t('Bhagvatam', 'ભાગવતમ્'), t('Explore stories of Shri Krishna.', 'શ્રીકૃષ્ણની લીલાઓ માણીએ.')]
-    ] : [
-        ['#gems', 0, t('Harikrisha Gems', 'હરિકૃશા જેમ્સ'), t('Match little gems. Discover joyful moments.', 'રત્નો જોડીએ અને આનંદ માણીએ.')],
-        ['#quiz', 1, t('Quiz Time', 'ક્વિઝ રમીએ'), t('Answer questions and collect stars.', 'જવાબ આપીએ અને તારા મેળવીએ.')],
-        ['#memory', 2, t('Memory Match', 'જોડી શોધીએ'), t('Flip the cards and find matching pairs.', 'કાર્ડ ફેરવીને સરખી જોડી શોધીએ.')],
-        ['#puzzle', 3, t('Picture Puzzle', 'ચિત્ર જોડીએ'), t('Put the pieces together to reveal a scene.', 'ટુકડા જોડીને ચિત્ર બનાવીએ.')],
-        ['#shangar', 5, t('Shri Hari Shangar', 'શ્રી હરિ શણગાર'), t('Dress Maharaj and save your favorite darshan.', 'મહારાજને શણગારીએ અને મનપસંદ દર્શન સાચવીએ.')],
-        ['', 4, t('Word Hunt', 'શબ્દ શોધીએ'), t('Find hidden satsang words.', 'સત્સંગના છુપાયેલા શબ્દો શોધીએ.')]
     ]
-    return `<section class="world-section"><h2>${reading ? t('Read', 'વાંચીએ') : t('Play', 'રમીએ')}${sparkIcon}</h2>
- <div class="world-apps ${reading?'':'game-cards'}">${cards.map(([href, i, title, desc]) => {
-        if (href === '#shangar') return `<a class="shangar-card" href="#shangar"><img src="games/shangar/icon.webp" alt=""><div><h3>${title}</h3><p>${desc}</p></div>${nextIcon}</a>`
+    return `<section class="world-section"><h2>${t('Read', 'વાંચીએ')}${sparkIcon}</h2>
+ <div class="world-apps">${cards.map(([href, i, title, desc]) => {
         const tag = href ? 'a' : 'article'
-        return `<${tag} ${href==='#gems'?'class="gems-card"':''} ${href ? 'href="' + href + '"' : ''}>${art(i)}<div><h3>${title}</h3><p>${desc}</p>
+        return `<${tag} ${href ? 'href="' + href + '"' : ''}>${art(i)}<div><h3>${title}</h3><p>${desc}</p>
    ${href ? '' : '<small>' + t('Coming soon', 'ટૂંક સમયમાં') + '</small>'}</div>${href ? nextIcon : ''}</${tag}>`
     }).join('')}</div></section>`
+}
+
+function stripControls() {
+    return `<div class="video-controls">
+    <button aria-label="${t('Scroll left', 'ડાબે ખસેડો')}">${prevIcon}</button>
+    <button aria-label="${t('Scroll right', 'જમણે ખસેડો')}">${nextIcon}</button>
+   </div>`
 }
 
 function videoRow(list, featured = false) {
     return `<section class="world-section videos" data-playlist="${list.id}">
   <div class="video-heading"><div><h2>${esc(t(...list.title))}</h2>
    ${featured ? '<a href="#watch">Bal Ghanshyam Toons · ' + t('All playlists', 'બધી પ્લેલિસ્ટ') + ' →</a>' : ''}</div>
-   <div class="video-controls">
-    <button aria-label="${t('Scroll left', 'ડાબે ખસેડો')}">${prevIcon}</button>
-    <button aria-label="${t('Scroll right', 'જમણે ખસેડો')}">${nextIcon}</button>
-   </div>
+   ${stripControls()}
   </div>
   <div class="video-strip${list.shorts ? ' shorts' : ''}">${list.videos.map(([id, en, gu]) =>
         `<button data-video="${id}" title="${esc(t(en, gu))}"><span><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/${list.shorts ? 'oar2.jpg' : 'hqdefault.jpg'}"${list.shorts ? ` onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'}"` : ''}></span><b class="video-title">${esc(t(en, gu))}</b></button>`
@@ -104,33 +110,44 @@ function openVideo(button) {
     })
 }
 
-function mountVideos() {
-    document.querySelectorAll('.videos').forEach(row => {
-        const strip = row.querySelector('.video-strip')
+function mountCarousels() {
+    document.querySelectorAll('.games, .videos').forEach(row => {
+        const strip = row.querySelector('.game-strip, .video-strip')
         const [left, right] = row.querySelectorAll('.video-controls button')
         const update = () => {
             left.disabled = strip.scrollLeft <= 1
             right.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1
             left.parentElement.hidden = strip.clientWidth >= strip.scrollWidth - 1
         }
-        left.onclick = () => strip.scrollBy({ left: -strip.clientWidth * .85 })
-        right.onclick = () => strip.scrollBy({ left: strip.clientWidth * .85 })
-        strip.onscroll = update
-        strip.onclick = e => {
-            const button = e.target.closest('[data-video]')
-            if (button) openVideo(button)
+        const step = direction => {
+            if (!row.classList.contains('games')) return strip.scrollBy({left: direction * strip.clientWidth * .85})
+            const cards = [...strip.children]
+            const offsets = cards.map(card => card.offsetLeft - cards[0].offsetLeft)
+            const target = direction > 0
+                ? offsets.find(x => x > strip.scrollLeft + 1)
+                : offsets.reverse().find(x => x < strip.scrollLeft - 1)
+            if (target !== undefined) strip.scrollTo({left: target})
         }
-        strip.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.style.visibility = 'hidden' }, true)
+        left.onclick = () => step(-1)
+        right.onclick = () => step(1)
+        strip.onscroll = update
+        if (row.classList.contains('videos')) {
+            strip.onclick = e => {
+                const button = e.target.closest('[data-video]')
+                if (button) openVideo(button)
+            }
+            strip.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.style.visibility = 'hidden' }, true)
+        }
         strip.refreshControls = update
-        videoObserver.observe(strip)
-        strip.querySelectorAll('.video-title').forEach(title => videoObserver.observe(title))
+        stripObserver.observe(strip)
+        strip.querySelectorAll('.video-title').forEach(title => stripObserver.observe(title))
         update()
     })
 }
 function fadeTitle(title) {
     title.classList.toggle('overflowing', title.scrollWidth > title.clientWidth)
 }
-const videoObserver = new ResizeObserver(entries => {
+const stripObserver = new ResizeObserver(entries => {
     for (const { target } of entries) {
         if (target.matches('.video-title')) fadeTitle(target)
         else target.refreshControls()
@@ -145,12 +162,12 @@ function render() {
     MemoryMatch.unmount()
     PicturePuzzle.unmount()
     ShriHariShangar.unmount()
-    videoObserver.disconnect()
+    stripObserver.disconnect()
     $('dialog.movie')?.close()
     let [view, id] = location.hash.slice(1).split('/'), k = +id
     if (view === 'read' && !id) view = 'library'
     if (view === 'stars') { view = 'quiz'; id = undefined; k = 0 }
-    if (!['shangar', 'puzzle', 'memory', 'gems', 'library', 'home', 'play', 'watch', 'shikshapatri', 'quiz', 'all', 'topic', 'read'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && !quizzes.find(q => q.id === k))) view = 'home'
+    if (![...gameList().map(([id]) => id), 'library', 'home', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && !quizzes.find(q => q.id === k))) view = 'home'
     const isQuizPlay = view === 'quiz' && !!id && k > 0
     document.documentElement.lang = lang ? 'gu' : 'en'
     document.body.dataset.view = isQuizPlay ? 'quiz-play' : view
@@ -165,10 +182,13 @@ function render() {
     if (view === 'home' || view === 'watch') {
         activeQuiz = null
         main.innerHTML = view === 'home' ? worldPage() : '<div class="title"><h2>' + t('Watch', 'નિહાળીએ') + '</h2><small>Bal Ghanshyam Toons</small></div>' + playlists.map(list => videoRow(list)).join('')
-        mountVideos()
+        mountCarousels()
     } else if (view === 'library' || view === 'play') {
         activeQuiz = null
         main.innerHTML = activityPage(view === 'library')
+    } else if (view === 'words') {
+        activeQuiz = null
+        WordHunt.mount(main)
     } else if (view === 'shangar') {
         activeQuiz = null
         ShriHariShangar.mount(main)
@@ -416,7 +436,7 @@ function setupNav(view) {
         ['read', book, t('Read', 'વાંચીએ')],
         ['watch', watch, t('Watch', 'નિહાળીએ')]
     ]
-    const section = ['quiz','gems','memory','puzzle','shangar'].includes(view) ? 'play' : ['library', 'shikshapatri', 'topic', 'all'].includes(view) ? 'read' : view
+    const section = gameList().some(([id]) => id === view) ? 'play' : ['library', 'shikshapatri', 'topic', 'all'].includes(view) ? 'read' : view
     nav.innerHTML = tabs.map(([route, icon, name]) => {
         const active = section === route
         return '<a href="#' + route + '" ' + (active ? 'class="active" aria-current="page"' : '') + '>' + icon + '<span>' + name + '</span></a>'

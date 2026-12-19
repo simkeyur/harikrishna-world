@@ -1,5 +1,3 @@
-.world-apps .shangar-card{background:linear-gradient(120deg,#fff1bf,#ffdbce);color:#82451a}
-.shangar-card img{width:21%;max-width:100px;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 3px 3px #6b37062b)}
 .shangar{display:grid;grid-template-columns:minmax(240px,365px) minmax(340px,460px);gap:clamp(16px,3vw,36px);justify-content:center;align-items:start;margin:0 auto 24px}
 .shrine{position:sticky;top:80px;justify-self:center;position:sticky;width:min(100%,41svh);border-radius:24px;overflow:hidden;box-shadow:0 0 0 3px #fad78e,0 6px 0 #cb924b,0 15px 35px #92541925}
 .shrine canvas,.sh-darshan canvas,.sh-looks canvas{display:block;width:100%;height:auto}

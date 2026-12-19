@@ -48,7 +48,7 @@
 .gems-dialog-actions button{font-size:.95rem}
 .gems-result-icon{font-size:3rem;color:#dfab43;line-height:1;margin-bottom:18px}
 .gems-earned{display:block;color:#dfaa31;font-size:2rem;letter-spacing:.15em;margin-bottom:14px}
-.gems-card{background:linear-gradient(115deg,#f8e8b4,#e4efd8)!important}
+.world-apps .game-gems{background:linear-gradient(115deg,#f8e8b4,#e4efd8)}
 @keyframes gemGather{to{opacity:0;transform:translateY(-14px) scale(.8)}}
 @keyframes gemHint{50%{box-shadow:0 0 0 3px #fff,0 0 13px #e4b736;transform:translateY(-2px)}}
 @media(prefers-reduced-motion:no-preference){.gem-collect{animation:gemGather .24s ease-in forwards}.gem-hint{animation:gemHint 1s ease-in-out infinite}}
@@ -62,10 +62,10 @@
  mix-blend-mode:normal;clip-path:none;filter:drop-shadow(0 3px 2px #89491424)
 }
 .world-apps.game-cards .art{background-position:var(--x) var(--y)}
-.world-apps.game-cards a:nth-child(2){background:#f1e7ff;color:#5d3886}
-.world-apps.game-cards a:nth-child(3){background:#def5ee;color:#115a43}
-.world-apps.game-cards a:nth-child(4){background:#ffe5ed;color:#8c345e}
-.world-apps.game-cards article:last-child{background:#e5effc;color:#304c76}
+.world-apps.game-cards .game-quiz{background:#f1e7ff;color:#5d3886}
+.world-apps.game-cards .game-memory{background:#def5ee;color:#115a43}
+.world-apps.game-cards .game-puzzle{background:#ffe5ed;color:#8c345e}
+.world-apps.game-cards .game-words{background:#e5effc;color:#304c76}
 .gem-bulb{display:inline-block;width:1.55em;aspect-ratio:1;vertical-align:middle;background-position:50% 100%}
 .gems-result-icon{width:86px;aspect-ratio:1;margin:0 auto 15px;background-position:0 100%}
 .gem-prism{display:block;width:100%;aspect-ratio:1;background-position:100% 50%}
