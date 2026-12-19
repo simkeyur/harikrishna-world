@@ -8,6 +8,8 @@
       "*.bundle",
       "scenes/108.png",
       "scripts/**",
+      "generated_images/**",
+      "context/**",
       "README.md",
       "verses.json"
     ],

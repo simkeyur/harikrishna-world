@@ -6,3 +6,5 @@ firebase-debug.log
 firebase-debug.*.log
 *.tmp
 __pycache__/
+
+/generated_images/

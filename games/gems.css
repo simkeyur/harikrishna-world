@@ -1,0 +1,98 @@
+.gems-game{max-width:520px;margin:0 auto;padding-bottom:38px}
+#gems-sound{margin:0 10px 0 auto;font-size:.8rem;padding:8px 10px}
+.gems-panel{padding:22px;background:linear-gradient(160deg,#f8f4df,#f0eddb);border:1px solid #fff;border-radius:30px;box-shadow:0 18px 55px #334b2710,inset 0 1px 0 #fff;position:relative}
+.gems-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.gems-panel-head>div>span{font-size:.65rem;font-weight:900;letter-spacing:.15em;color:#869075}
+.gems-panel-head h2{font-size:1.9rem;margin-top:4px}
+.gems-moves{display:flex;align-items:center;gap:9px;background:#fff9;border-radius:16px;padding:8px 12px}
+.gems-moves b{font:800 2rem/1 'Baloo 2',sans-serif;color:#ce7729}
+.gems-moves span{font-size:.7rem;max-width:34px;line-height:1.2;font-weight:800;color:#75816e}
+.gems-goals{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.gems-goal{display:flex;gap:7px;align-items:center;border-radius:14px;background:#fff9;padding:6px 9px;flex:1;min-width:0}
+.gems-goal>span{display:block;flex:none;width:34px;height:36px;overflow:hidden;border-radius:10px}
+.gems-goal svg{width:100%;height:100%}
+.gems-goal b,.gems-score b{display:block;font-size:.88rem;white-space:nowrap}
+.gems-goal small,.gems-score small{display:block;font-size:.65rem;margin:0;line-height:1.4;color:#6d7d71}
+.gems-score{text-align:right;margin-left:auto}
+.gems-board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:9px;background:#d9e2cf;border:1px solid #c7d3be;border-radius:20px;box-shadow:inset 0 2px 6px #244a3614;touch-action:none;user-select:none;-webkit-user-select:none}
+.gem{position:relative;width:100%;aspect-ratio:1;padding:5%;border-radius:22%;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #fff8;box-shadow:0 3px 0 #24422c20,inset 0 2px 0 #ffffffa6;transition:transform .16s,box-shadow .16s;background:linear-gradient(145deg,#fff3c7,#f5cd73);touch-action:none}
+.gem-1{background:linear-gradient(145deg,#def4ff,#92cbe6)}
+.gem-2{background:linear-gradient(145deg,#ffe4d4,#eeb082)}
+.gem-3{background:linear-gradient(145deg,#edffde,#b8d59a)}
+.gem-4{background:linear-gradient(145deg,#ffe1f1,#d9a6cf)}
+.gem svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 1px #0002);pointer-events:none}
+.gem-portrait{display:block;width:100%;height:100%;position:relative;overflow:hidden;border-radius:22%;pointer-events:none}
+.gem-portrait img{position:absolute;width:168%;max-width:none;height:auto;left:-34%;top:-8%;pointer-events:none}
+.gem-special{outline:2px solid #fff;outline-offset:-5px}
+.gem i{position:absolute;bottom:0;right:0;font-size:1rem;line-height:1.15;background:#fffdf2e6;border-radius:8px 0 0 0;padding:0 3px;font-weight:900;font-style:normal;color:#266654}
+.gem-rainbow{font-size:2rem;line-height:1;color:white;text-shadow:0 2px 2px #714aa0}
+.gem.gem--1{background:conic-gradient(#f5bf67,#f395b9,#b99cdd,#8dd9e2,#a5db92,#f5bf67)}
+.gem:focus-visible{outline:3px solid #1c614c;outline-offset:1px;z-index:2}
+.gem-selected{transform:translateY(-2px);outline:3px solid #286a50;z-index:1;box-shadow:0 0 0 4px #fff8}
+.gems-bottom{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:14px}
+.gems-bottom .minor{font-size:.78rem;padding:7px 10px;white-space:nowrap;background:#fff9}
+.gems-message{font-size:.72rem;text-align:center;color:#69816e;line-height:1.35;margin:0}
+.gems-journey{max-width:1040px;margin:40px auto 0;border-top:1px solid #e0e2d5;padding-top:24px}
+.gems-journey h2{font-size:1.4rem}
+.gems-journey p{font-size:.85rem;color:#718076;margin:5px 0 18px}
+.gems-levels{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.gems-levels button{border-radius:17px;background:#eff1e5;padding:10px 3px;box-shadow:0 2px 0 #d6ddc7;color:#2c604b}
+.gems-levels button b{font-size:1.25rem;display:block}
+.gems-levels small{font-size:.68rem;margin:0;color:#c18b35}
+.gems-levels button.current{background:#27644e;color:#fff;box-shadow:0 3px 0 #174432}
+.gems-levels button:disabled{opacity:.45;cursor:default}
+.gems-dialog{text-align:center;max-width:420px;width:90vw;padding:30px}
+.gems-dialog h2{font-size:1.9rem}
+.gems-dialog p{color:#718076;font-size:1rem}
+.gems-dialog-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:24px}
+.gems-dialog-actions button{font-size:.95rem}
+.gems-result-icon{font-size:3rem;color:#dfab43;line-height:1;margin-bottom:18px}
+.gems-earned{display:block;color:#dfaa31;font-size:2rem;letter-spacing:.15em;margin-bottom:14px}
+.gems-card{background:linear-gradient(115deg,#f8e8b4,#e4efd8)!important}
+@keyframes gemGather{to{opacity:0;transform:translateY(-14px) scale(.8)}}
+@keyframes gemHint{50%{box-shadow:0 0 0 3px #fff,0 0 13px #e4b736;transform:translateY(-2px)}}
+@media(prefers-reduced-motion:no-preference){.gem-collect{animation:gemGather .24s ease-in forwards}.gem-hint{animation:gemHint 1s ease-in-out infinite}}
+@media(prefers-reduced-motion:reduce){.gem-collect{opacity:.25}.gem-hint{outline:3px solid #f2bc47}.gem{transition:none}}
+@media(max-width:760px){.gems-panel{padding:14px;border-radius:24px}.gems-journey{max-width:510px;margin-top:26px}.gems-levels{grid-template-columns:repeat(5,1fr);gap:9px}.gems-goals{gap:6px}.gems-goal{padding:5px 6px;gap:5px}.gems-board{gap:4px;padding:7px}.gems-goal>span{width:29px;height:33px}.gems-goal small{font-size:.62rem}.gems-goal b{font-size:.8rem}}
+@media(max-width:360px){.gems-panel{padding:10px}.gems-score{display:none}.gems-bottom{gap:4px}.gems-bottom .minor{padding:7px}.gem{border-radius:9px}.gems-board{gap:3px}}
+
+/* The menu atlas has three columns. The four character portraits use two. */
+.world-apps.game-cards .art,.gem-bulb,.gems-result-icon,.gem-prism{
+ background-image:url(play.webp);background-size:300% 300%;background-repeat:no-repeat;
+ mix-blend-mode:normal;clip-path:none;filter:drop-shadow(0 3px 2px #89491424)
+}
+.world-apps.game-cards .art{background-position:var(--x) var(--y)}
+.world-apps.game-cards a:nth-child(2){background:#f1e7ff;color:#5d3886}
+.world-apps.game-cards a:nth-child(3){background:#def5ee;color:#115a43}
+.world-apps.game-cards a:nth-child(4){background:#ffe5ed;color:#8c345e}
+.world-apps.game-cards article:last-child{background:#e5effc;color:#304c76}
+.gem-bulb{display:inline-block;width:1.55em;aspect-ratio:1;vertical-align:middle;background-position:50% 100%}
+.gems-result-icon{width:86px;aspect-ratio:1;margin:0 auto 15px;background-position:0 100%}
+.gem-prism{display:block;width:100%;aspect-ratio:1;background-position:100% 50%}
+.gem-picture{display:block;width:100%;aspect-ratio:1;background:url(gems.webp) 0 0/200% 200% no-repeat;pointer-events:none;filter:drop-shadow(0 2px 1px #41221338)}
+.picture-2{background-position:100% 0}
+.picture-3{background-position:0 100%}
+.picture-4{background-position:100% 100%}
+.gems-panel{background:radial-gradient(ellipse at 85% 0,#ffedb2,transparent 42%),linear-gradient(150deg,#fff9e7,#e6f4dc);box-shadow:0 6px 0 #d9e3c5,0 17px 39px #3454211c,inset 0 2px 0 white}
+.gems-board{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(150deg,#5f9b79,#347960 60%,#27634f);border:2px solid #fdf7cf;box-shadow:0 3px 0 #acba8a,inset 0 3px 7px #19453780,0 0 0 2px #d4bf72}
+.gem{min-width:0;min-height:0;padding:3%;box-shadow:inset 0 2px 0 #fff9,inset 0 -3px 2px #73351b21,0 2px 1px #132e284f}
+.gem-1{background:linear-gradient(155deg,#e5fbff,#76c9ff)}
+.gem-2{background:linear-gradient(155deg,#ffebcb,#ff996f)}
+.gem-3{background:linear-gradient(155deg,#e3ffd7,#84e3ae)}
+.gem-4{background:linear-gradient(155deg,#fce7ff,#d3a2f8)}
+.gem-selected,.gem-hint{outline:2px solid #ffed72;outline-offset:-2px}
+.gem-collect:after{content:'✦';position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:1.6rem;text-shadow:0 0 7px #ffe876;pointer-events:none}
+.gem-portrait{height:auto;aspect-ratio:1}
+.gems-goal>span{align-content:center}
+.gems-board[aria-busy=true] .gem{transition:none}
+@media(prefers-reduced-motion:no-preference){
+ .game-cards a .art{transition:transform .2s ease}
+ .game-cards a:is(:hover,:focus-visible) .art{transform:translateY(-3px) rotate(-4deg)}
+}
+
+@media(max-width:420px){
+ .gems-panel-head{flex-wrap:wrap;gap:4px}
+ .gems-panel-head>div>span{letter-spacing:0}
+ #gems-sound{font-size:.72rem;padding:6px;margin-right:0}
+ .gems-moves{padding:6px;gap:4px}
+}

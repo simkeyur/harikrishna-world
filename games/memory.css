@@ -1,0 +1,32 @@
+.game-menu{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:8px 0 20px;font-size:1rem;font-weight:800;color:#164e3c}
+.game-menu a{display:inline-flex;align-items:center;gap:4px;min-height:42px;padding:7px 12px;border-radius:22px;background:#e4f3e9;color:#17634a}
+.game-menu a:hover{background:#cfebdc}
+.game-menu svg{width:1em;height:1em}
+.game-menu>svg{color:#81998a}
+.game-menu strong{font-size:1.18rem;line-height:1.35}
+.memory-panel{max-width:520px;margin:0 auto 32px;border-radius:28px;padding:clamp(12px,3vw,22px);text-align:center;background:radial-gradient(ellipse at right top,#fff0bb,transparent 52%),linear-gradient(155deg,#fff8df,#e1f2e5);border:1px solid #fff;box-shadow:0 5px 0 #d4e0c0,0 16px 32px #28462618}
+.memory-sizes,.memory-stats{display:grid;grid-template-columns:repeat(3,1fr)}
+.memory-sizes{background:#fff9;padding:4px;border-radius:30px}
+.memory-sizes button{border-radius:26px;min-height:40px;font-size:.95rem;font-weight:800;touch-action:manipulation}
+.memory-sizes [aria-pressed=true]{background:#17634a;color:white;box-shadow:0 2px 4px #17563c33}
+.memory-stats{margin:16px 0;color:#536e60;font-size:.85rem;font-weight:800}
+.memory-stats div+div{border-left:1px solid #384d3026}
+.memory-stats b{display:block;color:#164e3c;font-size:1.45rem;line-height:1.25}
+.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1vw,11px);perspective:1100px}
+.memory-card{position:relative;aspect-ratio:1;padding:0;touch-action:manipulation;border-radius:18%;-webkit-tap-highlight-color:transparent}
+.memory-card:focus-visible{outline:3px solid #a95016;outline-offset:2px}
+.memory-inner,.memory-back,.memory-face{position:absolute;inset:0;border-radius:inherit}
+.memory-inner{transform-style:preserve-3d;transition:transform .36s ease-in-out}
+.memory-back,.memory-face{display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 3px 0 #18504a40,inset 0 1px 3px #fff9}
+.memory-back{background:radial-gradient(circle at 40% 24%,#39b9ac,#087f79 62%,#156360);color:#ffdf79;border:2px solid #f4ca68;font-size:clamp(1.6rem,8vw,3rem);text-shadow:0 2px 0 #be7627,0 3px 6px #174c44}
+.memory-back:after{content:'';position:absolute;inset:6%;border:1px solid #fff4b989;border-radius:inherit}
+.memory-face{transform:rotateY(180deg);border:2px solid #e8b44b;background:#fff9e6}
+.memory-face .gem-picture{width:86%}
+.memory-face .memory-art{background-image:url(memory.webp)}
+.memory-card.open .memory-inner{transform:rotateY(180deg)}
+.memory-card.found .memory-face{background:#d8f5d9;border-color:#6fb887}
+.memory-card.found .memory-face:after{content:'✓';position:absolute;bottom:2%;right:2%;width:1.45em;line-height:1.45;border-radius:50%;color:white;background:#157855;font-weight:900;font-size:.85rem}
+.memory-status{margin:18px 0 12px;font-weight:800;font-size:1rem}
+.memory-reset{min-height:44px;background:#fffdf7;font-size:.92rem}
+@media(prefers-reduced-motion:reduce){.memory-inner{transition:none}}
+@media(max-width:480px){.game-menu{margin:10px 0 14px;font-size:.88rem}.game-menu strong{font-size:1rem}.game-menu a{padding:6px 10px}.memory-sizes button{font-size:.85rem}}
