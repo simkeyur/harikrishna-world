@@ -364,6 +364,16 @@ body:has(.movie[open]){overflow:hidden}
 
 /* Installed app: let the bottom bars hug the screen's rounded corners */
 @media(display-mode:standalone) and (max-width:1060px){
- nav,#slider-dock{bottom:max(6px,calc(env(safe-area-inset-bottom) - 22px));width:calc(100vw - 16px);max-width:520px;border-radius:44px}
+ nav,#slider-dock{bottom:max(14px,calc(env(safe-area-inset-bottom) - 8px));width:calc(100vw - 16px);max-width:520px;border-radius:44px}
  nav a{border-radius:38px}
 }
+
+/* Shikshapatri slider dock: same glass and height as the bottom nav */
+#slider-dock{min-height:70px;padding:6px 8px;border:1px solid rgba(255,255,255,.88);border-radius:36px;
+ background:rgba(255,255,250,.56);-webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%);
+ box-shadow:0 10px 32px rgba(24,55,47,.18),0 2px 6px rgba(25,62,53,.10),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35)}
+.dock-btn{width:56px;height:56px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(24,55,47,.10),inset 0 1px 1px #fff}
+.dock-btn:hover:not(:disabled){background:rgba(255,255,255,.85)}
+.dock-btn.dock-next{background:linear-gradient(165deg,#f07a3a,#d9561a);border-color:rgba(255,255,255,.55);box-shadow:0 3px 10px rgba(185,70,16,.32),inset 0 1px 1px rgba(255,255,255,.55)}
+.dock-btn.dock-next:hover:not(:disabled){background:linear-gradient(165deg,#e86c2c,#c94c12)}
+#shloka-slider{background:linear-gradient(90deg,#17634a var(--pct,0%),rgba(23,99,74,.16) var(--pct,0%))}
