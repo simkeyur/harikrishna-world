@@ -32,9 +32,11 @@ def row(i, lang):
 
 sections = []
 for n, s in enumerate(json.load(open(os.path.join(src, 'assets', 'chapter-mappings.json'), encoding='utf-8')), 1):
-    img = Image.open(os.path.join(src, s['image'])).convert('RGB')
-    img.thumbnail((900, 900))
-    img.save(os.path.join(out, 'img', f'{n}.webp'), quality=78)
+    img_src = os.path.join(src, s['image'])
+    if os.path.exists(img_src):
+        img = Image.open(img_src).convert('RGB')
+        img.thumbnail((900, 900))
+        img.save(os.path.join(out, 'img', f'{n}.webp'), quality=78)
     items = []
     for i in s['vachanamruts']:
         en, gu = row(i, 'english'), row(i, 'gujarati')
