@@ -334,13 +334,17 @@ body:has(.movie[open]){overflow:hidden}
 
 /* Kid-friendly home */
 .world-actions{display:flex;gap:12px;flex-wrap:wrap}
-.kid-btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:22px;color:white;font-weight:800;font-size:1.15rem;touch-action:manipulation;transition:transform .15s ease}
+.kid-btn{--tint:255,255,255;--ink:#214a3e;display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:22px;color:var(--ink);font-weight:800;font-size:1.15rem;touch-action:manipulation;transition:transform .15s ease,background .15s;
+ background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(var(--tint),.16));
+ border:1px solid rgba(255,255,255,.95);
+ -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+ box-shadow:0 8px 22px rgba(var(--tint),.16),0 1px 3px rgba(40,50,40,.08),inset 0 1px 1px #fff,inset 0 -1px 1px rgba(var(--tint),.12)}
 .kid-btn svg{width:1.45em;height:1.45em}
-.kid-play{background:#e9601c;box-shadow:0 5px #b94610}
-.kid-read{background:#177154;box-shadow:0 5px #0d4d39}
-.kid-watch{background:#3566c8;box-shadow:0 5px #22468f}
-.kid-btn:is(:hover,:focus-visible){filter:brightness(1.07)}
-.kid-btn:active{transform:translateY(4px);box-shadow:0 1px rgba(0,0,0,.25)}
+.kid-play{--tint:220,92,30;--ink:#a8430f}
+.kid-read{--tint:23,113,84;--ink:#11624a}
+.kid-watch{--tint:53,102,200;--ink:#2c56a8}
+.kid-btn:is(:hover,:focus-visible){background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(var(--tint),.24))}
+.kid-btn:active{transform:scale(.96)}
 .game-strip a{transition:transform .15s ease}
 .game-strip a:active{transform:scale(.96)}
 @media(prefers-reduced-motion:no-preference){
@@ -356,4 +360,10 @@ body:has(.movie[open]){overflow:hidden}
  .game-cards.game-strip .game-shangar{flex-basis:78%}
  .game-strip a:not(.game-shangar){flex-basis:150px}
  .game-strip .art{width:84px}
+}
+
+/* Installed app: let the bottom bars hug the screen's rounded corners */
+@media(display-mode:standalone) and (max-width:1060px){
+ nav,#slider-dock{bottom:max(6px,calc(env(safe-area-inset-bottom) - 22px));width:calc(100vw - 16px);max-width:520px;border-radius:44px}
+ nav a{border-radius:38px}
 }
