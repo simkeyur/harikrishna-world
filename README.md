@@ -70,3 +70,11 @@ Content is from gitagyan.in. Rebuild with `python3 scripts/build_bhagvatam.py pa
 Top-level pages (Home, Play, Read, Watch, Settings) are the five tabs in the bottom dock on phones and in the header on desktop. Every page below them shows a thin sticky bar under the header with one back button to its parent page and the page title. Pages set it with `setSubnav({back, label, title})` (games through `gameMenu()`).
 
 Settings (`#settings`) holds language, appearance (Automatic follows the device, Light, Dark) and Add to Home Screen. Dark mode is `html[data-theme=dark]`; a small inline script in `index.html` applies it before the page draws. Game boards keep their bright colours in dark mode.
+
+## Word Hunt
+
+Open Play > Word Hunt (`#words`). Each theme has five words on a 7 × 7 board. Mandir uses rows and columns. Shangar adds diagonals, and Bhakti allows both downward diagonal directions. Gujarati tiles keep vowel signs and joined letters together.
+
+Drag across a word or tap its two ends in either order. Use arrow keys to move, Enter or Space to select, and Escape to cancel. Hint shows the first tile, then the full word. Shuffle starts a fresh board for the current theme. The browser saves progress separately for each language and theme.
+
+Run `node scripts/test_words.cjs` for board, interaction, persistence and game list checks.

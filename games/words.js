@@ -111,7 +111,7 @@ const WordHunt = (() => {
             function progress(message) {
                 find('.hunt-head b').textContent = n(found.length)+' / '+n(words.length)
                 found.forEach(id => {
-                    list.children[id].textContent = '✓ '+names[id]
+                    list.children[id].setAttribute('aria-label',names[id]+t(' found',' મળી ગયું'))
                     list.children[id].classList.add('found')
                     paths[id].forEach(i => buttons[i].classList.add('found'))
                 })
@@ -139,7 +139,7 @@ const WordHunt = (() => {
                 paths[id] = path
                 found.push(id)
                 save(key,round)
-                progress(t('You found ','તમને મળ્યો શબ્દ ')+names[id]+'!')
+                progress(t('You found '+names[id]+'!', 'શાબાશ! '+names[id]+' શબ્દ મળી ગયો!'))
             }
             function tap(i) {
                 if (complete()) return

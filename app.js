@@ -136,7 +136,6 @@ function openVideo(button) {
     const isShort = !!button.closest('.shorts')
     const title = button.getAttribute('title') || button.textContent.trim()
     const dialog = document.createElement('dialog')
-    dialog.className = 'movie' + (button.closest('.shorts') ? ' portrait' : '')
     dialog.className = 'movie' + (isShort ? ' portrait' : '')
     dialog.setAttribute('aria-label', title)
     dialog.innerHTML = `<div class="movie-head"><b>${esc(title)}</b><button type="button" class="minor">${t('Close', 'બંધ કરો')} ×</button></div>
