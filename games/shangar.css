@@ -11,8 +11,8 @@
  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
  box-shadow:0 4px 14px rgba(24,55,47,.14),inset 0 1px 1px #fff}
 .darshan-open{position:absolute;right:10px;bottom:10px;border-radius:30px;font-size:.85rem;padding:7px 13px}
-.sh-tools{display:flex;gap:6px;justify-content:center;width:min(100%,380px);padding:5px;border-radius:40px;background:rgba(255,248,232,.7);border:1px solid #f5dfb5}
-.sh-tools button,.sh-tools a{flex:1;min-width:0;flex-direction:column;gap:2px;min-height:54px;border-radius:30px;padding:6px 4px;font-size:.78rem;line-height:1.1;white-space:nowrap}
+.sh-tools{display:flex;gap:4px;justify-content:center;width:min(100%,380px);padding:3px;border-radius:40px;background:rgba(255,248,232,.7);border:1px solid #f5dfb5}
+.sh-tools button,.sh-tools a{flex:1 0 auto;gap:4px;min-height:36px;border-radius:30px;padding:4px 6px;font-size:.78rem;line-height:1.1;white-space:nowrap}
 .sh-tools button:disabled{opacity:.42;cursor:default}
 .sh-tools [aria-pressed=true]{color:#b42b55}
 .sh-tools [data-act=favorite]{font-size:.78rem}
@@ -20,14 +20,14 @@
 
 /* Wardrobe */
 .wardrobe{min-width:0;padding:14px;background:linear-gradient(145deg,#fff0cc,#fff4eb 52%,#f7ebda);border:1px solid #f7dfb6;border-radius:24px}
-.sh-categories{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0 -4px;scrollbar-width:none}
+.sh-categories{position:relative;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0 -4px;scrollbar-width:none}
 .sh-categories::-webkit-scrollbar{display:none}
 .sh-categories button{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:3px;width:80px;padding:6px 4px 7px;border-radius:16px;background:#fffdf7;border:2px solid transparent;font-size:.74rem;line-height:1.15;color:#5a3d17}
 .sh-categories canvas{width:44px;height:44px}
 .sh-categories span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-align:center}
 .sh-categories [aria-pressed=true]{background:#156548;color:#fff;box-shadow:0 3px 0 #0b4832}
 .sh-categories [aria-pressed=true] canvas{background:#fffdf7;border-radius:12px}
-.sh-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.sh-options{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 14px}
 .sh-options button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:6px 4px 8px;border-radius:16px;background:#fffdf7;border:2px solid transparent;font-size:.74rem;line-height:1.2;color:#3b2a12}
 .sh-options canvas,.sh-options span[aria-hidden]{width:100%;max-width:72px;aspect-ratio:1;display:grid;place-items:center;margin:0 auto 4px}
 .sh-options span[aria-hidden]{font-size:1.5rem;color:#a18a62}
@@ -44,22 +44,36 @@
 .sh-deleted:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px;padding:5px 6px 5px 12px;background:#fffdf7;border-radius:14px;font-size:.85rem}
 .sh-deleted button{color:#156548;background:#e4f3e8;border-radius:12px;padding:8px;white-space:nowrap}
 
-.sh-darshan{padding:0;background:transparent;max-width:96vw;width:min(95vw,calc(54svh - 42px));max-height:99svh;border-radius:12px}
-.sh-darshan::backdrop{background:#100d09f5}
-.sh-darshan>div{display:flex;gap:8px;justify-content:center;padding:10px 0}
-.sh-darshan .cta,.sh-darshan .minor{font-size:.94rem;padding:8px 15px}
+/* The dialog fills the viewport, keeping the entire 9:16 portrait visible. */
+html:has(.sh-darshan[open]){overflow:hidden}
+.shrine canvas{cursor:zoom-in}
+dialog.sh-darshan{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;overflow:hidden;background:#100e0b;color:white}
+.sh-darshan::backdrop{background:#100e0b;backdrop-filter:none}
+.sh-darshan canvas{height:100%;object-fit:contain;cursor:pointer;background:#100e0b}
+.sh-darshan>div:not([hidden]){position:absolute;inset:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) auto max(12px,env(safe-area-inset-left));display:flex;justify-content:space-between;pointer-events:none}
+.sh-darshan :is(button,a){pointer-events:auto;display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;border-radius:24px;padding:0;background:#17130dcc;color:white;border:1px solid #ffffff68;font-size:.94rem;font-weight:800;backdrop-filter:blur(12px)}
+.sh-darshan a.sh-download{padding:0 16px}
 @media(max-width:720px){
- .shangar{display:flex;flex-direction:column;align-items:center;gap:12px}
+ .shangar{display:flex;flex-direction:column;align-items:center;gap:8px}
  .sh-stage{position:relative;top:auto;width:100%;gap:10px}
- .shrine{width:min(34svh,64vw);border-radius:18px}
+ /* Reserve room for the sticky header, tools, wardrobe strips and bottom dock. */
+ .shrine{width:min(64vw,max(142px,calc((100svh - 450px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .5625)));border-radius:18px}
  .darshan-open{right:6px;bottom:6px;padding:5px 10px;font-size:.75rem}
  .sh-tools{width:min(100%,400px)}
- .sh-tools button,.sh-tools a{min-height:50px;font-size:.74rem}
- .wardrobe{width:min(100%,460px);padding:10px}
- .sh-categories button{width:72px;font-size:.7rem}
- .sh-categories canvas{width:40px;height:40px}
- .sh-options{gap:6px}
- .sh-options button{font-size:.7rem;padding:5px 3px 7px}
+ .sh-tools button,.sh-tools a,.sh-tools [data-act=favorite]{font-size:.75rem;gap:3px;padding:4px}
+ .wardrobe{width:min(100%,460px);padding:7px;border-radius:18px}
+ .sh-categories,.sh-options{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 2px 5px;margin:0}
+ .sh-categories button{width:auto;flex-direction:row;gap:5px;min-height:38px;border-radius:18px;padding:3px 9px 3px 5px;font-size:.76rem;white-space:nowrap}
+ .sh-categories canvas{width:28px;height:28px}
+ .sh-options{margin:3px 0;scroll-padding-inline:2px;scroll-snap-type:x proximity}
+ .sh-options::-webkit-scrollbar{display:none}
+ .sh-options button{flex:0 0 clamp(68px,21%,84px);scroll-snap-align:center;font-size:.7rem;padding:3px 2px 4px;border-radius:12px;overflow-wrap:anywhere}
+ .sh-options canvas,.sh-options span[aria-hidden]{width:46px;height:46px;margin-bottom:2px}
+ .sh-looks{padding-top:6px;gap:6px}
+ .sh-looks b{font-size:.8rem;margin:0}
+}
+@media(max-width:355px){
+ .sh-tools :is([data-act=undo],[data-act=reset]) svg{display:none}
 }
 .sh-looks{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sh-looks>div:nth-child(n+5){grid-column:1/-1}

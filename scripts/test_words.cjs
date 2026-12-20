@@ -53,7 +53,7 @@ const targets = [
 for (gu of [false,true]) {
     for (const carousel of [false,true]) {
         const html = vm.runInContext('gameCards('+carousel+')',ctx)
-        assert.deepEqual([...html.matchAll(/href="#(\w+)"/g)].map(m=>m[1]),['shangar','gems','words','quiz','memory','puzzle'])
+        assert.deepEqual([...html.matchAll(/href="#(\w+)"/g)].map(m=>m[1]),['shangar','gems','words','memory','puzzle'])
         assert.match(html,gu ? /શબ્દ શોધીએ/ : /Word Hunt/)
     }
     game.mount(root)

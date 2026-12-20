@@ -56,7 +56,7 @@ const VachReader = (() => {
 
     function sectionPage(main, s) {
         const l = lastRead(), resume = l && l[0] === s.n && s.items.find(it => it.id === l[1])
-        setSubnav({ back: '#vach', title: secName(s) })
+        setSubnav({ back: '#vach', title: secName(s), reading: t('Vachanamrut', 'વચનામૃત') })
         main.innerHTML = '<section class="vach-section" style="background:' + color(s.n) + '"><img src="' + s.img + '" alt=""><div><h2>' + esc(secName(s)) + '</h2>' +
             '<p>' + esc(lang ? s.desc_gu : s.desc_en) + '</p>' +
             '<a class="cta" href="#vach/' + s.n + '/' + (resume ? resume.id : s.items[0].id) + '">' + book + (resume ? t('Continue at ', 'આગળ વાંચો ') + esc(itemName(resume)) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')) + '</a></div></section>' +
@@ -66,7 +66,7 @@ const VachReader = (() => {
     function readerPage(main, s, v) {
         save('vach-last', [s.n, v.id])
         document.body.style.setProperty('--topic-bg', color(s.n))
-        setSubnav({ back: '#vach/' + s.n, title: itemName(v).trim() })
+        setSubnav({ back: '#vach/' + s.n, title: itemName(v).trim(), reading: t('Vachanamrut', 'વચનામૃત') + ' · ' + secName(s) })
         main.innerHTML = '<div class="reader">' +
             '<article class="page vach-page">' +
             '<img class="reader-backdrop" src="' + esc(s.img) + '" alt="">' +

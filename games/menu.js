@@ -3,7 +3,6 @@ function gameList() {
         ['shangar', null, t('Shri Hari Shangar', 'શ્રી હરિ શણગાર'), t('Dress Maharaj and save your favorite darshan.', 'મહારાજને શણગારીએ અને મનપસંદ દર્શન સાચવીએ.')],
         ['gems', 0, t('Harikrishna Gems', 'હરિકૃષ્ણ જેમ્સ'), t('Match little gems. Discover joyful moments.', 'રત્નો જોડીએ અને આનંદ માણીએ.')],
         ['words', 4, t('Word Hunt', 'શબ્દ શોધીએ'), t('Find hidden satsang words.', 'સત્સંગના છુપાયેલા શબ્દો શોધીએ.')],
-        ['quiz', 1, t('Quiz Time', 'ક્વિઝ રમીએ'), t('Answer questions and collect stars.', 'જવાબ આપીએ અને તારા મેળવીએ.')],
         ['memory', 2, t('Smruti Jodi', 'સ્મૃતિ જોડી'), t('Flip the cards and find matching pairs.', 'કાર્ડ ફેરવીને સરખી જોડી શોધીએ.')],
         ['puzzle', 3, t('Picture Puzzle', 'ચિત્ર જોડીએ'), t('Put the pieces together to reveal a scene.', 'ટુકડા જોડીને ચિત્ર બનાવીએ.')]
     ]
@@ -21,11 +20,8 @@ function gameCards(carousel = false) {
     }).join('')
 }
 
-function gameMenu(game, topic = '') {
-    // Games and quizzes show their place in the sticky bar under the header.
+function gameMenu(game) {
     const title = gameList().find(([id]) => id === game)[2]
-    if (typeof setSubnav === 'function') setSubnav(topic
-        ? { back: '#quiz', title: topic }
-        : { back: '#play', title })
+    if (typeof setSubnav === 'function') setSubnav({ back: '#play', title })
     return ''
 }

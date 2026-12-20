@@ -14,7 +14,7 @@
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
   "shortcuts": [
-    {"name": "Read", "url": "./#read"},
+    {"name": "Study", "url": "./#read"},
     {"name": "Watch", "url": "./#watch"},
     {"name": "Play", "url": "./#play"}
   ]

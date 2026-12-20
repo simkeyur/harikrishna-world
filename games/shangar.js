@@ -196,19 +196,32 @@ const ShriHariShangar = (() => {
           </div>
         </section>
         <dialog class="sh-darshan" aria-label="${t('Darshan','દર્શન')}">
-          <canvas width="1080" height="1920"></canvas>
-          <div><button class="minor">${t('Close','બંધ કરો')}</button>
-          <a class="cta sh-download" download="Shri-Hari-Shangar.png">${t('Download','ડાઉનલોડ')} ↓</a></div>
+          <canvas width="1080" height="1920" aria-label="${t('Darshan · Tap to show or hide controls','દર્શન · બટન બતાવવા કે છુપાવવા ટૅપ કરો')}"></canvas>
+          <div>
+            <button aria-label="${t('Close','બંધ કરો')}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+            <a class="sh-download" download="Shri-Hari-Shangar.png">${t('Download','ડાઉનલોડ')} ↓</a>
+          </div>
         </dialog>`
         const dialog=main.querySelector('dialog')
-        main.querySelector('.darshan-open').onclick=()=>{
-            compose(dialog.querySelector('canvas'),look)
+        const portrait=dialog.querySelector('canvas')
+        const controls=dialog.querySelector('div')
+        const openDarshan=()=>{
+            compose(portrait,look)
+            controls.hidden=false
             dialog.showModal()
         }
+        main.querySelector('.darshan-open').onclick=openDarshan
+        main.querySelector('.shrine canvas').onclick=openDarshan
+        portrait.onclick=()=>{ controls.hidden=!controls.hidden }
+        dialog.onkeydown=e=>{ if(e.key==='Tab')controls.hidden=false }
         dialog.querySelector('button').onclick=()=>dialog.close()
         main.querySelectorAll('.sh-download').forEach(link=>{
             link.href='#shangar'
-            link.onclick=()=>{link.href=main.querySelector('.shrine canvas').toDataURL('image/png')}
+            link.onclick=()=>{
+                // Export just the artwork, independent of viewport size and viewer controls.
+                const canvas=dialog.open ? portrait : main.querySelector('.shrine canvas')
+                link.href=canvas.toDataURL('image/png')
+            }
         })
         main.querySelectorAll('[data-group]').forEach(b=>{
             const part=groups[b.dataset.group][2].find(p=>p.sheet)
@@ -220,7 +233,7 @@ const ShriHariShangar = (() => {
             b.onclick=()=>{
                 category=b.dataset.group
                 options()
-                b.scrollIntoView?.({block:'nearest',inline:'center',behavior:'smooth'})
+                centerItem(b)
             }
         })
         main.querySelector('[data-act=undo]').onclick=()=>{if(history.length){look=history.pop();refresh()}}
@@ -257,6 +270,12 @@ const ShriHariShangar = (() => {
         look=next
         refresh()
     }
+    function centerItem(button){
+        const strip=button.parentElement
+        if(strip && strip.scrollWidth>strip.clientWidth){
+            strip.scrollLeft=button.offsetLeft-(strip.clientWidth-button.offsetWidth)/2
+        }
+    }
     function options(){
         main.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.group===category))
         const row=main.querySelector('.sh-options')
@@ -269,6 +288,7 @@ const ShriHariShangar = (() => {
                 const [,,w,h]=part.crop, scale=Math.min(150/w,150/h)
                 drawPart(b.querySelector('canvas').getContext('2d'),part,[(160-w*scale)/2,(160-h*scale)/2,w*scale,h*scale])
             }
+            if(look[category]===i)centerItem(b)
             b.onclick=()=>{change({...look,[category]:i});row.children[i].focus({preventScroll:true})}
         })
     }

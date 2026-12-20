@@ -15,6 +15,13 @@ const GitaReader = (() => {
     const color = c => colors[(c - 1) % colors.length]
     const lastRead = () => { const l = get('gita-last', null); return Array.isArray(l) && l.length === 2 ? l : null }
 
+    // Each sheet contains nine chapter illustrations in reading order.
+    function chapterArt(c, extra = '') {
+        const tile = (c - 1) % 9
+        const sheet = c <= 9 ? '1-9' : '10-18'
+        return `<span class="geeta-art ${extra}" aria-hidden="true" style="--sheet:url('gita/chapters-${sheet}.webp');--col:${tile % 3 * 50}%;--row:${Math.floor(tile / 3) * 50}%"></span>`
+    }
+
     function valid(c, v) {
         const ch = chapters?.[c - 1]
         return !!ch && (v === undefined || (Number.isInteger(v) && v >= 1 && v <= ch.count))
@@ -45,18 +52,24 @@ const GitaReader = (() => {
             t('All 18 chapters and 700 shlokas, with meaning and explanation.', 'બધા ૧૮ અધ્યાય અને ૭૦૦ શ્લોક, અર્થ અને સમજૂતી સાથે.') +
             '</p><a class="cta" href="#gita/' + (l ? l.join('/') : '1/1') + '">' + book + cta + '</a></div></section>' +
             '<div class="title"><h2>' + t('Chapters', 'અધ્યાય') + '</h2></div><div class="grid gita-grid">' +
-            chapters.map(ch => '<a class="card" style="background:' + color(ch.n) + '" href="#gita/' + ch.n + '"><span class="gita-badge">' + n(ch.n) + '</span><div><h3>' + esc(chapterName(ch)) + '</h3><small>' +
+            chapters.map(ch => '<a class="card" style="background:' + color(ch.n) + '" href="#gita/' + ch.n + '"><div class="geeta-thumb">' + chapterArt(ch.n) + '<span class="gita-badge">' + n(ch.n) + '</span></div><div><h3>' + esc(chapterName(ch)) + '</h3><small>' +
                 (lang ? '' : esc(ch.mean) + ' · ') + n(ch.count) + t(' shlokas', ' શ્લોક') + '</small></div></a>').join('') + '</div>'
+    }
+
+    function chapterQuiz(c) {
+        return '<a class="reading-quiz cta" href="#quiz/' + gitaQuizzes[c - 1].id + '">' +
+            t('Chapter quiz', 'અધ્યાયની ક્વિઝ') + nextIcon + '</a>'
     }
 
     function chapterPage(main, c, rows) {
         const ch = chapters[c - 1], l = lastRead()
         const resume = l && l[0] === c && l[1] > 1
-        setSubnav({ back: '#gita', title: chLabel(c) })
-        main.innerHTML = '<section class="gita-chapter" style="background:' + color(c) + '"><small>' + chLabel(c) + '</small><h2>' + esc(chapterName(ch)) + '</h2>' +
+        setSubnav({ back: '#gita', title: chLabel(c), reading: t('Bhagavad Gita', 'ભગવદ્ ગીતા') })
+        main.innerHTML = '<section class="gita-chapter" style="background:' + color(c) + '">' +
+            '<div class="geeta-heading">' + chapterArt(c) + '<div><small>' + chLabel(c) + '</small><h2>' + esc(chapterName(ch)) + '</h2>' +
             (lang ? '' : '<p class="gita-sa" lang="sa">' + esc(ch.sa) + '</p>') +
-            '<p class="gita-summary">' + esc(lang ? ch.sum_gu || ch.sum_hi : ch.sum_en).replace(/\n+/g, '<br><br>') + '</p>' +
-            '<a class="cta" href="#gita/' + c + '/' + (resume ? l[1] : 1) + '">' + book + (resume ? t('Continue at ', 'આગળ વાંચો ') + verseLabel(c, l[1]) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')) + '</a></section>' +
+            '</div></div><p class="gita-summary">' + esc(lang ? ch.sum_gu || ch.sum_hi : ch.sum_en).replace(/\n+/g, '<br><br>') + '</p>' +
+            '<div class="gita-actions"><a class="cta" href="#gita/' + c + '/' + (resume ? l[1] : 1) + '">' + book + (resume ? t('Continue at ', 'આગળ વાંચો ') + verseLabel(c, l[1]) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')) + '</a>' + chapterQuiz(c) + '</div></section>' +
             '<div class="rows gita-rows">' + rows.map(r => '<a class="row" href="#gita/' + c + '/' + r.v + '"><span class="gita-badge">' + n(r.v) + '</span><div><b>' + verseLabel(c, r.v) + '</b><span class="gita-line">' + esc(lang ? r.gu : r.en) + '</span></div></a>').join('') + '</div>'
     }
 
@@ -64,20 +77,23 @@ const GitaReader = (() => {
         save('gita-last', [c, v])
         document.body.style.setProperty('--topic-bg', color(c))
         const ch = chapters[c - 1]
-        setSubnav({ back: '#gita/' + c, title: verseLabel(c, v) })
-        main.innerHTML = '<div class="reader">' +
-            '<article class="page gita-page"><small class="gita-kicker">' + esc(chapterName(ch)) + '</small><h2>' + verseLabel(c, v) + '</h2>' +
+        setSubnav({ back: '#gita/' + c, title: verseLabel(c, v), reading: t('Bhagavad Gita', 'ભગવદ્ ગીતા') + ' · ' + chLabel(c) + ' · ' + chapterName(ch) })
+        const details = (!lang && r.tr) || (!lang && r.w)
+        main.innerHTML = '<div class="reader compact-reader">' +
+            '<article class="page gita-page">' + chapterArt(c, 'reader-backdrop') +
             '<div class="shloka-sa"><pre lang="sa"></pre></div>' +
-            (lang ? '' : '<p class="gita-translit" lang="sa-Latn"></p>') +
             '<p class="gita-trans"></p>' +
             '<div class="orig-trans"><small>' + t('Explanation', 'સમજૂતી') + '</small><p class="gita-meaning"></p></div>' +
-            (lang || !r.w ? '' : '<details class="gita-words"><summary>' + t('Word meanings', 'શબ્દાર્થ') + '</summary><p></p></details>') +
-            '</article></div>'
+            (details ? '<div class="reader-extras">' +
+                (r.tr ? '<details class="gita-words"><summary>' + t('Pronunciation (transliteration)', 'ઉચ્ચારણ') + '</summary><p class="gita-translit" lang="sa-Latn"></p></details>' : '') +
+                (r.w ? '<details class="gita-words"><summary>' + t('Word meanings', 'શબ્દાર્થ') + '</summary><p class="gita-word-text"></p></details>' : '') +
+            '</div>' : '') +
+            '<div class="reader-foot">' + chapterQuiz(c) + '</div></article></div>'
         $('pre').textContent = r.sa
         $('.gita-trans').textContent = lang ? r.gu : r.en
         $('.gita-meaning').textContent = lang ? r.gu_m : r.en_m
-        if (!lang) $('.gita-translit').textContent = r.tr
-        if ($('.gita-words p')) $('.gita-words p').textContent = r.w
+        if ($('.gita-translit')) $('.gita-translit').textContent = r.tr
+        if ($('.gita-word-text')) $('.gita-word-text').textContent = r.w
         bindSwipe(dir => go(c, v, dir))
         dock($('#slider-dock'), c, v)
     }
@@ -110,5 +126,5 @@ const GitaReader = (() => {
         slider.onchange = () => { if (+slider.value !== v) location.hash = '#gita/' + c + '/' + slider.value }
     }
 
-    return { mount, dock, go, ready: () => !!chapters, load: () => load('gita/chapters.json').then(l => chapters = l) }
+    return { mount, dock, go, verses: c => load('gita/' + c + '.json'), ready: () => !!chapters, load: () => load('gita/chapters.json').then(l => chapters = l) }
 })()

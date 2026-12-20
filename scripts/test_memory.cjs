@@ -56,6 +56,5 @@ for (const control of controls) {
     assert.equal(timeout,null)
     gu=false;memory.mount(root)
 }
-for (const name of ['gems','quiz','memory']) { vm.runInContext('gameMenu("'+name+'")',ctx); assert.equal(subnav.back,'#play') }
-vm.runInContext('gameMenu("quiz","Test")',ctx); assert.equal(subnav.back,'#quiz'); assert.equal(subnav.title,'Test')
+for (const name of ['gems','memory']) { vm.runInContext('gameMenu("'+name+'")',ctx); assert.equal(subnav.back,'#play') }
 console.log('Passed all memory sizes, matching, mismatch lock, restart, resume, language switching, bests and menus')

@@ -32,7 +32,7 @@ class Node {
         }
         this.calls.push([img.src,...args])
     }
-    toDataURL(type){return 'data:'+type}
+    toDataURL(type){this.exported=true;return 'data:'+type}
 }
 const ctx=vm.createContext({
     document:{createElement:()=>new Node()},
@@ -160,6 +160,18 @@ const game=vm.runInContext('ShriHariShangar',ctx)
     assert.deepEqual(find('dialog').firstChild.calls,find('.shrine canvas').calls)
     find('a').onclick()
     assert.equal(find('a').href,'data:image/png')
+    const dialog=find('dialog'), controls=dialog.querySelector('div')
+    assert(dialog.firstChild.exported)
+    dialog.firstChild.onclick()
+    assert.equal(controls.hidden,true)
+    dialog.firstChild.onclick()
+    assert.equal(controls.hidden,false)
+    dialog.querySelector('button').onclick()
+    assert.equal(dialog.open,false)
+    find('a').onclick()
+    assert(find('.shrine canvas').exported)
+    find('.shrine canvas').onclick()
+    assert(dialog.open)
     game.unmount()
     gu=true
     await game.mount(main)
