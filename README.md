@@ -42,3 +42,9 @@ Run `node scripts/test_puzzle.cjs` for interaction and progress checks.
 Open Play > Shri Hari Shangar (`#shangar`). Choose one of three Utsav or three Vastra looks, or mix individual pieces. The Vastra looks pair a pleated fan pagh with a one-shoulder khes and dhoti. Each khes includes a jeweled waistband and appears under Tops. Four curved mukuts and matching jhumkas can be selected independently. The Utsav sets include a large pagh, flared angarkha, draped lengha and matching mojaris. Use Darshan for an unobstructed portrait. Download saves a 1080 × 1920 PNG. Favorites and the current outfit stay in this browser. Use the trash button under a favorite to remove it without changing the current outfit. Undo delete restores removed favorites in reverse order until you save a new favorite or reload. Undo retains the last 50 changes until reload.
 
 The extracted murti and six artwork sheets are in `games/shangar/`. Source crop coordinates and layer placements in `games/shangar.js` use a 990 × 1760 reference stage. Run `node scripts/test_shangar.cjs` to check wardrobe interactions using a simulated canvas.
+
+## Bhagavad Gita
+
+Open Read > Bhagavad Gita (`#gita`). Every chapter has a page at `#gita/N` and every shloka at `#gita/N/V`. Each shloka shows the Sanskrit text, the transliteration and word meanings in English, plus the translation and explanation in English or Gujarati. The slider dock, swipe and arrow keys move between shlokas, continuing into the next or previous chapter. The last shloka read is saved locally.
+
+The content is from gitagyan.in. `gita/chapters.json` and `gita/1.json`–`gita/18.json` are built by `scripts/build_gita.py` from the gitagyan site repo's `www/assets` folder. The service worker caches the Gita data for offline reading.

@@ -52,6 +52,7 @@ function activityPage(reading) {
         <div class="world-apps game-cards">${gameCards()}</div></section>`
     const cards = [
         ['#shikshapatri', 0, t('Shikshapatri', 'શિક્ષાપત્રી'), t('Read 212 illustrated shlokas.', 'ચિત્રો સાથે ૨૧૨ શ્લોકો વાંચીએ.')],
+        ['#gita', 4, t('Bhagavad Gita', 'ભગવદ્ ગીતા'), t('Read all 18 chapters and 700 shlokas.', 'બધા ૧૮ અધ્યાય અને ૭૦૦ શ્લોક વાંચીએ.')],
         ['', 5, t('Vachanamrut', 'વચનામૃત'), t('Discover Maharaj’s teachings.', 'મહારાજના ઉપદેશો સમજીએ.')],
         ['', 7, t('Bhagvatam', 'ભાગવતમ્'), t('Explore stories of Shri Krishna.', 'શ્રીકૃષ્ણની લીલાઓ માણીએ.')]
     ]
@@ -171,21 +172,22 @@ function render() {
     ShriHariShangar.unmount()
     stripObserver.disconnect()
     $('dialog.movie')?.close()
-    let [view, id] = location.hash.slice(1).split('/'), k = +id
+    let [view, id, sub] = location.hash.slice(1).split('/'), k = +id
     if (view === 'read' && !id) view = 'library'
     if (view === 'stars') { view = 'quiz'; id = undefined; k = 0 }
-    if (![...gameList().map(([id]) => id), 'library', 'home', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && !quizzes.find(q => q.id === k))) view = 'home'
+    if (![...gameList().map(([id]) => id), 'library', 'home', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read', 'gita'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && !quizzes.find(q => q.id === k))) view = 'home'
     const isQuizPlay = view === 'quiz' && !!id && k > 0
+    const gitaVerse = view === 'gita' && k > 0 && sub !== undefined ? +sub : undefined
     document.documentElement.lang = lang ? 'gu' : 'en'
-    document.body.dataset.view = isQuizPlay ? 'quiz-play' : view
+    document.body.dataset.view = isQuizPlay ? 'quiz-play' : gitaVerse !== undefined ? 'read' : view
     $('header').innerHTML = '<a class="brand" href="#home"><img src="harikrishna-world.webp" width="660" height="220" alt="Harikrishna World" lang="en"></a><nav></nav><div class="lang">' + ['English', 'ગુજરાતી'].map((v, i) => '<button class="' + (lang === i ? 'on' : '') + '" aria-pressed="' + (lang === i) + '" onclick="switchLang(' + i + ')">' + v + '</button>').join('') + '</div>'
     $('footer').innerHTML = ''
-    if (view !== 'read') {
+    if (view !== 'read' && gitaVerse === undefined) {
         backRoute = view === 'topic' ? '#topic/' + k : isQuizPlay ? '#quiz' : view === 'library' ? '#read' : '#' + view
         document.body.style.removeProperty('--topic-bg')
         $('meta[name="theme-color"]')?.setAttribute('content', '#fffdf7')
     }
-    setupNav(view); renderSliderDock(view, k); syncStickyOffset(); const main = $('main')
+    setupNav(view); renderSliderDock(view, k, gitaVerse); syncStickyOffset(); const main = $('main')
     if (view === 'home' || view === 'watch') {
         activeQuiz = null
         main.innerHTML = view === 'home' ? worldPage() : '<div class="title"><h2>' + t('Watch', 'નિહાળીએ') + '</h2><small>Bal Ghanshyam Toons</small></div>' + playlists.map(list => videoRow(list)).join('')
@@ -208,6 +210,9 @@ function render() {
     } else if (view === 'gems') {
         activeQuiz = null
         HarikrishaGems.mount(main)
+    } else if (view === 'gita') {
+        activeQuiz = null
+        GitaReader.mount(main, k, gitaVerse)
     } else if (view === 'shikshapatri') {
         activeQuiz = null
         main.innerHTML = '<a class="back-world" href="#read">' + prevIcon + '<span>' + t('Read', 'વાંચીએ') + '</span></a><section class="hero"><div class="intro"><h1>' + t('Shikshapatri <span>for Kids</span>', 'બાળકો માટે <span>શિક્ષાપત્રી</span>') + '</h1><p>' + t('Discover all 212 shlokas of Bhagwan Swaminarayan in simple words.', 'ભગવાન સ્વામિનારાયણના બધા ૨૧૨ શ્લોકો સરળ ભાષામાં સમજીએ.') + '</p><a class="cta" href="#read/' + last + '">' + book + (last > 1 ? t('Continue at ', 'આગળ વાંચો ') + label(last) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')) + '</a></div></section><div class="title"><h2>' + t('Explore by Topic', 'વિષય પ્રમાણે વાંચીએ') + '</h2><a href="#all">' + t('View all 212', 'બધા ૨૧૨ જુઓ') + '</a></div><div class="grid">' + topics.map((x, i) => '<a class="card" style="background:' + x.color + '" href="#topic/' + i + '">' + art(i) + '<div><h3>' + topicTitle(x) + '</h3><small>' + t('Shlokas ', 'શ્લોક ') + n(x.start_shloka) + ' - ' + n(x.end_shloka) + '</small></div></a>').join('') + '</div>'
@@ -221,7 +226,7 @@ function render() {
         main.innerHTML = '<div class="reader"><div class="actions reader-top"><a class="nav-pill" href="' + backHref + '">' + prevIcon + '<span>' + t('Back', 'પાછળ') + '</span></a><a class="nav-pill" href="#all">' + book + '<span>' + all() + '</span></a></div><article class="page"><h2>' + label(k) + '</h2>' + (v.is_adult_rule ? '<small>' + t('Read together · A rule for adults', 'સાથે વાંચીએ · વડીલો માટેનો નિયમ') + '</small>' : '') + '<div class="shloka-sa"><pre lang="sa"></pre></div>' + scene(v) + '<p>' + shlokaKids(v) + '</p>' + (orig ? '<div class="orig-trans"><small>' + t('Original English translation', 'મૂળ ગુજરાતી ભાષાંતર') + '</small><p lang="' + (lang ? 'gu' : 'en') + '"></p></div>' : '') + '<div class="prompt"><b>' + t('Let’s talk', 'ચાલો વાત કરીએ') + '</b>' + question(v, x) + '</div></article></div>'
         $('pre').textContent = v.sanskrit
         if (orig) $('.orig-trans p').textContent = orig
-        bindSwipe(k)
+        bindSwipe(dir => { const to = k + dir; if (to >= 1 && to <= data.length) location.hash = '#read/' + to })
     } else if (view === 'quiz' && !isQuizPlay) {
         activeQuiz = null
         renderQuizHub(main)
@@ -350,7 +355,7 @@ function question(v, x) {
     if (custom) return custom
     return v.id % 3 === 0 ? t('How would you explain this shloka to a friend?', 'આ શ્લોક મિત્રને કેવી રીતે સમજાવશો?') : v.id % 3 === 1 ? t('What would you like to ask an elder about this?', 'આ વાત વિશે વડીલને શું પૂછવું ગમશે?') : (lang ? x.default_prompt_gu : x.default_prompt_en)
 }
-function renderSliderDock(view, k) {
+function renderSliderDock(view, k, gitaVerse) {
     let dock = $('#slider-dock')
     if (!dock) {
         dock = document.createElement('div')
@@ -358,6 +363,7 @@ function renderSliderDock(view, k) {
         dock.setAttribute('role', 'navigation')
         document.body.append(dock)
     }
+    if (view === 'gita' && gitaVerse !== undefined) return GitaReader.dock(dock, k, gitaVerse)
     if (view !== 'read') { dock.hidden = true; return }
     dock.hidden = false
     dock.setAttribute('aria-label', t('Shloka navigation', 'શ્લોક નેવિગેશન'))
@@ -382,7 +388,7 @@ function syncStickyOffset() {
     const top = h && getComputedStyle(h).position === 'sticky' ? h.getBoundingClientRect().height : 0
     document.documentElement.style.setProperty('--header-h', Math.ceil(top) + 'px')
 }
-function bindSwipe(k) {
+function bindSwipe(onSwipe) {
     const page = $('.page')
     if (!page) return
     let x0 = 0, y0 = 0, swiping = false
@@ -396,8 +402,7 @@ function bindSwipe(k) {
         const t0 = e.changedTouches[0]
         const dx = t0.clientX - x0, dy = t0.clientY - y0
         if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return
-        if (dx < 0 && k < data.length) location.hash = '#read/' + (k + 1)
-        else if (dx > 0 && k > 1) location.hash = '#read/' + (k - 1)
+        onSwipe(dx < 0 ? 1 : -1)
     }, { passive: true })
 }
 function scene(v, thumbnail = false) {
@@ -409,7 +414,8 @@ window.addEventListener('resize', syncStickyOffset)
 if (document.fonts?.ready) document.fonts.ready.then(syncStickyOffset)
 window.addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey || /input|textarea|select/i.test(e.target?.tagName || '')) return
-    const [view, id] = location.hash.slice(1).split('/'), k = +id
+    const [view, id, sub] = location.hash.slice(1).split('/'), k = +id
+    if (view === 'gita' && sub && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) return GitaReader.go(k, +sub, e.key === 'ArrowRight' ? 1 : -1)
     if (view !== 'read' || !data?.[k - 1]) return
     if (e.key === 'ArrowRight' && k < data.length) location.hash = '#read/' + (k + 1)
     else if (e.key === 'ArrowLeft' && k > 1) location.hash = '#read/' + (k - 1)
@@ -443,7 +449,7 @@ function setupNav(view) {
         ['read', book, t('Read', 'વાંચીએ')],
         ['watch', watch, t('Watch', 'નિહાળીએ')]
     ]
-    const section = gameList().some(([id]) => id === view) ? 'play' : ['library', 'shikshapatri', 'topic', 'all'].includes(view) ? 'read' : view
+    const section = gameList().some(([id]) => id === view) ? 'play' : ['library', 'shikshapatri', 'topic', 'all', 'gita'].includes(view) ? 'read' : view
     nav.innerHTML = tabs.map(([route, icon, name]) => {
         const active = section === route
         return '<a href="#' + route + '" ' + (active ? 'class="active" aria-current="page"' : '') + '>' + icon + '<span>' + name + '</span></a>'
