@@ -12,6 +12,7 @@ def dev2gu(s):
 chapters=json.load(open(src+'chapters.json'))
 verses=json.load(open(src+'verse.json'))
 idx=[]
+sum_gu=json.load(open(__import__('os').path.join(__import__('os').path.dirname(__file__),'gita_summaries_gu.json')))
 for c in sorted(chapters,key=lambda x:x['chapter_number']):
     n=c['chapter_number']
     tr={x['sloka']:x['languages'] for x in json.load(open(f'{src}verse_translation/chapter_{n}.json'))}
@@ -26,6 +27,6 @@ for c in sorted(chapters,key=lambda x:x['chapter_number']):
     assert len(rows)==c['verses_count'],(n,len(rows),c['verses_count'])
     json.dump(rows,open(f'{out}{n}.json','w'),ensure_ascii=False,separators=(',',':'))
     idx.append({'n':n,'sa':c['name'],'gu':dev2gu(c['name']),'en':c['name_translation'],'tl':c['name_transliterated'],'mean':c['name_meaning'],
-      'sum_en':c['chapter_summary'].strip(),'sum_hi':c['chapter_summary_hindi'].strip(),'count':c['verses_count']})
+      'sum_en':c['chapter_summary'].strip(),'sum_hi':c['chapter_summary_hindi'].strip(),'sum_gu':sum_gu[str(n)],'count':c['verses_count']})
 json.dump(idx,open(out+'chapters.json','w'),ensure_ascii=False,separators=(',',':'))
 print(sum(x['count'] for x in idx),'verses')

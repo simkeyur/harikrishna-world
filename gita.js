@@ -54,8 +54,8 @@ const GitaReader = (() => {
         const resume = l && l[0] === c && l[1] > 1
         main.innerHTML = '<a class="back-world" href="#gita">' + prevIcon + '<span>' + t('All chapters', 'બધા અધ્યાય') + '</span></a>' +
             '<section class="gita-chapter" style="background:' + color(c) + '"><small>' + chLabel(c) + '</small><h2>' + esc(chapterName(ch)) + '</h2>' +
-            '<p class="gita-sa" lang="sa">' + esc(ch.sa) + '</p>' +
-            '<p class="gita-summary" lang="' + (lang ? 'hi' : 'en') + '">' + esc(lang ? ch.sum_hi : ch.sum_en).replace(/\n+/g, '<br><br>') + '</p>' +
+            (lang ? '' : '<p class="gita-sa" lang="sa">' + esc(ch.sa) + '</p>') +
+            '<p class="gita-summary">' + esc(lang ? ch.sum_gu || ch.sum_hi : ch.sum_en).replace(/\n+/g, '<br><br>') + '</p>' +
             '<a class="cta" href="#gita/' + c + '/' + (resume ? l[1] : 1) + '">' + book + (resume ? t('Continue at ', 'આગળ વાંચો ') + verseLabel(c, l[1]) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')) + '</a></section>' +
             '<div class="rows gita-rows">' + rows.map(r => '<a class="row" href="#gita/' + c + '/' + r.v + '"><span class="gita-badge">' + n(r.v) + '</span><div><b>' + verseLabel(c, r.v) + '</b><span class="gita-line">' + esc(lang ? r.gu : r.en) + '</span></div></a>').join('') + '</div>'
     }

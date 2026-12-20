@@ -45,6 +45,6 @@ The extracted murti and six artwork sheets are in `games/shangar/`. Source crop 
 
 ## Bhagavad Gita
 
-Open Read > Bhagavad Gita (`#gita`). Every chapter has a page at `#gita/N` and every shloka at `#gita/N/V`. Each shloka shows the Sanskrit text, the transliteration and word meanings in English, plus the translation and explanation in English or Gujarati. The slider dock, swipe and arrow keys move between shlokas, continuing into the next or previous chapter. The last shloka read is saved locally.
+Open Read > Bhagavad Gita (`#gita`). Every chapter has a page at `#gita/N` and every shloka at `#gita/N/V`. Each shloka shows the Sanskrit text, the transliteration and word meanings in English, plus the translation and explanation in English or Gujarati. Gujarati chapter summaries live in `scripts/gita_summaries_gu.json`. The slider dock, swipe and arrow keys move between shlokas, continuing into the next or previous chapter. The last shloka read is saved locally.
 
 The content is from gitagyan.in. `gita/chapters.json` and `gita/1.json`–`gita/18.json` are built by `scripts/build_gita.py` from the gitagyan site repo's `www/assets` folder. The service worker caches the Gita data for offline reading.
