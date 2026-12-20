@@ -410,3 +410,36 @@ body:has(.movie[open]){overflow:hidden}
  .gita-page .gita-trans{font-size:1.15rem}
  .gita-badge{min-width:40px;height:40px;font-size:1rem}
 }
+
+/* Vachanamrut for kids */
+.vach-hero:before{background-image:url(vach/img/2.webp);background-position:center 40%}
+.vach-hero{background:#fff3dc}
+.vach-hero .intro h1 span{color:#c4561b}
+.vach-grid .card{color:#3a2b14;align-items:center}
+.vach-card img{flex:none;width:72px;height:72px;border-radius:16px;object-fit:cover;box-shadow:0 2px 6px #50300620}
+.vach-card h3{font-size:1.15rem;line-height:1.25}
+.vach-card small{display:block;margin-top:3px;color:#5d5340;font-weight:700}
+.vach-card.soon{opacity:.62}
+.vach-card.soon:hover{transform:none}
+.vach-section{display:flex;gap:20px;align-items:center;border-radius:28px;padding:16px;margin-bottom:18px}
+.vach-section img{flex:none;width:min(38%,300px);aspect-ratio:4/3;object-fit:cover;border-radius:20px}
+.vach-section h2{margin:0 0 6px}
+.vach-section p{margin:0 0 16px;font-weight:600;line-height:1.55;color:#2c4d43}
+.vach-page .vach-title{font-size:1.3rem;margin:2px auto 12px;color:#164e3c;max-width:620px}
+.vach-page .vach-kids{text-align:left;max-width:720px}
+.vach-page .prompt span{display:block;font-weight:700;margin-top:4px}
+.vach-full{margin:16px auto 0;text-align:left;background:#ffffff8c;border:1px solid #68471112;border-radius:16px;padding:4px 16px}
+.vach-full summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;color:#17634a;padding:10px 0;list-style:none}
+.vach-full summary::-webkit-details-marker{display:none}
+.vach-full summary svg{width:1.2em;height:1.2em}
+.vach-full[open] summary{border-bottom:1px solid #68471114;margin-bottom:10px}
+.page .vach-setting{font-size:.95rem!important;font-style:italic;font-weight:600!important;color:#5d5340;line-height:1.55;margin:0 0 12px!important}
+.vach-text{white-space:pre-line;font-size:1rem;line-height:1.7;font-weight:600;color:#2c4d43;padding-bottom:12px}
+@media(max-width:850px){.vach-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){
+ .vach-grid{grid-template-columns:1fr;gap:10px}
+ .vach-card img{width:60px;height:60px;border-radius:14px}
+ .vach-section{flex-direction:column;text-align:center;padding:12px;border-radius:22px}
+ .vach-section img{width:100%}
+ .page .vach-kids{font-size:1.15rem}
+}
