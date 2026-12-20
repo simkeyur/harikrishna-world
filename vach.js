@@ -8,7 +8,11 @@ const VachReader = (() => {
         if (!r.ok) throw new Error(path + ' ' + r.status)
         return r.json()
     }).catch(e => { delete files[path]; throw e })
-    const ready = () => load('vach/sections.json').then(s => sections = s)
+    const ready = () => load('vach/sections.json').then(s => {
+        sections = s
+        if (!vachQuizzes.length) vachQuizzes = quizzes()
+        return s
+    })
 
     const secName = s => lang ? s.gu : s.en
     const itemName = it => lang ? it.name_gu : it.name_en
@@ -37,7 +41,7 @@ const VachReader = (() => {
         const l = lastRead(), first = sections.find(s => s.live)
         const lastItem = l && sec(l[0])?.items.find(it => it.id === l[1])
         const href = lastItem ? '#vach/' + l.join('/') : '#vach/' + first.n + '/' + first.items[0].id
-        setSubnav({ back: '#read', label: t('Read', 'વાંચીએ'), title: t('Vachanamrut', 'વચનામૃત') })
+        setSubnav({ back: '#read', title: t('Vachanamrut', 'વચનામૃત') })
         return '<section class="hero vach-hero"><div class="intro"><h1>' + t('Vachanamrut <span>for Kids</span>', 'બાળકો માટે <span>વચનામૃત</span>') + '</h1><p>' +
             t('Shriji Maharaj’s own teachings, told in simple words.', 'શ્રીજીમહારાજનો ઉપદેશ, સરળ શબ્દોમાં.') +
             '</p><a class="cta" href="' + href + '">' + book + (lastItem ? t('Continue at ', 'આગળ વાંચો ') + esc(itemName(lastItem)) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')) + '</a></div></section>' +
@@ -52,7 +56,7 @@ const VachReader = (() => {
 
     function sectionPage(main, s) {
         const l = lastRead(), resume = l && l[0] === s.n && s.items.find(it => it.id === l[1])
-        setSubnav({ back: '#vach', label: t('Vachanamrut', 'વચનામૃત'), title: secName(s) })
+        setSubnav({ back: '#vach', title: secName(s) })
         main.innerHTML = '<section class="vach-section" style="background:' + color(s.n) + '"><img src="' + s.img + '" alt=""><div><h2>' + esc(secName(s)) + '</h2>' +
             '<p>' + esc(lang ? s.desc_gu : s.desc_en) + '</p>' +
             '<a class="cta" href="#vach/' + s.n + '/' + (resume ? resume.id : s.items[0].id) + '">' + book + (resume ? t('Continue at ', 'આગળ વાંચો ') + esc(itemName(resume)) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')) + '</a></div></section>' +
@@ -62,16 +66,16 @@ const VachReader = (() => {
     function readerPage(main, s, v) {
         save('vach-last', [s.n, v.id])
         document.body.style.setProperty('--topic-bg', color(s.n))
-        $('meta[name="theme-color"]')?.setAttribute('content', color(s.n))
-        setSubnav({ back: '#vach/' + s.n, label: secName(s), title: lang ? v.name_gu : v.name_en })
+        setSubnav({ back: '#vach/' + s.n, title: itemName(v).trim() })
         main.innerHTML = '<div class="reader">' +
-            '<article class="page vach-page"><small class="gita-kicker">' + t('Vachanamrut ', 'વચનામૃત ') + esc(lang ? v.name_gu : v.name_en) + '</small><h2 class="vach-title"></h2>' +
-            '<img class="scene" src="' + s.img + '" width="500" height="329" alt="">' +
+            '<article class="page vach-page">' +
+            '<img class="reader-backdrop" src="' + esc(s.img) + '" alt="">' +
+            '<h2 class="vach-title"></h2>' +
             '<p class="vach-kids"></p>' +
             '<div class="prompt"><b>' + t('Let’s talk', 'ચાલો વાત કરીએ') + '</b><span class="vach-talk"></span></div>' +
             '<details class="vach-full"><summary>' + book + '<span>' + t('Read full Vachanamrut', 'આખું વચનામૃત વાંચો') + '</span></summary>' +
             '<p class="vach-setting"></p><div class="vach-text"></div></details>' +
-            '</article></div>'
+            readingQuizButton(vachQuizzes.find(q => q.vach === s.n), v.id) + '</article></div>'
         $('.vach-title').textContent = lang ? v.title_gu : v.title_en
         $('.vach-kids').textContent = lang ? v.kids_gu : v.kids_en
         $('.vach-talk').textContent = lang ? v.talk_gu : v.talk_en
@@ -114,18 +118,21 @@ const VachReader = (() => {
         slider.onchange = () => { const to = s.items[+slider.value - 1]; if (to.id !== id) location.hash = '#vach/' + sn + '/' + to.id }
     }
 
-    // Quiz Time: one quiz per live section, 10 random questions each play.
+    // Full quizzes draw up to ten questions. Reader quizzes stay on the current item.
     function quizzes() {
         return (sections || []).filter(s => s.live).map((s, i) => ({
-            id: 1000 + s.n, sort_order: i + 1, vach: s.n, color: color(s.n), question_count: 10,
-            title_en: s.en, title_gu: s.gu, range: n(1) + '-' + n(s.items.length),
-            desc_en: 'Questions from the ' + s.items.length + ' Vachanamruts of ' + s.en + '.',
-            desc_gu: s.gu + 'નાં ' + s.items.length + ' વચનામૃતમાંથી પ્રશ્નો.'
+            id: 1000 + s.n, sort_order: i + 1, vach: s.n, color: color(s.n), items: s.items,
+            question_count: Math.min(10, s.items.reduce((sum, it) => sum + (readingChecks[it.id]?.length || 10), 0)),
+            title_en: s.en, title_gu: s.gu
         }))
     }
-    async function quizQuestions(sn, count = 10) {
-        const s = sec(sn), pool = await load('vach/quiz-' + sn + '.json')
-        return shuffle(pool).slice(0, count).map(q => {
+    async function quizQuestions(sn, reading) {
+        const s = sec(sn)
+        const items = s.items.filter(it => !reading || it.id === reading)
+        const extra = items.filter(it => readingChecks[it.id])
+        const checks = await Promise.all(extra.map(async it => readingQuestions(await load('vach/v/' + it.id + '.json'))))
+        const pool = items.length === extra.length ? [] : await load('vach/quiz-' + sn + '.json')
+        const questions = pool.filter(q => !reading || q.v === reading).map(q => {
             const it = s.items.find(x => x.id === q.v), qid = 1000000 + q.v * 100 + q.n
             return {
                 id: qid, shloka_id: 0, difficulty: 2,
@@ -134,6 +141,7 @@ const VachReader = (() => {
                 options: q.o_en.map((o, i) => ({ id: qid * 10 + i, sort_order: i, text_en: o, text_gu: q.o_gu[i], is_correct: i === q.a ? 1 : 0 }))
             }
         })
+        return shuffle(questions.concat(checks.flat())).slice(0, 10)
     }
 
     return { mount, dock, go, ready, quizzes, quizQuestions }

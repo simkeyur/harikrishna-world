@@ -43,7 +43,7 @@ const BhagReader = (() => {
     function landing() {
         const l = lastRead(), first = chapters.find(c => c.live)
         const resume = l && chap(l[0])?.live
-        setSubnav({ back: '#read', label: t('Read', 'વાંચીએ'), title: t('Bhagvatam', 'ભાગવત') })
+        setSubnav({ back: '#read', title: t('Bhagvatam', 'ભાગવત') })
         return '<section class="hero bhag-hero"><div class="intro"><h1>' + t('Shrimad <span>Bhagvatam</span>', 'શ્રીમદ્ <span>ભાગવત</span>') + '</h1><p>' +
             t('Stories of Shri Krishna from the Dasham Skandh, told for kids.', 'દશમ સ્કંધમાંથી શ્રીકૃષ્ણની લીલાઓ, બાળકો માટે.') +
             '</p><a class="cta" href="#bhag/' + (resume ? l.join('/') : first.n + '/1') + '">' + book + (resume ? t('Continue at Chapter ', 'આગળ વાંચો અધ્યાય ') + n(l[0]) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')) + '</a></div></section>' +
@@ -60,7 +60,7 @@ const BhagReader = (() => {
 
     function chapterPage(main, ch, d) {
         const l = lastRead(), resume = l && l[0] === ch.n && d.verses.find(x => x.v === l[1])
-        setSubnav({ back: '#bhag', label: t('Bhagvatam', 'ભાગવત'), title: chLabel(ch.n) })
+        setSubnav({ back: '#bhag', title: chLabel(ch.n) })
         main.innerHTML = '<section class="gita-chapter" style="background:' + color(ch.n) + '"><img class="bhag-chapter-img" src="' + ch.phase.img + '" alt=""><small>' + t('Dasham Skandh · ', 'દશમ સ્કંધ · ') + chLabel(ch.n) + '</small><h2>' + esc(chName(ch)) + '</h2>' +
             '<p class="gita-sa" lang="sa">' + esc(ch.sa) + '</p>' +
             '<p class="gita-summary">' + esc(lang ? d.sum_gu : d.sum_en) + '</p>' +
@@ -73,12 +73,11 @@ const BhagReader = (() => {
         const v = d.verses[i]
         save('bhag-last', [ch.n, v.v])
         document.body.style.setProperty('--topic-bg', color(ch.n))
-        $('meta[name="theme-color"]')?.setAttribute('content', color(ch.n))
-        setSubnav({ back: '#bhag/' + ch.n, label: chLabel(ch.n), title: verseLabel(ch.n, v) })
+        setSubnav({ back: '#bhag/' + ch.n, title: verseLabel(ch.n, v) })
         main.innerHTML = '<div class="reader">' +
             '<article class="page bhag-page"><small class="gita-kicker">' + esc(chName(ch)) + '</small><h2>' + verseLabel(ch.n, v) + '</h2>' +
             '<div class="shloka-sa"><pre lang="sa"></pre></div>' +
-            '<img class="scene" src="' + ch.phase.img + '" width="500" height="329" alt="">' +
+            '<img class="reader-backdrop" src="' + esc(ch.phase.img) + '" alt="">' +
             '<p class="bhag-kids"></p>' +
             '<div class="orig-trans"><small>' + t('Original translation', 'મૂળ ભાષાંતર') + '</small><p class="bhag-orig"></p></div>' +
             '</article></div>'

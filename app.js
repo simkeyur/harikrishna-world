@@ -11,9 +11,8 @@ const quizTitle = q => lang ? q.title_gu : q.title_en
 const allQuizzes = () => quizzes.concat(vachQuizzes)
 const quizRef = q => q.ref_en ? (lang ? q.ref_gu : q.ref_en) : label(q.shloka_id)
 const quizHref = q => q.ref_href || '#read/' + q.shloka_id
-const quizDesc = q => lang ? q.desc_gu : q.desc_en
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
-// Thin sticky bar under the header: a back button and the current page's title.
+// Thin sticky bar under the header: Back, centered page title and Home.
 function setSubnav(opts) {
     let bar = $('#subnav')
     if (!bar) {
@@ -24,23 +23,16 @@ function setSubnav(opts) {
     if (!opts) { bar.hidden = true; bar.innerHTML = ''; document.body.classList.remove('has-subnav'); return }
     bar.hidden = false
     document.body.classList.add('has-subnav')
-    bar.innerHTML = '<div class="subnav-inner" role="navigation" aria-label="' + t('Page navigation', 'પાનાનું મેનુ') + '"><a class="subnav-back" href="' + opts.back + '">' + prevIcon + '<span>' + esc(opts.label) + '</span></a>' +
-        '<strong class="subnav-title" aria-current="page"></strong></div>'
+    const homeLink = '<a class="subnav-home" href="#home">' + home + '<span>' + t('Home', 'હોમ') + '</span></a>'
+    bar.innerHTML = '<div class="subnav-inner" role="navigation" aria-label="' + t('Page navigation', 'પાનાનું મેનુ') + '"><a class="subnav-back" href="' + opts.back + '">' + prevIcon + '<span>' + t('Back', 'પાછળ') + '</span></a>' +
+        '<strong class="subnav-title" aria-current="page"></strong>' + homeLink + '</div>'
     bar.querySelector('.subnav-title').textContent = opts.title || ''
 }
-const darkQuery = matchMedia('(prefers-color-scheme: dark)')
-function themeChoice() { const v = get('theme', 'system'); return ['system', 'light', 'dark'].includes(v) ? v : 'system' }
+function themeChoice() { return get('theme', 'light') === 'dark' ? 'dark' : 'light' }
 function applyTheme() {
-    const dark = themeChoice() === 'dark' || (themeChoice() === 'system' && darkQuery.matches)
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-    fixThemeColor()
+    document.documentElement.dataset.theme = themeChoice()
+    $('meta[name="theme-color"]').content = document.documentElement.dataset.theme === 'dark' ? '#101815' : '#fffdf7'
 }
-function fixThemeColor() {
-    const meta = $('meta[name="theme-color"]')
-    if (meta && document.documentElement.dataset.theme === 'dark' && meta.content !== '#101815') meta.content = '#101815'
-}
-darkQuery.addEventListener?.('change', applyTheme)
-new MutationObserver(fixThemeColor).observe(document.querySelector('meta[name="theme-color"]'), { attributes: true })
 applyTheme()
 function showInstall() {
     if (installEvent) { const e = installEvent; installEvent = null; e.prompt(); return }
@@ -54,9 +46,9 @@ function settingsPage() {
     return '<section class="settings"><h2>' + t('Settings', 'સેટિંગ્સ') + '</h2>' +
         '<div class="set-card"><h3>' + t('Language', 'ભાષા') + '</h3><div class="segs">' + choice('lang', '0', String(lang), 'English') + choice('lang', '1', String(lang), 'ગુજરાતી') + '</div></div>' +
         '<div class="set-card"><h3>' + t('Appearance', 'દેખાવ') + '</h3><p>' + t('Dark mode is easier on the eyes at night.', 'રાત્રે ડાર્ક મોડ આંખોને આરામ આપે છે.') + '</p><div class="segs">' +
-        choice('theme', 'system', themeChoice(), t('Automatic', 'આપમેળે')) + choice('theme', 'light', themeChoice(), t('Light', 'લાઇટ')) + choice('theme', 'dark', themeChoice(), t('Dark', 'ડાર્ક')) + '</div></div>' +
+        choice('theme', 'light', themeChoice(), t('Light', 'લાઇટ')) + choice('theme', 'dark', themeChoice(), t('Dark', 'ડાર્ક')) + '</div></div>' +
         (installed ? '' : '<div class="set-card"><h3>' + t('Install the app', 'એપ ઇન્સ્ટોલ કરો') + '</h3><p>' + t('Add Harikrishna World to your home screen to use it like an app, even offline.', 'હરિકૃષ્ણ વર્લ્ડને હોમ સ્ક્રીન પર ઉમેરો, જેથી એપની જેમ ઑફલાઇન પણ વાપરી શકાય.') + '</p><button type="button" class="minor" id="install">' + svg('<path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6"/>') + ' ' + t('Add to Home Screen', 'હોમ સ્ક્રીન પર ઉમેરો') + '</button></div>') +
-        '<div class="set-card"><h3>' + t('About', 'વિશે') + '</h3><p>' + t('A joyful Satsang app for kids. Gita and Bhagvatam from gitagyan.in; Vachanamrut from vachanamrutapp.', 'બાળકો માટે આનંદભરી સત્સંગ એપ. ગીતા અને ભાગવત gitagyan.in પરથી; વચનામૃત vachanamrutapp પરથી.') + '</p></div></section>'
+        '<div class="set-card"><h3>' + t('About', 'વિશે') + '</h3><p>' + t('From the makers of vachanamrut.in &amp; gitagyan.in', 'vachanamrut.in અને gitagyan.in ના સર્જકો તરફથી') + '</p></div></section>'
 }
 function shuffle(arr) {
     const a = arr.slice()
@@ -222,17 +214,24 @@ function render() {
     let [view, id, sub] = location.hash.slice(1).split('/'), k = +id
     if (view === 'read' && !id) view = 'library'
     if (view === 'stars') { view = 'quiz'; id = undefined; k = 0 }
-    if (![...gameList().map(([id]) => id), 'library', 'home', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read', 'gita', 'vach', 'bhag', 'settings'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && !allQuizzes().find(q => q.id === k))) view = 'home'
-    const isQuizPlay = view === 'quiz' && !!id && k > 0
+    if (view === 'quiz' && k > 1000 && !vachQuizzes.length) id = 'vach'
+    const quiz = view === 'quiz' && allQuizzes().find(q => q.id === k)
+    const reading = quiz && sub !== undefined ? +sub : null
+    if (quiz && sub !== undefined && !(quiz.vach ? quiz.items.some(it => it.id === reading) :
+        Number.isInteger(reading) && reading >= quiz.start_shloka && reading <= quiz.end_shloka)) {
+        location.replace(quizHubLink(quiz))
+        return
+    }
+    if (![...gameList().map(([id]) => id), 'library', 'home', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read', 'gita', 'vach', 'bhag', 'settings'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && id !== 'vach' && !quiz)) view = 'home'
+    const isQuizPlay = view === 'quiz' && !!quiz
     const gitaVerse = (view === 'gita' || view === 'vach' || view === 'bhag') && k > 0 && sub !== undefined ? +sub : undefined
     document.documentElement.lang = lang ? 'gu' : 'en'
     document.body.dataset.view = isQuizPlay ? 'quiz-play' : gitaVerse !== undefined ? 'read' : view
     $('header').innerHTML = '<a class="brand" href="#home"><img src="harikrishna-world.webp" width="660" height="220" alt="Harikrishna World" lang="en"></a><nav></nav><div class="lang">' + ['English', 'ગુજરાતી'].map((v, i) => '<button class="' + (lang === i ? 'on' : '') + '" aria-pressed="' + (lang === i) + '" onclick="switchLang(' + i + ')">' + v + '</button>').join('') + '</div>'
     $('footer').innerHTML = ''
     if (view !== 'read' && gitaVerse === undefined) {
-        backRoute = view === 'topic' ? '#topic/' + k : isQuizPlay ? '#quiz' : view === 'library' ? '#read' : '#' + view
+        if (!reading) backRoute = view === 'topic' ? '#topic/' + k : isQuizPlay ? '#quiz' : view === 'library' ? '#read' : '#' + view
         document.body.style.removeProperty('--topic-bg')
-        $('meta[name="theme-color"]')?.setAttribute('content', '#fffdf7')
     }
     setSubnav(null)
     setupNav(view); renderSliderDock(view, k, gitaVerse); syncStickyOffset(); const main = $('main')
@@ -275,34 +274,32 @@ function render() {
         GitaReader.mount(main, k, gitaVerse)
     } else if (view === 'shikshapatri') {
         activeQuiz = null
-        setSubnav({ back: '#read', label: t('Read', 'વાંચીએ'), title: t('Shikshapatri', 'શિક્ષાપત્રી') })
+        setSubnav({ back: '#read', title: t('Shikshapatri', 'શિક્ષાપત્રી') })
         main.innerHTML = '<section class="hero"><div class="intro"><h1>' + t('Shikshapatri <span>for Kids</span>', 'બાળકો માટે <span>શિક્ષાપત્રી</span>') + '</h1><p>' + t('Discover all 212 shlokas of Bhagwan Swaminarayan in simple words.', 'ભગવાન સ્વામિનારાયણના બધા ૨૧૨ શ્લોકો સરળ ભાષામાં સમજીએ.') + '</p><a class="cta" href="#read/' + last + '">' + book + (last > 1 ? t('Continue at ', 'આગળ વાંચો ') + label(last) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')) + '</a></div></section><div class="title"><h2>' + t('Explore by Topic', 'વિષય પ્રમાણે વાંચીએ') + '</h2><a href="#all">' + t('View all 212', 'બધા ૨૧૨ જુઓ') + '</a></div><div class="grid">' + topics.map((x, i) => '<a class="card" style="background:' + x.color + '" href="#topic/' + i + '">' + art(i) + '<div><h3>' + topicTitle(x) + '</h3><small>' + t('Shlokas ', 'શ્લોક ') + n(x.start_shloka) + ' - ' + n(x.end_shloka) + '</small></div></a>').join('') + '</div>'
     } else if (view === 'read') {
         activeQuiz = null
         last = k; save('last', k)
         let v = data[k - 1], i = v.topic_id, x = topics[i]
         document.body.style.setProperty('--topic-bg', x.color)
-        $('meta[name="theme-color"]')?.setAttribute('content', x.color)
         let backHref = backRoute || ('#topic/' + i), orig = lang ? v.orig_gu : v.orig_en
-        const backLabel = backHref.startsWith('#topic/') ? topicTitle(topics[+backHref.split('/')[1]] || x) : backHref === '#all' ? all() : backHref.startsWith('#quiz') ? t('Quiz Time', 'ક્વિઝ રમીએ') : t('Shikshapatri', 'શિક્ષાપત્રી')
-        setSubnav({ back: backHref, label: backLabel, title: label(k) })
-        main.innerHTML = '<div class="reader"><article class="page"><h2>' + label(k) + '</h2>' + (v.is_adult_rule ? '<small>' + t('Read together · A rule for adults', 'સાથે વાંચીએ · વડીલો માટેનો નિયમ') + '</small>' : '') + '<div class="shloka-sa"><pre lang="sa"></pre></div>' + scene(v) + '<p>' + shlokaKids(v) + '</p>' + (orig ? '<div class="orig-trans"><small>' + t('Original English translation', 'મૂળ ગુજરાતી ભાષાંતર') + '</small><p lang="' + (lang ? 'gu' : 'en') + '"></p></div>' : '') + '<div class="prompt"><b>' + t('Let’s talk', 'ચાલો વાત કરીએ') + '</b>' + question(v, x) + '</div></article></div>'
+        setSubnav({ back: backHref, title: label(k) })
+        main.innerHTML = '<div class="reader"><article class="page"><h2>' + label(k) + '</h2>' + (v.is_adult_rule ? '<small>' + t('Read together · A rule for adults', 'સાથે વાંચીએ · વડીલો માટેનો નિયમ') + '</small>' : '') + '<div class="shloka-sa"><pre lang="sa"></pre></div>' + scene(v) + '<p>' + shlokaKids(v) + '</p>' + (orig ? '<div class="orig-trans"><small>' + t('Original English translation', 'મૂળ ગુજરાતી ભાષાંતર') + '</small><p lang="' + (lang ? 'gu' : 'en') + '"></p></div>' : '') + '<div class="prompt"><b>' + t('Let’s talk', 'ચાલો વાત કરીએ') + '</b>' + question(v, x) + '</div>' + readingQuizButton(quizzes.find(q => k >= q.start_shloka && k <= q.end_shloka), k) + '</article></div>'
         $('pre').textContent = v.sanskrit
         if (orig) $('.orig-trans p').textContent = orig
         bindSwipe(dir => { const to = k + dir; if (to >= 1 && to <= data.length) location.hash = '#read/' + to })
     } else if (view === 'quiz' && !isQuizPlay) {
         activeQuiz = null
-        renderQuizHub(main)
+        renderQuizHub(main, id === 'vach')
     } else if (isQuizPlay) {
-        if (!activeQuiz || activeQuiz.quiz.id !== k) {
-            startQuiz(k)
+        if (!activeQuiz || activeQuiz.quiz.id !== k || activeQuiz.reading !== reading) {
+            startQuiz(k, reading)
         } else {
             renderQuizPlay(main)
         }
     } else {
         activeQuiz = null
         let title = view === 'topic' ? topicTitle(topics[k]) : all()
-        setSubnav({ back: view === 'topic' ? '#shikshapatri' : '#shikshapatri', label: t('Shikshapatri', 'શિક્ષાપત્રી'), title })
+        setSubnav({ back: '#shikshapatri', title })
         main.innerHTML = '<div class="title"><h2>' + title + '</h2><a href="#' + (view === 'topic' ? 'all' : 'shikshapatri') + '">' + (view === 'topic' ? all() : t('Shikshapatri', 'શિક્ષાપત્રી')) + '</a></div><input type="search" aria-label="' + all() + '" placeholder="' + t('Find a shloka by number or word', 'નંબર કે શબ્દથી શ્લોક શોધો') + '"><div class="rows"></div>'
         function list() {
             let q = ($('input')?.value || '').trim().toLowerCase().replace(/[૦-૯]/g, c => '૦૧૨૩૪૫૬૭૮૯'.indexOf(c))
@@ -316,61 +313,112 @@ function render() {
         if ($('input')) $('input').oninput = list; list()
     }
 }
-function renderQuizHub(main) {
-    const prog = ShikshapatriDB.getQuizProgress()
-    const quizCard = qz => {
-        const p = prog.byQuiz[qz.id]
-        const bestText = p ? t('Best ', 'શ્રેષ્ઠ ') + n(p.bestCorrect) + '/' + n(p.bestTotal) + ' (' + n(p.bestPct) + '%)' : t('Not played yet', 'હજી રમ્યા નથી')
-        return '<a class="quiz-card" style="background:' + qz.color + '" href="#quiz/' + qz.id + '"><div class="quiz-card-top"><span class="quiz-num">' + t('Quiz ', 'ક્વિઝ ') + n(qz.sort_order) + '</span>' + renderStars(p ? p.bestStars : 0) + '</div><div class="quiz-card-main"><div class="quiz-card-text"><h3>' + esc(quizTitle(qz)) + '</h3><p>' + esc(quizDesc(qz)) + '</p><div class="quiz-card-foot"><span>' + n(qz.question_count) + ' ' + t('Questions', 'પ્રશ્નો') + ' · ' + (qz.range || n(qz.start_shloka) + '-' + n(qz.end_shloka)) + '</span><span class="' + (p ? 'quiz-best' : '') + '">' + bestText + '</span></div></div><div aria-hidden="true" class="quiz-card-art" style="--x:' + (qz.vach ? 5 : qz.topic_id) % 3 * 50 + '%;--y:' + Math.floor((qz.vach ? 5 : qz.topic_id) / 3) * 50 + '%"></div></div></a>'
-    }
-    const maxStars = allQuizzes().length * 3
-    const recentHtml = prog.recentSessions.length ? '<div class="quiz-recent"><h3>' + t('Recent Quiz Scores', 'તાજેતરના સ્કોર') + '</h3><div class="quiz-recent-list">' + prog.recentSessions.map(s => {
-        const qz = allQuizzes().find(q => q.id === s.quiz_id)
-        if (!qz) return ''
-        const pct = Math.round(s.correct_count / Math.max(1, s.total_questions) * 100)
-        return '<div class="quiz-recent-row"><span>' + esc(quizTitle(qz)) + '</span><span>' + n(s.correct_count) + ' / ' + n(s.total_questions) + ' (' + n(pct) + '%) ' + renderStars(s.stars_earned) + '</span></div>'
-    }).join('') + '</div></div>' : ''
-    main.innerHTML = gameMenu('quiz') + '<p style="margin:0 0 8px;color:#466057;font-weight:600">' + t('Choose a quiz and earn stars. More quizzes are coming soon!', 'ક્વિઝ પસંદ કરો અને તારા મેળવો. ટૂંક સમયમાં નવી ક્વિઝ આવશે!') + '</p><div class="quiz-stats"><div class="stat-card"><b>' + n(prog.totalStars) + ' / ' + n(maxStars) + '</b><small>' + t('Stars Earned', 'મેળવેલા તારા') + '</small></div><div class="stat-card"><b>' + n(prog.completedCount) + ' / ' + n(allQuizzes().length) + '</b><small>' + t('Quizzes Played', 'રમેલી ક્વિઝ') + '</small></div><div class="stat-card"><b>' + n(prog.accuracy) + '%</b><small>' + t('Accuracy', 'ચોકસાઈ') + '</small></div><div class="stat-card"><b>' + n(prog.totalAnswered) + '</b><small>' + t('Answered', 'આપેલા જવાબ') + '</small></div></div><h3 class="collection-title">' + t('Shikshapatri', 'શિક્ષાપત્રી') + '</h3><div class="quiz-grid">' + quizzes.map(quizCard).join('') + '</div>' + (vachQuizzes.length ? '<h3 class="collection-title">' + t('Vachanamrut', 'વચનામૃત') + '</h3><div class="quiz-grid">' + vachQuizzes.map(quizCard).join('') + '</div>' : '') + recentHtml
+function quizBook(vach) {
+    return vach ? t('Vachanamrut', 'વચનામૃત') : t('Shikshapatri', 'શિક્ષાપત્રી')
 }
-async function startQuiz(quizId) {
+function quizName(qz) {
+    return quizBook(qz.vach) + ' · ' + t('Quiz ', 'ક્વિઝ ') + n(qz.sort_order)
+}
+function quizHubLink(qz) { return qz.vach ? '#quiz/vach' : '#quiz' }
+function readingQuizButton(qz, id) {
+    if (!qz) return ''
+    return '<a class="cta reading-quiz" href="#quiz/' + qz.id + '/' + id + '">' +
+        t('Take a quick quiz', 'નાની ક્વિઝ રમીએ') + nextIcon + '</a>'
+}
+function quizNav(qz, reading, question) {
+    setSubnav({
+        back: reading ? (qz.vach ? '#vach/' + qz.vach + '/' : '#read/') + reading : quizHubLink(qz),
+        title: reading ? quizBook(qz.vach) + ' · ' + (question ? quizRef(question) : t('Quick quiz', 'નાની ક્વિઝ')) : quizName(qz)
+    })
+    return ''
+}
+function renderQuizHub(main, vach) {
+    const prog = ShikshapatriDB.getQuizProgress()
+    const list = vach ? vachQuizzes : quizzes
+    const choice = (isVach, items) => {
+        const count = items.filter(q => prog.byQuiz[q.id]).length
+        const stars = items.reduce((sum, q) => sum + (prog.byQuiz[q.id]?.bestStars || 0), 0)
+        return '<a href="' + (isVach ? '#quiz/vach' : '#quiz') + '"' + (vach === isVach ? ' aria-current="page"' : '') + '>' +
+            '<strong>' + quizBook(isVach) + '</strong><small>' + n(count) + '/' + n(items.length) +
+            t(' played', ' રમેલી') + ' · ★ ' + n(stars) + '</small></a>'
+    }
+    const card = qz => {
+        const p = prog.byQuiz[qz.id]
+        const range = vach ? '' : t('Shlokas ', 'શ્લોક ') + n(qz.start_shloka) + '–' + n(qz.end_shloka) + ' · '
+        const best = p ? t('Best ', 'શ્રેષ્ઠ ') + n(p.bestCorrect) + '/' + n(p.bestTotal) : t('Start quiz', 'ક્વિઝ શરૂ કરો')
+        return '<a class="quiz-card" style="background:' + qz.color + '" href="#quiz/' + qz.id + '">' +
+            '<div class="quiz-card-top"><span class="quiz-num">' + quizName(qz) + '</span>' + renderStars(p?.bestStars || 0) + '</div>' +
+            '<h3>' + esc(quizTitle(qz)) + '</h3><p>' + range + n(qz.question_count) + t(' questions', ' પ્રશ્નો') + '</p>' +
+            '<div class="quiz-card-foot">' + best + nextIcon + '</div></a>'
+    }
+    const recent = prog.recentSessions.map(s => {
+        const qz = allQuizzes().find(q => q.id === s.quiz_id)
+        return qz ? '<a class="quiz-recent-row" href="#quiz/' + qz.id + '"><span>' + quizName(qz) + '</span><span>' +
+            n(s.correct_count) + '/' + n(s.total_questions) + ' ' + renderStars(s.stars_earned) + '</span></a>' : ''
+    }).join('')
+    main.innerHTML = gameMenu('quiz') + '<div class="quiz-picker">' + choice(false, quizzes) + choice(true, vachQuizzes) + '</div>' +
+        (list.length ? '<div class="quiz-grid">' + list.map(card).join('') + '</div>' :
+            '<p class="gita-loading">' + t('Quizzes unavailable. Check your connection and reload.', 'ક્વિઝ ઉપલબ્ધ નથી. કનેક્શન તપાસીને ફરી ખોલો.') + '</p>') +
+        '<details class="quiz-history"><summary>' + t('Overall progress', 'કુલ પ્રગતિ') + '</summary><div class="quiz-stats">' +
+        [[n(prog.totalStars) + '/' + n(allQuizzes().length * 3), t('Stars earned', 'મેળવેલા તારા')],
+         [n(prog.completedCount) + '/' + n(allQuizzes().length), t('Quizzes played', 'રમેલી ક્વિઝ')],
+         [n(prog.accuracy) + '%', t('Accuracy', 'ચોકસાઈ')], [n(prog.totalAnswered), t('Answered', 'આપેલા જવાબ')]]
+        .map(([value, title]) => '<div class="stat-card"><b>' + value + '</b><small>' + title + '</small></div>').join('') +
+        '</div>' + (recent ? '<div class="quiz-recent"><h3>' + t('Recent scores', 'તાજેતરના સ્કોર') + '</h3><div class="quiz-recent-list">' + recent + '</div></div>' : '') + '</details>'
+}
+async function startQuiz(quizId, reading) {
     const qz = allQuizzes().find(q => q.id === quizId)
     if (!qz) return
+    const hash = location.hash
+    activeQuiz = null
+    quizNav(qz, reading)
+    $('main').innerHTML = '<p class="gita-loading">' + t('Opening quiz…', 'ક્વિઝ ખૂલે છે…') + '</p>'
     let rawQuestions
-    try { rawQuestions = qz.vach ? await VachReader.quizQuestions(qz.vach) : ShikshapatriDB.getQuizQuestions(quizId) }
-    catch { $('main').innerHTML = gameMenu('quiz', quizTitle(qz)) + '<p class="gita-loading">' + t('Could not load this quiz. Please check your connection and try again.', 'ક્વિઝ લોડ થઈ શકી નથી. કનેક્શન તપાસીને ફરી પ્રયાસ કરો.') + '</p>'; return }
-    if (location.hash !== '#quiz/' + quizId) return
+    try {
+        if (qz.vach) rawQuestions = await VachReader.quizQuestions(qz.vach, reading)
+        else if (reading) {
+            rawQuestions = ShikshapatriDB.getQuizForShloka(reading)
+            if (!rawQuestions.length) rawQuestions = readingQuestions(data[reading - 1])
+        } else rawQuestions = ShikshapatriDB.getQuizQuestions(quizId)
+    } catch {
+        if (location.hash === hash) $('main').innerHTML = '<p class="gita-loading">' + t('Could not load this quiz. Please check your connection and try again.', 'ક્વિઝ લોડ થઈ શકી નથી. કનેક્શન તપાસીને ફરી પ્રયાસ કરો.') + '</p>'
+        return
+    }
+    if (location.hash !== hash) return
     const shuffledQuestions = shuffle(rawQuestions).map(q => ({ ...q, options: shuffle(q.options) }))
     activeQuiz = {
-        quiz: qz,
+        quiz: qz, reading,
         questions: shuffledQuestions,
         index: 0,
         selectedOptionId: null,
         answers: [],
         correctCount: 0,
-        sessionId: null,
+        pending: null,
         done: false
     }
     renderQuizPlay($('main'))
-    const sid = await ShikshapatriDB.startQuizSession(quizId, shuffledQuestions.length)
-    if (activeQuiz && activeQuiz.quiz.id === quizId) activeQuiz.sessionId = sid
+    if (reading || !shuffledQuestions.length) return
+    const session = activeQuiz
+    session.pending = ShikshapatriDB.startQuizSession(quizId, shuffledQuestions.length)
+    await session.pending
 }
 function renderQuizPlay(main) {
     const st = activeQuiz, qz = st.quiz
     if (!st.questions.length) {
-        main.innerHTML = gameMenu('quiz', quizTitle(qz)) + '<div class="quiz-play"><div class="quiz-result" style="background:' + qz.color + '"><h3>' + t('No questions yet', 'હજી પ્રશ્નો નથી') + '</h3></div></div>'
+        main.innerHTML = quizNav(qz, st.reading, st.questions[0]) + '<div class="quiz-play"><div class="quiz-result" style="background:' + qz.color + '"><h3>' + t('No questions yet', 'હજી પ્રશ્નો નથી') + '</h3></div></div>'
         return
     }
     if (st.done) {
         const total = st.questions.length
         const pct = Math.round(st.correctCount / Math.max(1, total) * 100)
         const stars = ShikshapatriDB.starsForScore(st.correctCount, total)
-        const msg = qz.vach
+        const msg = st.reading ? (pct === 100 ? t('You got them all right!', 'બધા જવાબ સાચા!') : t('Read it again and give it another try.', 'ફરી વાંચીને પ્રયત્ન કરો.')) : qz.vach
             ? (pct >= 80 ? t('Wonderful! You really know these Vachanamruts well.', 'શાબાશ! તમને આ વચનામૃત ખૂબ સરસ આવડે છે.') : pct >= 50 ? t('Great job! Play again for a new set of questions.', 'ખૂબ સરસ! નવા પ્રશ્નો માટે ફરી રમો.') : t('Nice try! Read the Vachanamruts and try once more.', 'સરસ પ્રયાસ! વચનામૃત વાંચીને ફરી રમો.'))
             : pct >= 80 ? t('Wonderful! You really know these shlokas well.', 'શાબાશ! તમને આ શ્લોકો ખૂબ સરસ આવડે છે.') : pct >= 50 ? t('Great job! Play again to earn all 3 stars.', 'ખૂબ સરસ! ૩ તારા મેળવવા ફરી પ્રયાસ કરો.') : t('Nice try! Read the shlokas and try once more.', 'સરસ પ્રયાસ! શ્લોકો વાંચીને ફરી રમો.')
-        const nextQz = (qz.vach ? vachQuizzes : quizzes).find(q => q.sort_order === qz.sort_order + 1)
-        const reviewHtml = st.answers.map(a => '<div class="quiz-review-item"><span class="quiz-mark ' + (a.isCorrect ? 'ok' : 'no') + '">' + (a.isCorrect ? '✓' : '✕') + '</span><span><b>' + esc(a.ref) + ':</b> ' + esc(lang ? a.questionGu : a.questionEn) + '</span></div>').join('')
-        main.innerHTML = gameMenu('quiz', quizTitle(qz)) + '<div class="quiz-play"><div class="quiz-result" style="background:' + qz.color + '">' + renderStars(stars) + '<div class="quiz-score-big">' + n(st.correctCount) + ' / ' + n(total) + '</div><div class="quiz-chip">' + n(pct) + '% · ' + esc(quizTitle(qz)) + '</div><p>' + msg + '</p><div class="quiz-result-actions"><button type="button" class="cta" id="quiz-retry">' + t('Play Again (Shuffled)', 'ફરી રમો (નવો ક્રમ)') + '</button>' + (nextQz ? '<a class="nav-pill" href="#quiz/' + nextQz.id + '"><span>' + t('Next Quiz', 'આગળની ક્વિઝ') + '</span>' + nextIcon + '</a>' : '') + '<a class="nav-pill" href="#quiz"><span>' + t('All Quizzes', 'બધી ક્વિઝ') + '</span></a></div><div class="quiz-review">' + reviewHtml + '</div></div></div>'
-        $('#quiz-retry').onclick = () => startQuiz(qz.id)
+        const nextQz = !st.reading && (qz.vach ? vachQuizzes : quizzes).find(q => q.sort_order === qz.sort_order + 1)
+        const reviewHtml = st.answers.map(a => '<div class="quiz-review-item"><span class="quiz-mark ' + (a.isCorrect ? 'ok' : 'no') + '">' + (a.isCorrect ? '✓' : '✕') + '</span><span><b>' + esc(quizRef(a.ref)) + ':</b> ' + esc(lang ? a.questionGu : a.questionEn) + '</span></div>').join('')
+        main.innerHTML = quizNav(qz, st.reading, st.questions[0]) + '<div class="quiz-play"><div class="quiz-result" style="background:' + qz.color + '">' + renderStars(stars) + '<div class="quiz-score-big">' + n(st.correctCount) + ' / ' + n(total) + '</div><div class="quiz-chip">' + n(pct) + '% · ' + esc(st.reading ? quizRef(st.questions[0]) : quizName(qz)) + '</div><p>' + msg + '</p><div class="quiz-result-actions"><button type="button" class="cta" id="quiz-retry">' + t('Play Again (Shuffled)', 'ફરી રમો (નવો ક્રમ)') + '</button>' + (nextQz ? '<a class="nav-pill" href="#quiz/' + nextQz.id + '"><span>' + t('Next Quiz', 'આગળની ક્વિઝ') + '</span>' + nextIcon + '</a>' : '') + (st.reading ? '<a class="nav-pill" href="' + quizHref(st.questions[0]) + '">' + book + t('Back to reading', 'વાંચવા પાછા જાઓ') + '</a>' : '') + '<a class="nav-pill" href="' + quizHubLink(qz) + '"><span>' + t('All Quizzes', 'બધી ક્વિઝ') + '</span></a></div><div class="quiz-review">' + reviewHtml + '</div></div></div>'
+        $('#quiz-retry').onclick = () => startQuiz(qz.id, st.reading)
         return
     }
     const q = st.questions[st.index], total = st.questions.length, answered = st.selectedOptionId !== null
@@ -389,7 +437,7 @@ function renderQuizPlay(main) {
     const selectedObj = answered ? q.options.find(o => o.id === st.selectedOptionId) : null
     const wasRight = selectedObj ? !!selectedObj.is_correct : false
     const explainHtml = answered ? '<div class="quiz-explain ' + (wasRight ? '' : 'is-wrong') + '"><div class="quiz-explain-head"><b>' + (wasRight ? t('Great job! Correct answer!', 'શાબાશ! સાચો જવાબ!') : t('Good try! Here is why:', 'સરસ પ્રયાસ! સાચી સમજ:')) + '</b><a class="link" href="' + quizHref(q) + '">' + t('Read ', 'વાંચો ') + esc(quizRef(q)) + '</a></div><p>' + esc(lang ? q.explanation_gu : q.explanation_en) + '</p></div><div class="quiz-next-row"><button type="button" class="cta" id="quiz-next">' + (st.index < total - 1 ? t('Next Question', 'આગળનો પ્રશ્ન') + nextIcon : t('See My Score', 'મારો સ્કોર જુઓ') + nextIcon) + '</button></div>' : ''
-    main.innerHTML = gameMenu('quiz', quizTitle(qz)) + '<div class="quiz-play"><div class="quiz-prog-wrap"><div class="quiz-prog-meta"><span>' + t('Question ', 'પ્રશ્ન ') + n(st.index + 1) + ' / ' + n(total) + '</span><span>' + t('Score: ', 'સ્કોર: ') + n(st.correctCount) + '</span></div><div class="quiz-prog-bar"><div class="quiz-prog-fill" style="width:' + pct + '%"></div></div></div><div class="quiz-panel" style="background:' + qz.color + '"><div class="quiz-meta-row"><span class="quiz-chip">' + esc(quizRef(q)) + '</span><span class="quiz-chip">' + diffLabel + '</span></div><div class="quiz-q">' + esc(lang ? q.question_gu : q.question_en) + '</div><div class="quiz-opts">' + optsHtml + '</div>' + explainHtml + '</div></div>'
+    main.innerHTML = quizNav(qz, st.reading, st.questions[0]) + '<div class="quiz-play"><h3 class="quiz-heading">' + (st.reading ? t('Quick quiz', 'નાની ક્વિઝ') : esc(quizTitle(qz))) + '</h3><div class="quiz-prog-wrap"><div class="quiz-prog-meta"><span>' + t('Question ', 'પ્રશ્ન ') + n(st.index + 1) + ' / ' + n(total) + '</span><span>' + t('Score: ', 'સ્કોર: ') + n(st.correctCount) + '</span></div><div class="quiz-prog-bar"><div class="quiz-prog-fill" style="width:' + pct + '%"></div></div></div><div class="quiz-panel" style="background:' + qz.color + '"><div class="quiz-meta-row"><span class="quiz-chip">' + esc(quizRef(q)) + '</span><span class="quiz-chip">' + diffLabel + '</span></div><div class="quiz-q">' + esc(lang ? q.question_gu : q.question_en) + '</div><div class="quiz-opts">' + optsHtml + '</div>' + explainHtml + '</div></div>'
     if (!answered) {
         main.querySelectorAll('.quiz-opt').forEach(btn => {
             btn.onclick = async () => {
@@ -399,9 +447,9 @@ function renderQuizPlay(main) {
                 st.selectedOptionId = optId
                 const isCorrect = !!chosen.is_correct
                 if (isCorrect) st.correctCount += 1
-                st.answers.push({ shlokaId: q.shloka_id, ref: quizRef(q), questionEn: q.question_en, questionGu: q.question_gu, isCorrect })
+                st.answers.push({ shlokaId: q.shloka_id, ref: q, questionEn: q.question_en, questionGu: q.question_gu, isCorrect })
                 renderQuizPlay(main)
-                await ShikshapatriDB.recordQuizResponse({ sessionId: st.sessionId, quizId: qz.id, shlokaId: q.shloka_id, questionId: q.id, selectedOptionId: optId, isCorrect })
+                if (!st.reading) await ShikshapatriDB.recordQuizResponse({ sessionId: await st.pending, quizId: qz.id, shlokaId: q.shloka_id, questionId: q.id, selectedOptionId: optId, isCorrect })
             }
         })
     } else {
@@ -413,7 +461,8 @@ function renderQuizPlay(main) {
                 scrollTo(0, 0)
             } else {
                 st.done = true
-                if (st.sessionId != null) await ShikshapatriDB.completeQuizSession(st.sessionId, st.correctCount, total)
+                if (!st.reading) await ShikshapatriDB.completeQuizSession(await st.pending, st.correctCount, total)
+                if (activeQuiz !== st) return
                 renderQuizPlay(main)
                 scrollTo(0, 0)
             }
@@ -498,10 +547,10 @@ ShikshapatriDB.ready().then(db => {
     data = db.getShlokas()
     quizzes = db.getQuizzes()
     // Vachanamrut quizzes come from a JSON file; wait briefly so a #quiz/ link to one still opens.
-    const vachReady = VachReader.ready().then(() => { vachQuizzes = VachReader.quizzes() }).catch(() => {})
+    const vachReady = VachReader.ready().catch(() => {})
     let started = false
     const start = () => { if (started) return; started = true; render(); window.onhashchange = () => { render(); scrollTo(0, 0) } }
-    vachReady.then(() => { if (started && location.hash === '#quiz') render() })
+    vachReady.then(() => { if (started && location.hash.startsWith('#quiz') && !activeQuiz) render() })
     Promise.race([vachReady, new Promise(r => setTimeout(r, 1500))]).then(start)
 }).catch(err => {
     console.error('Failed to open Shikshapatri database:', err)
@@ -525,7 +574,7 @@ function setupNav(view) {
         ['play', play, t('Play', 'રમીએ')],
         ['read', book, t('Read', 'વાંચીએ')],
         ['watch', watch, t('Watch', 'નિહાળીએ')],
-        ['settings', svg('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12h2.6M18.9 12h2.6M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/>'), t('Settings', 'સેટિંગ્સ')]
+        ['settings', svg('<path d="M10 2h4l.5 2.6 1.5.6 2.2-1.5 2.1 2.1L18.8 8l.6 1.5L22 10v4l-2.6.5-.6 1.5 1.5 2.2-2.1 2.1-2.2-1.5-1.5.6L14 22h-4l-.5-2.6-1.5-.6-2.2 1.5-2.1-2.1L5.2 16l-.6-1.5L2 14v-4l2.6-.5.6-1.5-1.5-2.2 2.1-2.1L8 5.2l1.5-.6Z"/><circle cx="12" cy="12" r="3.3"/>'), t('Settings', 'સેટિંગ્સ')]
     ]
     const section = gameList().some(([id]) => id === view) ? 'play' : ['library', 'shikshapatri', 'topic', 'all', 'gita', 'vach', 'bhag'].includes(view) ? 'read' : view
     nav.innerHTML = tabs.map(([route, icon, name]) => {

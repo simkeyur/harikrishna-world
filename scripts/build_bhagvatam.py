@@ -40,6 +40,12 @@ for n in sorted(chapters):
         nxt = rows[i + 1][1] if i + 1 < len(rows) else None
         last = max(v, end_number(text, (nxt - 1) if nxt else v))
         sa = re.sub(r'॥\s*\n\s*([०-९]+(?:-[०-९]+)?)\s*॥', r'॥\1॥', text.strip()).replace('\u200d', '')
+        # The source DB omits the Sanskrit for 10.42.22. Restore it from
+        # SrimadBhagvatam/output/chapters/skandh_10/adhyay_042.json.
+        if not sa and (n, v) == (42, 22):
+            sa = 'तयोस्तदद्भुतं वीर्यं निशाम्य पुरवासिनः।\nतेजः प्रागल्भ्यं रूपं च मेनिरे विबुधोत्तमौ॥२२॥'
+        if not sa:
+            raise ValueError(f'Missing Sanskrit for 10.{n}.{v}')
         verses.append({'v': v, 'to': last, 'sa': sa, 'en': tr['english'].strip(), 'gu': tr['gujarati'].strip(),
                        'kids_en': kids[str(v)][0].strip(), 'kids_gu': kids[str(v)][1].strip()})
     c = chapters[n]
@@ -49,13 +55,17 @@ for n in sorted(chapters):
 
 phases = []
 for p in timeline['phases']:
-    img = Image.open(os.path.join(src, 'images', 'timeline', p['id'] + '.webp')).convert('RGB')
-    img.thumbnail((900, 900))
-    img.save(os.path.join(out, 'img', p['id'] + '.webp'), quality=80)
+    img_path = os.path.join(src, 'images', 'timeline', p['id'] + '.webp')
+    if os.path.exists(img_path):
+        img = Image.open(img_path).convert('RGB')
+        img.thumbnail((900, 900))
+        img.save(os.path.join(out, 'img', p['id'] + '.webp'), quality=80)
     a, b = p['range']
     phases.append({'id': p['id'], 'en': p['title'], 'gu': p['title_gujarati'], 'img': 'bhag/img/' + p['id'] + '.webp',
                    'chapters': [{'n': n, 'sa': chapters[n][1], 'en': chapters[n][2], 'gu': chapters[n][3], 'live': n in live} for n in range(a, b + 1)]})
-hero = Image.open(os.path.join(src, 'images', 'bhagvatam.jpg')).convert('RGB'); hero.thumbnail((1000, 1000))
-hero.save(os.path.join(out, 'img', 'hero.webp'), quality=80)
+hero_path = os.path.join(src, 'images', 'bhagvatam.jpg')
+if os.path.exists(hero_path):
+    hero = Image.open(hero_path).convert('RGB'); hero.thumbnail((1000, 1000))
+    hero.save(os.path.join(out, 'img', 'hero.webp'), quality=80)
 json.dump(phases, open(os.path.join(out, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('live chapters:', sorted(live))

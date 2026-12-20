@@ -25,7 +25,7 @@ function gameMenu(game, topic = '') {
     // Games and quizzes show their place in the sticky bar under the header.
     const title = gameList().find(([id]) => id === game)[2]
     if (typeof setSubnav === 'function') setSubnav(topic
-        ? { back: '#quiz', label: title, title: topic }
-        : { back: '#play', label: t('Play', 'રમીએ'), title })
+        ? { back: '#quiz', title: topic }
+        : { back: '#play', title })
     return ''
 }

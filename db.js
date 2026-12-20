@@ -210,9 +210,10 @@
     },
     async startQuizSession(quizId, totalQuestions) {
       await ready();
+      // Existing databases require a non-null timestamp. Leave it empty until completion.
       userDb.run(
-        `INSERT INTO quiz_sessions (quiz_id, total_questions, correct_count, stars_earned)
-         VALUES (?, ?, 0, 0)`,
+        `INSERT INTO quiz_sessions (quiz_id, total_questions, correct_count, stars_earned, completed_at)
+         VALUES (?, ?, 0, 0, '')`,
         [quizId, totalQuestions]
       );
       const id = userDb.exec('SELECT last_insert_rowid()')[0].values[0][0];
@@ -245,7 +246,7 @@
         userDb,
         `SELECT id, quiz_id, total_questions, correct_count, stars_earned, completed_at
          FROM quiz_sessions
-         WHERE completed_at IS NOT NULL
+         WHERE completed_at <> ''
          ORDER BY id DESC`
       );
       const byQuiz = {};
