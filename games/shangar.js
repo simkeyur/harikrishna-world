@@ -14,22 +14,30 @@ const ShriHariShangar = (() => {
     const designs = [
         ['Ruby','માણેક'], ['Peacock','મોર'], ['Lotus','કમળ'], ['Emerald','પન્ના']
     ]
-    const mukuts = designs.map(([en,gu],i)=>
-        item(en+' mukut',gu+' મુગટ','mukut',[400*i,0,400,436],[297,60,400,436]))
+    const mukuts = designs.slice(1).map(([en,gu],i)=>
+        item(en+' mukut',gu+' મુગટ','mukut',[400*(i+1),0,400,436],[297,60,400,436]))
     const jhumkas = designs.map(([en,gu],i)=>
         item(en+' jhumka',gu+' ઝુમખાં','mukut',[400*i,444,144,192],[377,451,64,86],[554,447,64,86]))
+    const bandhani = [['Kesar red','કેસરી લાલ'],['Mor pankh','મોરપીંછ'],['Jamuni','જાંબલી']]
+    const paaghs = bandhani.map(([en,gu],i)=>
+        item(en+' Bandhani',gu+' બાંધણી','bandhani',[640*i,0,492,424],[250,66,492,424]))
+    const newTops = (row,names) => names.map((name,i)=>
+        item(...name,'bandhani',[640*i,row,640,624],[176,512,640,624]))
     const groups = {
         head: ['Mukut & pagh','મુગટ અને પાઘ',[
             plain(),
-            // Keep the original ruby and pagh slots for saved outfits.
-            mukuts[0],
+            // Saved ruby mukuts now use the red Bandhani paagh. Other slots stay unchanged.
+            paaghs[0],
             ...utsav(0,250,66,492,424),
-            ...mukuts.slice(1),
-            ...vastra(0,281,64,480,380,[['White fan','સફેદ છોગું'],['Golden fan','પીળું છોગું'],['Pink fan','ગુલાબી છોગું']])
+            ...mukuts,
+            ...vastra(0,281,64,480,380,[['White fan','સફેદ છોગું'],['Golden fan','પીળું છોગું'],['Pink fan','ગુલાબી છોગું']]),
+            ...paaghs.slice(1)
         ]],
         top: ['Tops','ઉપરનાં વાઘા',[
             plain(), ...utsav(424,176,512,640,624),
-            ...vastra(380,206,520,480,610,[['Saffron sash','કેસરી ખેસ'],['Red sash','લાલ ખેસ'],['Sky sash','આસમાની ખેસ']])
+            ...vastra(380,206,520,480,610,[['Saffron sash','કેસરી ખેસ'],['Red sash','લાલ ખેસ'],['Sky sash','આસમાની ખેસ']]),
+            ...newTops(424,bandhani.map(([en,gu])=>[en+' Bandhani',gu+' બાંધણી'])),
+            ...newTops(1048,[['Peacock angarkha','મોર અંગરખું'],['Patola jacket','પટોળાનું જાકીટ'],['Kutch kediyu','કચ્છી કેડિયું']])
         ]],
         lengha: ['Lengha & dhoti','લેંઘો અને ધોતી',[
             plain(), ...utsav(1048,256,732,480,816),
@@ -62,7 +70,10 @@ const ShriHariShangar = (() => {
         scene: ['Background','પૃષ્ઠભૂમિ',[
             item('Mandir','મંદિર','scenes',[14,0,529,941],backdrop),
             item('Vrindavan','વૃંદાવન','scenes',[571,0,529,941],backdrop),
-            item('Himalayas','હિમાલય','scenes',[1128,0,529,941],backdrop)
+            item('Himalayas','હિમાલય','scenes',[1128,0,529,941],backdrop),
+            item('Sharad Purnima','શરદ પૂનમ','darshan',[13,0,529,941],backdrop),
+            item('Waterfall','ધોધ','darshan',[571,0,529,941],backdrop),
+            item('Diwali','દિવાળી','darshan',[1130,0,529,941],backdrop)
         ]]
     }
     const utsavLooks = [
@@ -74,6 +85,16 @@ const ShriHariShangar = (() => {
         {head:8,top:4,lengha:4,haar:0,flowers:0,earrings:0,shoes:0,scene:0},
         {head:9,top:5,lengha:5,haar:0,flowers:0,earrings:0,shoes:0,scene:1},
         {head:10,top:6,lengha:6,haar:0,flowers:0,earrings:0,shoes:0,scene:2}
+    ]
+    const bandhaniLooks = [
+        {head:1,top:7,lengha:5,haar:0,flowers:0,earrings:2,shoes:1,scene:5},
+        {head:11,top:8,lengha:4,haar:0,flowers:0,earrings:5,shoes:2,scene:4},
+        {head:12,top:9,lengha:6,haar:0,flowers:0,earrings:4,shoes:3,scene:3}
+    ]
+    const craftLooks = [
+        {head:8,top:10,lengha:6,haar:0,flowers:0,earrings:0,shoes:3,scene:4},
+        {head:3,top:11,lengha:5,haar:0,flowers:0,earrings:3,shoes:1,scene:3},
+        {head:9,top:12,lengha:1,haar:0,flowers:0,earrings:2,shoes:4,scene:5}
     ]
     const keys = Object.keys(groups)
     function migrate(saved) {
@@ -136,7 +157,7 @@ const ShriHariShangar = (() => {
         }
         main.innerHTML=gameMenu('shangar')+'<p role="status">'+t('Preparing the wardrobe…','શણગાર તૈયાર થઈ રહ્યો છે…')+'</p>'
         try{
-            await Promise.all(['murti','accessories','jewels','scenes','utsav','mukut','vastra'].map(async name=>{
+            await Promise.all(['murti','accessories','jewels','scenes','utsav','mukut','vastra','bandhani','darshan'].map(async name=>{
                 if(images[name])return
                 const img=new Image()
                 img.src='games/shangar/'+name+'.webp'
@@ -265,6 +286,8 @@ const ShriHariShangar = (() => {
         for(const [list,label] of [
             [utsavLooks,t('Utsav','ઉત્સવ')],
             [vastraLooks,t('Vastra','વસ્ત્ર')],
+            [bandhaniLooks,t('Bandhani','બાંધણી')],
+            [craftLooks,t('Gujarati crafts','ગુજરાતી કળા')],
             [favorites,t('My favorites','મારા મનપસંદ')]
         ]){
             if(!list.length)continue

@@ -77,22 +77,34 @@ const game=vm.runInContext('ShriHariShangar',ctx)
     assert.deepEqual(initial,{head:4,top:0,lengha:0,haar:1,flowers:3,shoes:0,earrings:1,scene:2})
     assert.deepEqual(store.get('shangar-favorites'),[mayur,ivory,initial])
     const collections=find('.sh-looks').children
-    assert.deepEqual(collections.map(group=>group.lastChild.children.length),[3,3,3])
-    const expectedLayers=[[4,4,4],[0,0,0],[3,4,1]]
+    assert.deepEqual(collections.map(group=>group.lastChild.children.length),[3,3,3,3,3])
+    const expectedLayers=[[4,4,4],[0,0,0],[0,0,0],[0,1,2],[3,4,1]]
     for(const [index,group] of collections.entries()){
         for(const [i,entry] of group.lastChild.children.entries()){
-            const button=index<2?entry:entry.children[0]
+            const button=index<4?entry:entry.children[0]
             button.onclick()
             const layers=find('.shrine canvas').calls
             assert.equal(layers.filter(c=>c[0].endsWith('utsav.webp')).length,expectedLayers[index][i])
             const vastra=layers.filter(c=>c[0].endsWith('vastra.webp'))
-            assert.deepEqual(vastra.map(c=>c.slice(1,3)),index===1?
-                [[480*i,990],[480*i,380],[480*i,0]]:[])
+            if(index===2 || index===3){
+                const pieces=layers.filter(c=>c[0].endsWith('bandhani.webp'))
+                assert.deepEqual(pieces.map(c=>c.slice(1,3)),index===2?
+                    [[640*i,424],[640*i,0]]:[[640*i,1048]])
+                assert(layers[0][0].endsWith('darshan.webp'))
+            }
             assert.deepEqual(button.firstChild.calls,layers)
+            const expectedVastra=[
+                [],
+                [[480*i,990],[480*i,380],[480*i,0]],
+                [[[480,990]],[[0,990]],[[960,990]]][i],
+                [[[960,990],[0,0]],[[480,990]],[[480,0]]][i],
+                []
+            ]
+            assert.deepEqual(vastra.map(c=>c.slice(1,3)),expectedVastra[index])
         }
     }
     assert.deepEqual(store.get('shangar-look'),initial)
-    const removeButton=i=>find('.sh-looks').children[2].lastChild.children[i].children[1]
+    const removeButton=i=>find('.sh-looks').children[4].lastChild.children[i].children[1]
     const restore=find('[data-act=restore]')
     assert(find('.sh-deleted').hidden)
     assert.match(removeButton(1)['aria-label'],/Delete saved shangar 2/)
@@ -104,7 +116,7 @@ const game=vm.runInContext('ShriHariShangar',ctx)
     assert.equal(find('[data-act=favorite]')['aria-pressed'],false)
     removeButton(0).onclick()
     assert.deepEqual(store.get('shangar-favorites'),[])
-    assert.equal(find('.sh-looks').children.length,2)
+    assert.equal(find('.sh-looks').children.length,4)
     assert.deepEqual(store.get('shangar-look'),initial)
     restore.onclick()
     restore.onclick()
@@ -119,12 +131,15 @@ const game=vm.runInContext('ShriHariShangar',ctx)
         select('head',head)
         select('earrings',i+2)
         const gems=find('.shrine canvas').calls.filter(c=>c[0].endsWith('mukut.webp'))
-        assert.deepEqual(gems.map(c=>c.slice(1,3)),[[i*400,0],[i*400,444],[i*400,444]])
+        const expected=[[i*400,444],[i*400,444]]
+        if(i)expected.unshift([i*400,0])
+        else assert(find('.shrine canvas').calls.some(c=>c[0].endsWith('bandhani.webp') && c[2]===0))
+        assert.deepEqual(gems.map(c=>c.slice(1,3)),expected)
     }
     for(const b of main.groups){
         b.onclick()
         const options=find('.sh-options')
-        const counts={head:11,top:7,lengha:7,haar:4,flowers:4,shoes:7,earrings:6,scene:3}
+        const counts={head:13,top:13,lengha:7,haar:4,flowers:4,shoes:7,earrings:6,scene:6}
         assert.equal(options.children.length,counts[b.dataset.group])
         for(let i=0;i<options.children.length;i++){
             options.children[i].onclick()
@@ -151,10 +166,11 @@ const game=vm.runInContext('ShriHariShangar',ctx)
     assert.match(find('.sh-looks').children[0].lastChild.children[1]['aria-label'],/ઉત્સવ મયૂર/)
     assert.match(find('.sh-looks').children[1].lastChild.children[0]['aria-label'],/વસ્ત્ર કેસરી ખેસ/)
     assert.deepEqual(store.get('shangar-look'),last)
+    assert.match(find('.sh-looks').children[2].lastChild.children[1]['aria-label'],/બાંધણી/)
     assert.match(find('[data-act=favorite]').textContent,/સાચવ્યું/)
     assert.match(removeButton(0)['aria-label'],/કાઢો/)
     removeButton(0).onclick()
     assert.deepEqual(store.get('shangar-favorites'),[mayur,ivory,initial])
     assert.deepEqual(store.get('shangar-look'),last)
-    console.log('Passed Utsav and Vastra presets, wardrobe, legacy favorites, reset, undo, Darshan layers, PNG handler and Gujarati remount')
+    console.log('Passed Utsav, Vastra, Bandhani and Gujarati crafts presets, wardrobe, legacy favorites, reset, undo, Darshan layers, PNG handler and Gujarati remount')
 })().catch(e=>{console.error(e);process.exitCode=1})
