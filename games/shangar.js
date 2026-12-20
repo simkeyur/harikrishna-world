@@ -108,7 +108,7 @@ const ShriHariShangar = (() => {
         ctx.imageSmoothingQuality='high'
         for(const k of ['scene','murti','lengha','top','head','earrings','shoes','haar','flowers']) {
             if(k==='murti'){
-                ctx.drawImage(images.murti,111,180)
+                ctx.drawImage(images.murti,111,180,768,1536)
                 continue
             }
             const part=groups[k][2][outfit[k]]
@@ -152,24 +152,26 @@ const ShriHariShangar = (() => {
         if(token!==revision)return
         main.innerHTML=gameMenu('shangar')+`
         <section class="shangar">
-          <div class="shrine">
-            <canvas width="1080" height="1920" aria-label="${t('Shri Hari in your chosen shangar','તમારા શણગારમાં શ્રી હરિ')}"></canvas>
-            <button class="darshan-open">${t('Darshan','દર્શન')} ⛶</button>
+          <div class="sh-stage">
+            <div class="shrine">
+              <canvas width="1080" height="1920" aria-label="${t('Shri Hari in your chosen shangar','તમારા શણગારમાં શ્રી હરિ')}"></canvas>
+              <button class="darshan-open" aria-label="${t('Darshan','દર્શન')}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>${t('Darshan','દર્શન')}</span></button>
+            </div>
+            <div class="sh-tools">
+              <button data-act="undo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span>${t('Undo','પાછું')}</span></button>
+              <button data-act="reset"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>${t('Original','મૂળ')}</span></button>
+              <button data-act="favorite"></button>
+              <a class="sh-download" download="Shri-Hari-Shangar.png"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>${t('Download','ડાઉનલોડ')}</span></a>
+            </div>
           </div>
           <div class="wardrobe">
-            <div class="sh-tools">
-              <button data-act="undo">↶ ${t('Undo','પાછું')}</button>
-              <button data-act="reset">${t('Original','મૂળ સ્વરૂપ')}</button>
-              <button data-act="favorite"></button>
-            </div>
-            <div class="sh-categories">${keys.map(k=>`<button data-group="${k}">${t(...groups[k])}</button>`).join('')}</div>
+            <div class="sh-categories">${keys.map(k=>`<button data-group="${k}"><canvas width="96" height="96" aria-hidden="true"></canvas><span>${t(...groups[k])}</span></button>`).join('')}</div>
             <div class="sh-options"></div>
-            <div class="sh-looks"></div>
             <div class="sh-deleted" hidden>
               <span role="status"></span>
               <button data-act="restore">↶ ${t('Undo delete','પાછું લાવો')}</button>
             </div>
-            <a class="cta sh-download" download="Shri-Hari-Shangar.png">${t('Download picture','ચિત્ર ડાઉનલોડ કરો')} ↓</a>
+            <div class="sh-looks"></div>
           </div>
         </section>
         <dialog class="sh-darshan" aria-label="${t('Darshan','દર્શન')}">
@@ -187,9 +189,18 @@ const ShriHariShangar = (() => {
             link.href='#shangar'
             link.onclick=()=>{link.href=main.querySelector('.shrine canvas').toDataURL('image/png')}
         })
-        main.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{
-            category=b.dataset.group
-            options()
+        main.querySelectorAll('[data-group]').forEach(b=>{
+            const part=groups[b.dataset.group][2].find(p=>p.sheet)
+            const canvas=b.querySelector('canvas')
+            if(part && canvas){
+                const [,,w,h]=part.crop, scale=Math.min(88/w,88/h)
+                drawPart(canvas.getContext('2d'),part,[(96-w*scale)/2,(96-h*scale)/2,w*scale,h*scale])
+            }
+            b.onclick=()=>{
+                category=b.dataset.group
+                options()
+                b.scrollIntoView?.({block:'nearest',inline:'center',behavior:'smooth'})
+            }
         })
         main.querySelector('[data-act=undo]').onclick=()=>{if(history.length){look=history.pop();refresh()}}
         main.querySelector('[data-act=reset]').onclick=()=>change(original)
