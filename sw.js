@@ -1,5 +1,5 @@
-const cacheName='shikshapatri-kids-v52'
-const files=[...Array.from({length:212},(_,i)=>'scenes/'+(i+1)+'.webp'),'./','games/menu.js','games/words.js','games/words.css','games/shangar/preview.webp','games/shangar.js','games/shangar.css','games/shangar/icon.webp','games/shangar/jewels.webp','games/shangar/murti.webp','games/shangar/mukut.webp','games/shangar/scenes.webp','games/shangar/utsav.webp','games/shangar/vastra.webp','games/shangar/accessories.webp','games/puzzle.js','games/puzzle.css','games/memory.js','games/memory.css','games/memory.webp','games/gems-engine.js','games/gems.js','games/gems.css','games/gems.webp','games/play.webp','harikrishna-world.webp','harikrishna-logo.png','index.html','playlists.js','app.js','gita.js','vach.js','vach/sections.json',...Array.from({length:11},(_,i)=>'vach/img/'+(i+1)+'.webp'),'gita/chapters.json','gita/krishna-arjuna.webp',...Array.from({length:18},(_,i)=>'gita/'+(i+1)+'.json'),'db.js','lib/sql-wasm.js','lib/sql-wasm.wasm','shikshapatri.db','style.css','fonts.css','0.ttf','1.ttf','2.ttf','3.ttf','4.ttf','icons.webp','story.webp','manifest.webmanifest','apple-touch-icon.png','icon-32.png','icon-192.png','icon-512.png']
+const cacheName='shikshapatri-kids-v53'
+const files=[...Array.from({length:212},(_,i)=>'scenes/'+(i+1)+'.webp'),'./','games/menu.js','games/words.js','games/words.css','games/shangar/preview.webp','games/shangar.js','games/shangar.css','games/shangar/icon.webp','games/shangar/jewels.webp','games/shangar/murti.webp','games/shangar/mukut.webp','games/shangar/scenes.webp','games/shangar/utsav.webp','games/shangar/vastra.webp','games/shangar/accessories.webp','games/puzzle.js','games/puzzle.css','games/memory.js','games/memory.css','games/memory.webp','games/gems-engine.js','games/gems.js','games/gems.css','games/gems.webp','games/play.webp','harikrishna-world.webp','harikrishna-logo.png','index.html','playlists.js','app.js','gita.js','vach.js','bhag.js','bhag/index.json','bhag/img/hero.webp','vach/sections.json',...Array.from({length:11},(_,i)=>'vach/img/'+(i+1)+'.webp'),'gita/chapters.json','gita/krishna-arjuna.webp',...Array.from({length:18},(_,i)=>'gita/'+(i+1)+'.json'),'db.js','lib/sql-wasm.js','lib/sql-wasm.wasm','shikshapatri.db','style.css','fonts.css','0.ttf','1.ttf','2.ttf','3.ttf','4.ttf','icons.webp','story.webp','manifest.webmanifest','apple-touch-icon.png','icon-32.png','icon-192.png','icon-512.png']
 const paths=new Set(files.map(f=>new URL(f,self.registration.scope).pathname))
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(cacheName)
@@ -19,7 +19,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 })()))
 self.addEventListener('fetch',event=>{
   const req=event.request,url=new URL(req.url)
-  if(req.method!=='GET'||url.origin!==location.origin||!paths.has(url.pathname)&&!url.pathname.includes('/vach/'))return
+  if(req.method!=='GET'||url.origin!==location.origin||!paths.has(url.pathname)&&!url.pathname.includes('/vach/')&&!url.pathname.includes('/bhag/'))return
   event.respondWith((async()=>{
     const cache=await caches.open(cacheName)
     if(url.pathname.includes('/scenes/')){

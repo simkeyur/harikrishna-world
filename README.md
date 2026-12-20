@@ -56,3 +56,11 @@ Open Read > Vachanamrut (`#vach`). The 11 places (Partharo, Gadhada I … Khagol
 Only places whose teachings are written are open; the rest show "Coming soon". Gadhada I (78) is done. Teachings live in `scripts/vach_kids/*.json` (`en`, `gu`, `talk_en`, `talk_gu` per Vachanamrut id). Each completed place also gets a Quiz Time quiz that picks 10 random questions from its Vachanamruts.
 
 Content and quiz questions are from vachanamrutapp.github.io. Rebuild with `python3 scripts/build_vachanamrut.py path/to/vachanamrutapp.github.io/www`. Opened Vachanamruts are cached for offline reading.
+
+## Bhagvatam for Kids (Dasham Skandh)
+
+Open Read > Bhagvatam (`#bhag`). Chapters are grouped into the 15 phases of the Dasham Skandh, each with its picture. A chapter (`#bhag/N`) shows its summary, three "Let's talk" questions and its shlokas. A shloka page (`#bhag/N/V`) shows the Sanskrit, a kids' retelling in big text, and the original translation in English or Gujarati. Combined shlokas are labelled with their range, e.g. 10.1.5–7.
+
+Chapters 1–3 are live (144 shlokas); the rest show "Coming soon". Kids' retellings and questions live in `scripts/bhag_kids/ch<N>.json` (verse number → [English, Gujarati], plus `talk`). Adding a file there and rebuilding opens that chapter.
+
+Content is from gitagyan.in. Rebuild with `python3 scripts/build_bhagvatam.py path/to/gitagyan.github.io/www/bhagvatam`. Opened chapters are cached for offline reading.

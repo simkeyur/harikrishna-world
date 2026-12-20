@@ -443,3 +443,27 @@ body:has(.movie[open]){overflow:hidden}
  .vach-section img{width:100%}
  .page .vach-kids{font-size:1.15rem}
 }
+
+/* Bhagvatam for kids */
+.world-apps a[href="#bhag"]{background:#f2e9fc;color:#694587}
+.bhag-hero:before{background-image:url(bhag/img/hero.webp);background-position:center 30%}
+.bhag-hero{background:#fbeedd}
+.bhag-hero .intro h1 span{color:#7e4fa8}
+.bhag-phase{margin-top:22px}
+.bhag-phase-head{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.bhag-phase-head img{flex:none;width:76px;height:76px;object-fit:cover;border-radius:18px;box-shadow:0 2px 6px #50300620}
+.bhag-phase-head h2{margin:0;font-size:1.3rem}
+.bhag-phase-head small{font-weight:700;color:#5d5340}
+.bhag-phase.soon .bhag-phase-head{opacity:.6}
+.bhag-phase .row.soon{opacity:.55}
+.bhag-phase .row.soon:hover{transform:none;box-shadow:none}
+.bhag-chapter-img{display:block;width:min(100%,520px);aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin:0 auto 14px}
+.bhag-talk{text-align:left;max-width:720px;margin:0 auto 18px!important}
+.bhag-talk ul{margin:6px 0 0;padding-left:20px;font-weight:700;line-height:1.5}
+.bhag-talk li{margin:4px 0}
+.bhag-page .bhag-kids{max-width:720px}
+@media(max-width:680px){
+ .page .bhag-kids{font-size:1.18rem}
+ .bhag-phase-head img{width:62px;height:62px;border-radius:15px}
+ .bhag-phase-head h2{font-size:1.12rem}
+}
