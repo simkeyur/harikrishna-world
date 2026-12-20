@@ -17,28 +17,28 @@ From this directory, run `python3 -m http.server 8000` and open <http://localhos
 - `firebase.json` & `.firebaserc` — Firebase Hosting config for `harikrishna-world`.
 
 
-## Harikrisha Gems
+## Ghanshyam Ratna
 
-Open **Play > Harikrisha Gems** (`#gems`) for a bilingual match-three game with ten levels in Chhapaiya Garden. Swap adjacent tiles by tapping or swiping, or select tiles with Enter/Space and move focus with arrow keys. Matching four creates a row or column gem. Matching five creates a rainbow gem, which can swap with any neighboring tile to collect its type. Hints are free. Invalid swaps preserve moves, and boards without a legal move refresh automatically.
+Open **Play > Ghanshyam Ratna** (`#gems`) for a bilingual match-three game with ten levels in Chhapaiya Garden. Swap adjacent tiles by tapping or swiping, or select tiles with Enter/Space and move focus with arrow keys. Matching four creates a row or column gem. Matching five creates a rainbow gem, which can swap with any neighboring tile to collect its type. Hints are free. Invalid swaps preserve moves, and boards without a legal move refresh automatically.
 
 Stars, sound preferences, and the current round are saved locally on the device. The game works offline once its assets have been cached. Sound starts off, and animation respects reduced-motion preferences. Maharaj's tile uses the existing portrait. The supporting characters and Play icons use the WebP sheets in `games/`. Swaps and cascades animate unless reduced motion is enabled.
 
 The game rules are in `games/gems-engine.js`, with UI in `games/gems.js` and styling in `games/gems.css`. Run the deterministic rules and session tests with `node scripts/test_gems.cjs`.
 
-## Memory Match
+## Pooja Jodi
 
-Open Play > Memory Match (`#memory`) and choose 4, 6, or 8 pairs. Turn over two cards per turn. Matching cards stay visible. The fewest turns wins a personal best for that board size. Each size saves its own deck and completed pairs locally. Shuffle & restart resets the selected round.
+Open Play > Pooja Jodi (`#memory`) and choose 4, 6, or 8 pairs. Turn over two cards per turn. Matching cards stay visible. The fewest turns wins a personal best for that board size. Each size saves its own deck and completed pairs locally. Shuffle & restart resets the selected round.
 
-The three games share navigation in `games/menu.js`. Run `node scripts/test_memory.cjs` for Memory Match and menu checks.
+The three games share navigation in `games/menu.js`. Run `node scripts/test_memory.cjs` for Pooja Jodi and menu checks.
 
-## Picture Puzzle
+## Shloka Chitra
 
-Open Play > Picture Puzzle (`#puzzle`). Choose one of six Shikshapatri scenes and 6, 12 or 20 pieces. Tap any two movable pieces or drag one onto another to swap. Correct pieces lock in place. Peek shows the entire scene without spending a move. Progress is saved locally for each picture and size. Shuffle restarts the current puzzle.
+Open Play > Shloka Chitra (`#puzzle`). Choose one of six Shikshapatri scenes and 6, 12 or 20 pieces. Tap any two movable pieces or drag one onto another to swap. Correct pieces lock in place. Peek shows the entire scene without spending a move. Progress is saved locally for each picture and size. Shuffle restarts the current puzzle.
 
 Run `node scripts/test_puzzle.cjs` for interaction and progress checks.
 
-## Shri Hari Shangar
+## Shree Hari Shangar
 
-Open Play > Shri Hari Shangar (`#shangar`). Choose one of three Utsav or three Vastra looks, or mix individual pieces. The Vastra looks pair a pleated fan pagh with a one-shoulder khes and dhoti. Each khes includes a jeweled waistband and appears under Tops. Four curved mukuts and matching jhumkas can be selected independently. The Utsav sets include a large pagh, flared angarkha, draped lengha and matching mojaris. Use Darshan for an unobstructed portrait. Download saves a 1080 × 1920 PNG. Favorites and the current outfit stay in this browser. Use the trash button under a favorite to remove it without changing the current outfit. Undo delete restores removed favorites in reverse order until you save a new favorite or reload. Undo retains the last 50 changes until reload.
+Open Play > Shree Hari Shangar (`#shangar`). Choose one of three Utsav or three Vastra looks, or mix individual pieces. The Vastra looks pair a pleated fan pagh with a one-shoulder khes and dhoti. Each khes includes a jeweled waistband and appears under Tops. Four curved mukuts and matching jhumkas can be selected independently. The Utsav sets include a large pagh, flared angarkha, draped lengha and matching mojaris. Use Darshan for an unobstructed portrait. Download saves a 1080 × 1920 PNG. Favorites and the current outfit stay in this browser. Use the trash button under a favorite to remove it without changing the current outfit. Undo delete restores removed favorites in reverse order until you save a new favorite or reload. Undo retains the last 50 changes until reload.
 
 The extracted murti and six artwork sheets are in `games/shangar/`. Source crop coordinates and layer placements in `games/shangar.js` use a 990 × 1760 reference stage. Run `node scripts/test_shangar.cjs` to check wardrobe interactions using a simulated canvas.

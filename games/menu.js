@@ -1,11 +1,11 @@
 function gameList() {
     return [
-        ['shangar', null, t('Shri Hari Shangar', 'શ્રી હરિ શણગાર'), t('Dress Maharaj and save your favorite darshan.', 'મહારાજને શણગારીએ અને મનપસંદ દર્શન સાચવીએ.')],
-        ['words', 4, t('Word Hunt', 'શબ્દ શોધીએ'), t('Find hidden satsang words.', 'સત્સંગના છુપાયેલા શબ્દો શોધીએ.')],
-        ['gems', 0, t('Harikrisha Gems', 'હરિકૃશા જેમ્સ'), t('Match little gems. Discover joyful moments.', 'રત્નો જોડીએ અને આનંદ માણીએ.')],
-        ['quiz', 1, t('Quiz Time', 'ક્વિઝ રમીએ'), t('Answer questions and collect stars.', 'જવાબ આપીએ અને તારા મેળવીએ.')],
-        ['memory', 2, t('Memory Match', 'જોડી શોધીએ'), t('Flip the cards and find matching pairs.', 'કાર્ડ ફેરવીને સરખી જોડી શોધીએ.')],
-        ['puzzle', 3, t('Picture Puzzle', 'ચિત્ર જોડીએ'), t('Put the pieces together to reveal a scene.', 'ટુકડા જોડીને ચિત્ર બનાવીએ.')]
+        ['shangar', null, t('Shree Hari Shangar', 'શ્રી હરિ શણગાર'), t('Dress Maharaj and save your favorite darshan.', 'મહારાજને શણગારીએ અને મનપસંદ દર્શન સાચવીએ.')],
+        ['gems', 0, t('Ghanshyam Ratna', 'ઘનશ્યામ રત્ન'), t('Match little gems in Chhapaiya garden.', 'છપૈયાના બગીચામાં રત્નો જોડીએ.')],
+        ['words', 4, t('Satsang Shabda', 'સત્સંગ શબ્દ'), t('Find hidden satsang words.', 'સત્સંગના છુપાયેલા શબ્દો શોધીએ.')],
+        ['quiz', 1, t('Gnan Goshthi', 'જ્ઞાન ગોષ્ઠિ'), t('Answer Shikshapatri questions and collect stars.', 'શિક્ષાપત્રીના પ્રશ્નોના જવાબ આપીએ અને તારા મેળવીએ.')],
+        ['memory', 2, t('Pooja Jodi', 'પૂજા જોડી'), t('Flip the cards and find matching pairs.', 'કાર્ડ ફેરવીને સરખી જોડી શોધીએ.')],
+        ['puzzle', 3, t('Shloka Chitra', 'શ્લોક ચિત્ર'), t('Put the pieces together to reveal a Shikshapatri scene.', 'ટુકડા જોડીને શિક્ષાપત્રીનું ચિત્ર બનાવીએ.')]
     ]
 }
 

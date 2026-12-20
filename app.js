@@ -19,19 +19,26 @@ function renderStars(count, max = 3) {
     return '<span class="quiz-stars" aria-label="' + count + ' / ' + max + ' stars">' + Array.from({ length: max }, (_, i) => '<span class="' + (i < count ? 'on' : 'off') + '">' + star + '</span>').join('') + '</span>'
 }
 function worldPage() {
-    const arrow = svg('<path d="M4 12h16m-7-7 7 7-7 7"/>')
+    const gamepad = svg('<path d="M8 6h8q4 0 5 6l1 6q-1 4-6-2H8q-5 6-6 2l1-6q1-6 5-6Z"/><path d="M6 11h4m-2-2v4m7-1h.1M18 10h.1"/>')
+    const tv = svg('<rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 9l5 3-5 3z"/>')
+    const actions = [
+        ['#play', 'play', gamepad, t('Play', 'રમીએ')],
+        ['#read', 'read', book, t('Read', 'વાંચીએ')],
+        ['#watch', 'watch', tv, t('Watch', 'નિહાળીએ')]
+    ]
     return `
  <section class="world-hero">
   <img src="story.webp" fetchpriority="high" alt="${t('Bhagwan Swaminarayan teaching two children under a tree', 'વૃક્ષ નીચે બે બાળકોને સમજાવતા ભગવાન સ્વામિનારાયણ')}">
   <div class="world-intro">
-   <h1>${t('Jay <span>Swaminarayan</span>', 'જય <span>સ્વામિનારાયણ</span>')}</h1>
-   <p>${t('Read illustrated shlokas, play quizzes and watch stories of Bal Ghanshyam.', 'ચિત્રો સાથે શ્લોકો વાંચીએ, ક્વિઝ રમીએ અને બાળ ઘનશ્યામની લીલાઓ નિહાળીએ.')}</p>
-   <a class="cta" href="#read">${book}${t('Start Reading', 'વાંચવાનું શરૂ કરીએ')}${arrow}</a>
+   <h1>${t('Jay <span>Swaminarayan!</span>', 'જય <span>સ્વામિનારાયણ!</span>')}</h1>
+   <p>${t('Hello, little bhakta! What shall we do today?', 'નાના ભક્તો, આજે શું કરીશું?')}</p>
+   <div class="world-actions">${actions.map(([href, kind, icon, name]) =>
+        `<a class="kid-btn kid-${kind}" href="${href}">${icon}<span>${name}</span></a>`).join('')}</div>
   </div>
  </section>
  <section class="world-section games" aria-labelledby="home-games">
   <div class="video-heading">
-   <div><h2 id="home-games">${t('Play','રમીએ')}${sparkIcon}</h2>
+   <div><h2 id="home-games">${t('Let’s Play!','ચાલો રમીએ!')}${sparkIcon}</h2>
    <a href="#play">${t('All games','બધી રમતો')} →</a></div>
    ${stripControls()}
   </div>

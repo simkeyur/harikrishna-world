@@ -331,3 +331,29 @@ body:has(.movie[open]){overflow:hidden}
  .game-cards .game-shangar p{font-size:.86rem}
 }
 @media(prefers-reduced-motion:no-preference){.game-strip{scroll-behavior:smooth}}
+
+/* Kid-friendly home */
+.world-actions{display:flex;gap:12px;flex-wrap:wrap}
+.kid-btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:22px;color:white;font-weight:800;font-size:1.15rem;touch-action:manipulation;transition:transform .15s ease}
+.kid-btn svg{width:1.45em;height:1.45em}
+.kid-play{background:#e9601c;box-shadow:0 5px #b94610}
+.kid-read{background:#177154;box-shadow:0 5px #0d4d39}
+.kid-watch{background:#3566c8;box-shadow:0 5px #22468f}
+.kid-btn:is(:hover,:focus-visible){filter:brightness(1.07)}
+.kid-btn:active{transform:translateY(4px);box-shadow:0 1px rgba(0,0,0,.25)}
+.game-strip a{transition:transform .15s ease}
+.game-strip a:active{transform:scale(.96)}
+@media(prefers-reduced-motion:no-preference){
+ .kid-btn:hover{transform:translateY(-2px)}
+ .kid-btn:hover svg{animation:kid-wiggle .5s ease}
+}
+@keyframes kid-wiggle{30%{transform:rotate(-12deg)}65%{transform:rotate(10deg)}}
+@media(max-width:900px){.kid-btn{padding:11px 16px;font-size:1.02rem}}
+@media(max-width:765px){
+ .world-actions{flex-wrap:nowrap;gap:10px}
+ .kid-btn{flex:1 1 0;flex-direction:column;gap:4px;padding:12px 6px;border-radius:20px;font-size:1.05rem}
+ .kid-btn svg{width:1.9em;height:1.9em}
+ .game-cards.game-strip .game-shangar{flex-basis:78%}
+ .game-strip a:not(.game-shangar){flex-basis:150px}
+ .game-strip .art{width:84px}
+}

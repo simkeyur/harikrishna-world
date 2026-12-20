@@ -66,7 +66,7 @@ function ui(saved={}){
 }
 ;(async()=>{
  const game=ui()
- assert.match(game.root.innerHTML,/Harikrisha/)
+ assert.match(game.root.innerHTML,/Ghanshyam Ratna/)
  assert.equal((game.root.querySelector('.gems-board').innerHTML.match(/data-cell=/g)||[]).length,49)
  const restoredEngine=new Gems(0,random)
  const invalid=(()=>{for(let i=0;i<48;i++)if(restoredEngine.adjacent(i,i+1)&&!restoredEngine.swap(i,i+1).valid)return[i,i+1]})()
