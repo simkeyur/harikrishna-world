@@ -4,6 +4,7 @@ const vm = require('node:vm')
 const store = new Map()
 let gu = false, target, cells
 const ctx = vm.createContext({
+    setSubnav:o=>ctx.subnav=o,
     get:(k,d)=>store.has(k)?structuredClone(store.get(k)):d,
     save:(k,v)=>store.set(k,structuredClone(v)),
     t:(en,local)=>gu?local:en, n:String, prevIcon:'‹', nextIcon:'›',
@@ -19,7 +20,7 @@ const board={...button(),querySelectorAll:()=>cells}
 const nodes={'.puzzle-board':board}
 const root={
     set innerHTML(html){
-        assert.match(html,/href="#play"/)
+        assert.equal(ctx.subnav.back,'#play')
         const src = html.match(/<img class="puzzle-full" src="([^"]+)"/)[1]
         assert(fs.existsSync(src))
         assert(html.includes("url('https://example.org/kids/"+src+"')"))

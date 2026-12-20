@@ -37,8 +37,8 @@ const VachReader = (() => {
         const l = lastRead(), first = sections.find(s => s.live)
         const lastItem = l && sec(l[0])?.items.find(it => it.id === l[1])
         const href = lastItem ? '#vach/' + l.join('/') : '#vach/' + first.n + '/' + first.items[0].id
-        return '<a class="back-world" href="#read">' + prevIcon + '<span>' + t('Read', 'વાંચીએ') + '</span></a>' +
-            '<section class="hero vach-hero"><div class="intro"><h1>' + t('Vachanamrut <span>for Kids</span>', 'બાળકો માટે <span>વચનામૃત</span>') + '</h1><p>' +
+        setSubnav({ back: '#read', label: t('Read', 'વાંચીએ'), title: t('Vachanamrut', 'વચનામૃત') })
+        return '<section class="hero vach-hero"><div class="intro"><h1>' + t('Vachanamrut <span>for Kids</span>', 'બાળકો માટે <span>વચનામૃત</span>') + '</h1><p>' +
             t('Shriji Maharaj’s own teachings, told in simple words.', 'શ્રીજીમહારાજનો ઉપદેશ, સરળ શબ્દોમાં.') +
             '</p><a class="cta" href="' + href + '">' + book + (lastItem ? t('Continue at ', 'આગળ વાંચો ') + esc(itemName(lastItem)) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')) + '</a></div></section>' +
             '<div class="title"><h2>' + t('Places of the Vachanamrut', 'વચનામૃતનાં સ્થાનો') + '</h2></div><div class="grid vach-grid">' +
@@ -52,8 +52,8 @@ const VachReader = (() => {
 
     function sectionPage(main, s) {
         const l = lastRead(), resume = l && l[0] === s.n && s.items.find(it => it.id === l[1])
-        main.innerHTML = '<a class="back-world" href="#vach">' + prevIcon + '<span>' + t('All places', 'બધાં સ્થાનો') + '</span></a>' +
-            '<section class="vach-section" style="background:' + color(s.n) + '"><img src="' + s.img + '" alt=""><div><h2>' + esc(secName(s)) + '</h2>' +
+        setSubnav({ back: '#vach', label: t('Vachanamrut', 'વચનામૃત'), title: secName(s) })
+        main.innerHTML = '<section class="vach-section" style="background:' + color(s.n) + '"><img src="' + s.img + '" alt=""><div><h2>' + esc(secName(s)) + '</h2>' +
             '<p>' + esc(lang ? s.desc_gu : s.desc_en) + '</p>' +
             '<a class="cta" href="#vach/' + s.n + '/' + (resume ? resume.id : s.items[0].id) + '">' + book + (resume ? t('Continue at ', 'આગળ વાંચો ') + esc(itemName(resume)) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')) + '</a></div></section>' +
             '<div class="rows gita-rows">' + s.items.map((it, i) => '<a class="row" href="#vach/' + s.n + '/' + it.id + '"><span class="gita-badge">' + n(i + 1) + '</span><div><b>' + esc(itemName(it)) + '</b><span class="gita-line">' + esc(itemTitle(it)) + '</span></div></a>').join('') + '</div>'
@@ -63,7 +63,8 @@ const VachReader = (() => {
         save('vach-last', [s.n, v.id])
         document.body.style.setProperty('--topic-bg', color(s.n))
         $('meta[name="theme-color"]')?.setAttribute('content', color(s.n))
-        main.innerHTML = '<div class="reader"><div class="actions reader-top"><a class="nav-pill" href="#vach/' + s.n + '">' + prevIcon + '<span>' + esc(secName(s)) + '</span></a><a class="nav-pill" href="#vach">' + book + '<span>' + t('All places', 'બધાં સ્થાનો') + '</span></a></div>' +
+        setSubnav({ back: '#vach/' + s.n, label: secName(s), title: lang ? v.name_gu : v.name_en })
+        main.innerHTML = '<div class="reader">' +
             '<article class="page vach-page"><small class="gita-kicker">' + t('Vachanamrut ', 'વચનામૃત ') + esc(lang ? v.name_gu : v.name_en) + '</small><h2 class="vach-title"></h2>' +
             '<img class="scene" src="' + s.img + '" width="500" height="329" alt="">' +
             '<p class="vach-kids"></p>' +

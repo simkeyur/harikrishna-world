@@ -64,3 +64,9 @@ Open Read > Bhagvatam (`#bhag`). Chapters are grouped into the 15 phases of the 
 Chapters 1–3 are live (144 shlokas); the rest show "Coming soon". Kids' retellings and questions live in `scripts/bhag_kids/ch<N>.json` (verse number → [English, Gujarati], plus `talk`). Adding a file there and rebuilding opens that chapter.
 
 Content is from gitagyan.in. Rebuild with `python3 scripts/build_bhagvatam.py path/to/gitagyan.github.io/www/bhagvatam`. Opened chapters are cached for offline reading.
+
+## Navigation, Settings and dark mode
+
+Top-level pages (Home, Play, Read, Watch, Settings) are the five tabs in the bottom dock on phones and in the header on desktop. Every page below them shows a thin sticky bar under the header with one back button to its parent page and the page title. Pages set it with `setSubnav({back, label, title})` (games through `gameMenu()`).
+
+Settings (`#settings`) holds language, appearance (Automatic follows the device, Light, Dark) and Add to Home Screen. Dark mode is `html[data-theme=dark]`; a small inline script in `index.html` applies it before the page draws. Game boards keep their bright colours in dark mode.

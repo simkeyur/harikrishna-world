@@ -22,11 +22,10 @@ function gameCards(carousel = false) {
 }
 
 function gameMenu(game, topic = '') {
+    // Games and quizzes show their place in the sticky bar under the header.
     const title = gameList().find(([id]) => id === game)[2]
-    const label = topic
-        ? `<a href="#quiz">${title}</a>${nextIcon}<strong aria-current="page">${esc(topic)}</strong>`
-        : `<strong aria-current="page">${title}</strong>`
-    return `<div class="game-menu" role="navigation" aria-label="${t('Game navigation','રમતનું મેનુ')}">
-        <a href="#play">${prevIcon}${t('Play','રમીએ')}</a>${nextIcon}${label}
-    </div>`
+    if (typeof setSubnav === 'function') setSubnav(topic
+        ? { back: '#quiz', label: title, title: topic }
+        : { back: '#play', label: t('Play', 'રમીએ'), title })
+    return ''
 }

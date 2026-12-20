@@ -60,13 +60,13 @@ function ui(saved={}){
  // Evaluate before app helpers, matching the HTML's script loading order.
  vm.runInContext(fs.readFileSync('games/menu.js','utf8'),context)
  vm.runInContext(fs.readFileSync('games/gems.js','utf8'),context)
- Object.assign(context,{root,get:(k,d)=>local[k]??d,save:(k,v)=>local[k]=structuredClone(v),t:(a,b)=>context.language?b:a,n:i=>i,prevIcon:'←',nextIcon:'→',language:0})
+ Object.assign(context,{setSubnav:o=>context.subnav=o,root,get:(k,d)=>local[k]??d,save:(k,v)=>local[k]=structuredClone(v),t:(a,b)=>context.language?b:a,n:i=>i,prevIcon:'←',nextIcon:'→',language:0})
  vm.runInContext('HarikrishaGems.mount(root)',context)
  return {local,root,context,dialogs,run:code=>vm.runInContext(code,context)}
 }
 ;(async()=>{
  const game=ui()
- assert.match(game.root.innerHTML,/Harikrishna Gems/)
+ assert.equal(game.context.subnav.title,'Harikrishna Gems')
  assert.equal((game.root.querySelector('.gems-board').innerHTML.match(/data-cell=/g)||[]).length,49)
  const restoredEngine=new Gems(0,random)
  const invalid=(()=>{for(let i=0;i<48;i++)if(restoredEngine.adjacent(i,i+1)&&!restoredEngine.swap(i,i+1).valid)return[i,i+1]})()

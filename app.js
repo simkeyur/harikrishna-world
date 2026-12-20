@@ -13,6 +13,51 @@ const quizRef = q => q.ref_en ? (lang ? q.ref_gu : q.ref_en) : label(q.shloka_id
 const quizHref = q => q.ref_href || '#read/' + q.shloka_id
 const quizDesc = q => lang ? q.desc_gu : q.desc_en
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+// Thin sticky bar under the header: a back button and the current page's title.
+function setSubnav(opts) {
+    let bar = $('#subnav')
+    if (!bar) {
+        bar = document.createElement('div')
+        bar.id = 'subnav'
+        $('header').after(bar)
+    }
+    if (!opts) { bar.hidden = true; bar.innerHTML = ''; document.body.classList.remove('has-subnav'); return }
+    bar.hidden = false
+    document.body.classList.add('has-subnav')
+    bar.innerHTML = '<div class="subnav-inner" role="navigation" aria-label="' + t('Page navigation', 'પાનાનું મેનુ') + '"><a class="subnav-back" href="' + opts.back + '">' + prevIcon + '<span>' + esc(opts.label) + '</span></a>' +
+        '<strong class="subnav-title" aria-current="page"></strong></div>'
+    bar.querySelector('.subnav-title').textContent = opts.title || ''
+}
+const darkQuery = matchMedia('(prefers-color-scheme: dark)')
+function themeChoice() { const v = get('theme', 'system'); return ['system', 'light', 'dark'].includes(v) ? v : 'system' }
+function applyTheme() {
+    const dark = themeChoice() === 'dark' || (themeChoice() === 'system' && darkQuery.matches)
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    fixThemeColor()
+}
+function fixThemeColor() {
+    const meta = $('meta[name="theme-color"]')
+    if (meta && document.documentElement.dataset.theme === 'dark' && meta.content !== '#101815') meta.content = '#101815'
+}
+darkQuery.addEventListener?.('change', applyTheme)
+new MutationObserver(fixThemeColor).observe(document.querySelector('meta[name="theme-color"]'), { attributes: true })
+applyTheme()
+function showInstall() {
+    if (installEvent) { const e = installEvent; installEvent = null; e.prompt(); return }
+    const dialog = document.createElement('dialog')
+    dialog.innerHTML = '<h3>' + t('Add to Home Screen', 'હોમ સ્ક્રીન પર ઉમેરો') + '</h3><p><b>iPhone / iPad</b><br>' + t('Open this page in Safari. Tap Share, then Add to Home Screen. Turn on Open as Web App if shown and tap Add.', 'Safariમાં આ પાનું ખોલો. Share દબાવી Add to Home Screen પસંદ કરો. Open as Web App દેખાય તો ચાલુ કરો અને Add દબાવો.') + '</p><p><b>Android</b><br>' + t('Open the Chrome menu and choose Add to Home screen or Install app.', 'Chromeના મેનુમાં Add to Home screen કે Install app પસંદ કરો.') + '</p><button class="minor">' + t('Close', 'બંધ કરો') + '</button>'
+    document.body.append(dialog); dialog.querySelector('button').onclick = () => dialog.close(); dialog.onclose = () => dialog.remove(); dialog.showModal()
+}
+function settingsPage() {
+    const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone
+    const choice = (name, value, current, label) => '<button type="button" class="seg' + (value === current ? ' on' : '') + '" aria-pressed="' + (value === current) + '" data-' + name + '="' + value + '">' + label + '</button>'
+    return '<section class="settings"><h2>' + t('Settings', 'સેટિંગ્સ') + '</h2>' +
+        '<div class="set-card"><h3>' + t('Language', 'ભાષા') + '</h3><div class="segs">' + choice('lang', '0', String(lang), 'English') + choice('lang', '1', String(lang), 'ગુજરાતી') + '</div></div>' +
+        '<div class="set-card"><h3>' + t('Appearance', 'દેખાવ') + '</h3><p>' + t('Dark mode is easier on the eyes at night.', 'રાત્રે ડાર્ક મોડ આંખોને આરામ આપે છે.') + '</p><div class="segs">' +
+        choice('theme', 'system', themeChoice(), t('Automatic', 'આપમેળે')) + choice('theme', 'light', themeChoice(), t('Light', 'લાઇટ')) + choice('theme', 'dark', themeChoice(), t('Dark', 'ડાર્ક')) + '</div></div>' +
+        (installed ? '' : '<div class="set-card"><h3>' + t('Install the app', 'એપ ઇન્સ્ટોલ કરો') + '</h3><p>' + t('Add Harikrishna World to your home screen to use it like an app, even offline.', 'હરિકૃષ્ણ વર્લ્ડને હોમ સ્ક્રીન પર ઉમેરો, જેથી એપની જેમ ઑફલાઇન પણ વાપરી શકાય.') + '</p><button type="button" class="minor" id="install">' + svg('<path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6"/>') + ' ' + t('Add to Home Screen', 'હોમ સ્ક્રીન પર ઉમેરો') + '</button></div>') +
+        '<div class="set-card"><h3>' + t('About', 'વિશે') + '</h3><p>' + t('A joyful Satsang app for kids. Gita and Bhagvatam from gitagyan.in; Vachanamrut from vachanamrutapp.', 'બાળકો માટે આનંદભરી સત્સંગ એપ. ગીતા અને ભાગવત gitagyan.in પરથી; વચનામૃત vachanamrutapp પરથી.') + '</p></div></section>'
+}
 function shuffle(arr) {
     const a = arr.slice()
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] }
@@ -178,7 +223,7 @@ function render() {
     let [view, id, sub] = location.hash.slice(1).split('/'), k = +id
     if (view === 'read' && !id) view = 'library'
     if (view === 'stars') { view = 'quiz'; id = undefined; k = 0 }
-    if (![...gameList().map(([id]) => id), 'library', 'home', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read', 'gita', 'vach', 'bhag'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && !allQuizzes().find(q => q.id === k))) view = 'home'
+    if (![...gameList().map(([id]) => id), 'library', 'home', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read', 'gita', 'vach', 'bhag', 'settings'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && !allQuizzes().find(q => q.id === k))) view = 'home'
     const isQuizPlay = view === 'quiz' && !!id && k > 0
     const gitaVerse = (view === 'gita' || view === 'vach' || view === 'bhag') && k > 0 && sub !== undefined ? +sub : undefined
     document.documentElement.lang = lang ? 'gu' : 'en'
@@ -190,11 +235,18 @@ function render() {
         document.body.style.removeProperty('--topic-bg')
         $('meta[name="theme-color"]')?.setAttribute('content', '#fffdf7')
     }
+    setSubnav(null)
     setupNav(view); renderSliderDock(view, k, gitaVerse); syncStickyOffset(); const main = $('main')
     if (view === 'home' || view === 'watch') {
         activeQuiz = null
         main.innerHTML = view === 'home' ? worldPage() : '<div class="title"><h2>' + t('Watch', 'નિહાળીએ') + '</h2><small>Bal Ghanshyam Toons</small></div>' + playlists.map(list => videoRow(list)).join('')
         mountCarousels()
+    } else if (view === 'settings') {
+        activeQuiz = null
+        main.innerHTML = settingsPage()
+        main.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => switchLang(+b.dataset.lang))
+        main.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { save('theme', b.dataset.theme); applyTheme(); render() })
+        if ($('#install')) $('#install').onclick = showInstall
     } else if (view === 'library' || view === 'play') {
         activeQuiz = null
         main.innerHTML = activityPage(view === 'library')
@@ -224,7 +276,8 @@ function render() {
         GitaReader.mount(main, k, gitaVerse)
     } else if (view === 'shikshapatri') {
         activeQuiz = null
-        main.innerHTML = '<a class="back-world" href="#read">' + prevIcon + '<span>' + t('Read', 'વાંચીએ') + '</span></a><section class="hero"><div class="intro"><h1>' + t('Shikshapatri <span>for Kids</span>', 'બાળકો માટે <span>શિક્ષાપત્રી</span>') + '</h1><p>' + t('Discover all 212 shlokas of Bhagwan Swaminarayan in simple words.', 'ભગવાન સ્વામિનારાયણના બધા ૨૧૨ શ્લોકો સરળ ભાષામાં સમજીએ.') + '</p><a class="cta" href="#read/' + last + '">' + book + (last > 1 ? t('Continue at ', 'આગળ વાંચો ') + label(last) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')) + '</a></div></section><div class="title"><h2>' + t('Explore by Topic', 'વિષય પ્રમાણે વાંચીએ') + '</h2><a href="#all">' + t('View all 212', 'બધા ૨૧૨ જુઓ') + '</a></div><div class="grid">' + topics.map((x, i) => '<a class="card" style="background:' + x.color + '" href="#topic/' + i + '">' + art(i) + '<div><h3>' + topicTitle(x) + '</h3><small>' + t('Shlokas ', 'શ્લોક ') + n(x.start_shloka) + ' - ' + n(x.end_shloka) + '</small></div></a>').join('') + '</div>'
+        setSubnav({ back: '#read', label: t('Read', 'વાંચીએ'), title: t('Shikshapatri', 'શિક્ષાપત્રી') })
+        main.innerHTML = '<section class="hero"><div class="intro"><h1>' + t('Shikshapatri <span>for Kids</span>', 'બાળકો માટે <span>શિક્ષાપત્રી</span>') + '</h1><p>' + t('Discover all 212 shlokas of Bhagwan Swaminarayan in simple words.', 'ભગવાન સ્વામિનારાયણના બધા ૨૧૨ શ્લોકો સરળ ભાષામાં સમજીએ.') + '</p><a class="cta" href="#read/' + last + '">' + book + (last > 1 ? t('Continue at ', 'આગળ વાંચો ') + label(last) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')) + '</a></div></section><div class="title"><h2>' + t('Explore by Topic', 'વિષય પ્રમાણે વાંચીએ') + '</h2><a href="#all">' + t('View all 212', 'બધા ૨૧૨ જુઓ') + '</a></div><div class="grid">' + topics.map((x, i) => '<a class="card" style="background:' + x.color + '" href="#topic/' + i + '">' + art(i) + '<div><h3>' + topicTitle(x) + '</h3><small>' + t('Shlokas ', 'શ્લોક ') + n(x.start_shloka) + ' - ' + n(x.end_shloka) + '</small></div></a>').join('') + '</div>'
     } else if (view === 'read') {
         activeQuiz = null
         last = k; save('last', k)
@@ -232,7 +285,9 @@ function render() {
         document.body.style.setProperty('--topic-bg', x.color)
         $('meta[name="theme-color"]')?.setAttribute('content', x.color)
         let backHref = backRoute || ('#topic/' + i), orig = lang ? v.orig_gu : v.orig_en
-        main.innerHTML = '<div class="reader"><div class="actions reader-top"><a class="nav-pill" href="' + backHref + '">' + prevIcon + '<span>' + t('Back', 'પાછળ') + '</span></a><a class="nav-pill" href="#all">' + book + '<span>' + all() + '</span></a></div><article class="page"><h2>' + label(k) + '</h2>' + (v.is_adult_rule ? '<small>' + t('Read together · A rule for adults', 'સાથે વાંચીએ · વડીલો માટેનો નિયમ') + '</small>' : '') + '<div class="shloka-sa"><pre lang="sa"></pre></div>' + scene(v) + '<p>' + shlokaKids(v) + '</p>' + (orig ? '<div class="orig-trans"><small>' + t('Original English translation', 'મૂળ ગુજરાતી ભાષાંતર') + '</small><p lang="' + (lang ? 'gu' : 'en') + '"></p></div>' : '') + '<div class="prompt"><b>' + t('Let’s talk', 'ચાલો વાત કરીએ') + '</b>' + question(v, x) + '</div></article></div>'
+        const backLabel = backHref.startsWith('#topic/') ? topicTitle(topics[+backHref.split('/')[1]] || x) : backHref === '#all' ? all() : backHref.startsWith('#quiz') ? t('Quiz Time', 'ક્વિઝ રમીએ') : t('Shikshapatri', 'શિક્ષાપત્રી')
+        setSubnav({ back: backHref, label: backLabel, title: label(k) })
+        main.innerHTML = '<div class="reader"><article class="page"><h2>' + label(k) + '</h2>' + (v.is_adult_rule ? '<small>' + t('Read together · A rule for adults', 'સાથે વાંચીએ · વડીલો માટેનો નિયમ') + '</small>' : '') + '<div class="shloka-sa"><pre lang="sa"></pre></div>' + scene(v) + '<p>' + shlokaKids(v) + '</p>' + (orig ? '<div class="orig-trans"><small>' + t('Original English translation', 'મૂળ ગુજરાતી ભાષાંતર') + '</small><p lang="' + (lang ? 'gu' : 'en') + '"></p></div>' : '') + '<div class="prompt"><b>' + t('Let’s talk', 'ચાલો વાત કરીએ') + '</b>' + question(v, x) + '</div></article></div>'
         $('pre').textContent = v.sanskrit
         if (orig) $('.orig-trans p').textContent = orig
         bindSwipe(dir => { const to = k + dir; if (to >= 1 && to <= data.length) location.hash = '#read/' + to })
@@ -248,6 +303,7 @@ function render() {
     } else {
         activeQuiz = null
         let title = view === 'topic' ? topicTitle(topics[k]) : all()
+        setSubnav({ back: view === 'topic' ? '#shikshapatri' : '#shikshapatri', label: t('Shikshapatri', 'શિક્ષાપત્રી'), title })
         main.innerHTML = '<div class="title"><h2>' + title + '</h2><a href="#' + (view === 'topic' ? 'all' : 'shikshapatri') + '">' + (view === 'topic' ? all() : t('Shikshapatri', 'શિક્ષાપત્રી')) + '</a></div><input type="search" aria-label="' + all() + '" placeholder="' + t('Find a shloka by number or word', 'નંબર કે શબ્દથી શ્લોક શોધો') + '"><div class="rows"></div>'
         function list() {
             let q = ($('input')?.value || '').trim().toLowerCase().replace(/[૦-૯]/g, c => '૦૧૨૩૪૫૬૭૮૯'.indexOf(c))
@@ -469,20 +525,12 @@ function setupNav(view) {
         ['home', home, t('Home', 'હોમ')],
         ['play', play, t('Play', 'રમીએ')],
         ['read', book, t('Read', 'વાંચીએ')],
-        ['watch', watch, t('Watch', 'નિહાળીએ')]
+        ['watch', watch, t('Watch', 'નિહાળીએ')],
+        ['settings', svg('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12h2.6M18.9 12h2.6M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/>'), t('Settings', 'સેટિંગ્સ')]
     ]
     const section = gameList().some(([id]) => id === view) ? 'play' : ['library', 'shikshapatri', 'topic', 'all', 'gita', 'vach', 'bhag'].includes(view) ? 'read' : view
     nav.innerHTML = tabs.map(([route, icon, name]) => {
         const active = section === route
         return '<a href="#' + route + '" ' + (active ? 'class="active" aria-current="page"' : '') + '>' + icon + '<span>' + name + '</span></a>'
     }).join('')
-    if (!matchMedia('(display-mode: standalone)').matches && !navigator.standalone) {
-        $('footer').insertAdjacentHTML('afterbegin', '<button id="install" class="minor">' + svg('<path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6"/>') + ' ' + t('Add to Home Screen', 'હોમ સ્ક્રીન પર ઉમેરો') + '</button>')
-        $('#install').onclick = async () => {
-            if (installEvent) { const e = installEvent; installEvent = null; await e.prompt(); return }
-            const dialog = document.createElement('dialog')
-            dialog.innerHTML = '<h3>' + t('Add to Home Screen', 'હોમ સ્ક્રીન પર ઉમેરો') + '</h3><p><b>iPhone / iPad</b><br>' + t('Open this page in Safari. Tap Share, then Add to Home Screen. Turn on Open as Web App if shown and tap Add.', 'Safariમાં આ પાનું ખોલો. Share દબાવી Add to Home Screen પસંદ કરો. Open as Web App દેખાય તો ચાલુ કરો અને Add દબાવો.') + '</p><p><b>Android</b><br>' + t('Open the Chrome menu and choose Add to Home screen or Install app.', 'Chromeના મેનુમાં Add to Home screen કે Install app પસંદ કરો.') + '</p><button class="minor">' + t('Close', 'બંધ કરો') + '</button>'
-            document.body.append(dialog); dialog.querySelector('button').onclick = () => dialog.close(); dialog.onclose = () => dialog.remove(); dialog.showModal()
-        }
-    }
 }

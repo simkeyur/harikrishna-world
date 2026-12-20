@@ -40,8 +40,8 @@ const GitaReader = (() => {
     function landing() {
         const l = lastRead()
         const cta = l ? t('Continue at ', 'આગળ વાંચો ') + verseLabel(...l) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')
-        return '<a class="back-world" href="#read">' + prevIcon + '<span>' + t('Read', 'વાંચીએ') + '</span></a>' +
-            '<section class="hero gita-hero"><div class="intro"><h1>' + t('Shrimad <span>Bhagavad Gita</span>', 'શ્રીમદ્ <span>ભગવદ્ ગીતા</span>') + '</h1><p>' +
+        setSubnav({ back: '#read', label: t('Read', 'વાંચીએ'), title: t('Bhagavad Gita', 'ભગવદ્ ગીતા') })
+        return '<section class="hero gita-hero"><div class="intro"><h1>' + t('Shrimad <span>Bhagavad Gita</span>', 'શ્રીમદ્ <span>ભગવદ્ ગીતા</span>') + '</h1><p>' +
             t('All 18 chapters and 700 shlokas, with meaning and explanation.', 'બધા ૧૮ અધ્યાય અને ૭૦૦ શ્લોક, અર્થ અને સમજૂતી સાથે.') +
             '</p><a class="cta" href="#gita/' + (l ? l.join('/') : '1/1') + '">' + book + cta + '</a></div></section>' +
             '<div class="title"><h2>' + t('Chapters', 'અધ્યાય') + '</h2></div><div class="grid gita-grid">' +
@@ -52,8 +52,8 @@ const GitaReader = (() => {
     function chapterPage(main, c, rows) {
         const ch = chapters[c - 1], l = lastRead()
         const resume = l && l[0] === c && l[1] > 1
-        main.innerHTML = '<a class="back-world" href="#gita">' + prevIcon + '<span>' + t('All chapters', 'બધા અધ્યાય') + '</span></a>' +
-            '<section class="gita-chapter" style="background:' + color(c) + '"><small>' + chLabel(c) + '</small><h2>' + esc(chapterName(ch)) + '</h2>' +
+        setSubnav({ back: '#gita', label: t('Bhagavad Gita', 'ભગવદ્ ગીતા'), title: chLabel(c) })
+        main.innerHTML = '<section class="gita-chapter" style="background:' + color(c) + '"><small>' + chLabel(c) + '</small><h2>' + esc(chapterName(ch)) + '</h2>' +
             (lang ? '' : '<p class="gita-sa" lang="sa">' + esc(ch.sa) + '</p>') +
             '<p class="gita-summary">' + esc(lang ? ch.sum_gu || ch.sum_hi : ch.sum_en).replace(/\n+/g, '<br><br>') + '</p>' +
             '<a class="cta" href="#gita/' + c + '/' + (resume ? l[1] : 1) + '">' + book + (resume ? t('Continue at ', 'આગળ વાંચો ') + verseLabel(c, l[1]) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')) + '</a></section>' +
@@ -65,7 +65,8 @@ const GitaReader = (() => {
         document.body.style.setProperty('--topic-bg', color(c))
         $('meta[name="theme-color"]')?.setAttribute('content', color(c))
         const ch = chapters[c - 1]
-        main.innerHTML = '<div class="reader"><div class="actions reader-top"><a class="nav-pill" href="#gita/' + c + '">' + prevIcon + '<span>' + chLabel(c) + '</span></a><a class="nav-pill" href="#gita">' + book + '<span>' + t('All chapters', 'બધા અધ્યાય') + '</span></a></div>' +
+        setSubnav({ back: '#gita/' + c, label: chLabel(c), title: verseLabel(c, v) })
+        main.innerHTML = '<div class="reader">' +
             '<article class="page gita-page"><small class="gita-kicker">' + esc(chapterName(ch)) + '</small><h2>' + verseLabel(c, v) + '</h2>' +
             '<div class="shloka-sa"><pre lang="sa"></pre></div>' +
             (lang ? '' : '<p class="gita-translit" lang="sa-Latn"></p>') +

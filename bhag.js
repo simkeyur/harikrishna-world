@@ -43,8 +43,8 @@ const BhagReader = (() => {
     function landing() {
         const l = lastRead(), first = chapters.find(c => c.live)
         const resume = l && chap(l[0])?.live
-        return '<a class="back-world" href="#read">' + prevIcon + '<span>' + t('Read', 'વાંચીએ') + '</span></a>' +
-            '<section class="hero bhag-hero"><div class="intro"><h1>' + t('Shrimad <span>Bhagvatam</span>', 'શ્રીમદ્ <span>ભાગવત</span>') + '</h1><p>' +
+        setSubnav({ back: '#read', label: t('Read', 'વાંચીએ'), title: t('Bhagvatam', 'ભાગવત') })
+        return '<section class="hero bhag-hero"><div class="intro"><h1>' + t('Shrimad <span>Bhagvatam</span>', 'શ્રીમદ્ <span>ભાગવત</span>') + '</h1><p>' +
             t('Stories of Shri Krishna from the Dasham Skandh, told for kids.', 'દશમ સ્કંધમાંથી શ્રીકૃષ્ણની લીલાઓ, બાળકો માટે.') +
             '</p><a class="cta" href="#bhag/' + (resume ? l.join('/') : first.n + '/1') + '">' + book + (resume ? t('Continue at Chapter ', 'આગળ વાંચો અધ્યાય ') + n(l[0]) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')) + '</a></div></section>' +
             phases.map(ph => {
@@ -60,8 +60,8 @@ const BhagReader = (() => {
 
     function chapterPage(main, ch, d) {
         const l = lastRead(), resume = l && l[0] === ch.n && d.verses.find(x => x.v === l[1])
-        main.innerHTML = '<a class="back-world" href="#bhag">' + prevIcon + '<span>' + t('All chapters', 'બધા અધ્યાય') + '</span></a>' +
-            '<section class="gita-chapter" style="background:' + color(ch.n) + '"><img class="bhag-chapter-img" src="' + ch.phase.img + '" alt=""><small>' + t('Dasham Skandh · ', 'દશમ સ્કંધ · ') + chLabel(ch.n) + '</small><h2>' + esc(chName(ch)) + '</h2>' +
+        setSubnav({ back: '#bhag', label: t('Bhagvatam', 'ભાગવત'), title: chLabel(ch.n) })
+        main.innerHTML = '<section class="gita-chapter" style="background:' + color(ch.n) + '"><img class="bhag-chapter-img" src="' + ch.phase.img + '" alt=""><small>' + t('Dasham Skandh · ', 'દશમ સ્કંધ · ') + chLabel(ch.n) + '</small><h2>' + esc(chName(ch)) + '</h2>' +
             '<p class="gita-sa" lang="sa">' + esc(ch.sa) + '</p>' +
             '<p class="gita-summary">' + esc(lang ? d.sum_gu : d.sum_en) + '</p>' +
             '<div class="prompt bhag-talk"><b>' + t('Let’s talk', 'ચાલો વાત કરીએ') + '</b><ul>' + d.talk.map(q => '<li>' + esc(lang ? q[1] : q[0]) + '</li>').join('') + '</ul></div>' +
@@ -74,7 +74,8 @@ const BhagReader = (() => {
         save('bhag-last', [ch.n, v.v])
         document.body.style.setProperty('--topic-bg', color(ch.n))
         $('meta[name="theme-color"]')?.setAttribute('content', color(ch.n))
-        main.innerHTML = '<div class="reader"><div class="actions reader-top"><a class="nav-pill" href="#bhag/' + ch.n + '">' + prevIcon + '<span>' + chLabel(ch.n) + '</span></a><a class="nav-pill" href="#bhag">' + book + '<span>' + t('All chapters', 'બધા અધ્યાય') + '</span></a></div>' +
+        setSubnav({ back: '#bhag/' + ch.n, label: chLabel(ch.n), title: verseLabel(ch.n, v) })
+        main.innerHTML = '<div class="reader">' +
             '<article class="page bhag-page"><small class="gita-kicker">' + esc(chName(ch)) + '</small><h2>' + verseLabel(ch.n, v) + '</h2>' +
             '<div class="shloka-sa"><pre lang="sa"></pre></div>' +
             '<img class="scene" src="' + ch.phase.img + '" width="500" height="329" alt="">' +

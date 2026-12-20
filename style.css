@@ -165,7 +165,7 @@ nav a,.lang button,.brand,.minor,.cta{touch-action:manipulation}
  body[data-view="read"] header{background:var(--topic-bg,#fffdf7)}
  body[data-view="read"] nav{display:none}
 
- nav{position:fixed;z-index:30;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,460px);display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:6px;border:1px solid rgba(255,255,255,.88);border-radius:36px;background:rgba(255,255,250,.56);-webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%);box-shadow:0 10px 32px rgba(24,55,47,.18),0 2px 6px rgba(25,62,53,.10),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35)}
+ nav{position:fixed;z-index:30;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(96vw,500px);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;border:1px solid rgba(255,255,255,.88);border-radius:36px;background:rgba(255,255,250,.56);-webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%);box-shadow:0 10px 32px rgba(24,55,47,.18),0 2px 6px rgba(25,62,53,.10),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35)}
  nav a{flex-direction:column;justify-content:center;gap:2px;padding:7px 0;min-height:56px;font-size:.86rem;line-height:1.2;white-space:nowrap;border-radius:30px;color:#214a3e;transition:background .18s,color .18s,transform .12s}
  nav a:active{transform:scale(.95)}
  nav svg{display:block;width:22px;height:22px}
@@ -486,3 +486,121 @@ body:has(.movie[open]){overflow:hidden}
 .dock-mid{gap:6px}
 #shloka-slider{order:-1;margin:4px 0 0}
 .dock-label{text-shadow:0 1px 2px rgba(255,255,255,.85)}
+
+/* ---------- Sticky sub-navigation under the header ---------- */
+#subnav{position:sticky;top:var(--header-h,0px);z-index:24;width:100%;
+ background:rgba(255,253,247,.82);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+ border-bottom:1px solid #193e3514}
+#subnav[hidden]{display:none}
+.subnav-inner{display:flex;align-items:center;gap:10px;width:min(1152px,92%);margin:0 auto;min-height:44px}
+.subnav-back{display:inline-flex;align-items:center;gap:4px;flex:none;max-width:45%;padding:5px 12px 5px 6px;border-radius:30px;background:#e4f3e9;color:#17634a;font-weight:800;font-size:.9rem;line-height:1.2}
+.subnav-back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subnav-back svg{width:1.15em;height:1.15em}
+.subnav-back:hover{background:#d1e9d8}
+.subnav-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 1.02rem/1.2 'Baloo 2',Nunito,sans-serif;color:#164e3c}
+body.has-subnav main{padding-top:10px}
+@media(max-width:1060px){
+ header{border-bottom:0}
+ body.has-subnav header{box-shadow:none}
+ .subnav-inner{width:100%;padding:0 4%;min-height:42px}
+ html{scroll-padding-top:calc(var(--header-h,0px) + 52px)}
+}
+@media(max-width:680px){.subnav-back{font-size:.84rem}.subnav-title{font-size:.96rem}}
+
+/* ---------- Settings ---------- */
+.settings{max-width:620px;margin:18px auto 24px;display:grid;gap:14px}
+.settings h2{margin-bottom:4px}
+.set-card{padding:16px 18px;border-radius:22px;background:#fff;border:1px solid #e7e4d9;box-shadow:0 3px 0 #5030060a}
+.set-card h3{font-size:1.2rem;margin-bottom:6px}
+.set-card p{margin:0 0 12px;font-weight:600;color:#466057;line-height:1.45}
+.segs{display:flex;gap:6px;padding:4px;border-radius:40px;background:#f5f2e9}
+.seg{flex:1;padding:10px 8px;border-radius:30px;font-weight:800;color:#2c4d43;min-height:44px}
+.seg.on{background:#17634a;color:#fff;box-shadow:0 2px 6px #17634a40}
+.set-card .minor{display:inline-flex;align-items:center;gap:8px}
+@media(max-width:1060px){nav a{font-size:.8rem}nav svg{width:21px;height:21px}}
+@media(max-width:380px){nav a{font-size:.72rem}}
+
+/* ======================= Dark mode ======================= */
+html[data-theme=dark]{color-scheme:dark;--dk:rgba(14,21,18,.80);--ink:#e4ede7;--muted:#a8bbb1;--link:#8fd8b5;--surface:#18221e;--surface2:#1f2b26;--line:#2c3a34}
+html[data-theme=dark] body{background:#101815;color:var(--ink)}
+html[data-theme=dark] body[data-view="read"]{background-color:var(--topic-bg,#101815);background-image:linear-gradient(rgba(14,21,18,.9),rgba(14,21,18,.9));background-attachment:fixed}
+html[data-theme=dark] :is(h1,h2,h3,h4){color:var(--ink)}
+html[data-theme=dark] h1 span{color:#ff8a4c}
+html[data-theme=dark] :is(small,.gita-line,.set-card p,.gita-summary,.vach-section p,.world-section p,.intro p,.world-intro p,footer){color:var(--muted)}
+html[data-theme=dark] :is(.title a,.link,summary,footer a,.video-heading a,.movie a,.orig-trans small,.row b,.gita-words summary,.vach-full summary){color:var(--link)}
+html[data-theme=dark] :is(.gita-kicker,.gita-chapter>small,.vach-hero .intro h1 span){color:#ffa36b}
+/* header, sub-nav, language toggle */
+@media(max-width:1060px){html[data-theme=dark] header{background:rgba(16,24,21,.94)!important;border-color:var(--line)!important}}
+html[data-theme=dark] #subnav{background:rgba(16,24,21,.82);border-color:var(--line)}
+html[data-theme=dark] .subnav-back{background:#1d3a30;color:#a8e6c8}
+html[data-theme=dark] .subnav-title{color:var(--ink)}
+html[data-theme=dark] .lang{background:var(--surface2)}
+html[data-theme=dark] .lang button:not(.on){color:var(--muted)}
+html[data-theme=dark] :is(nav a:hover,.active,.minor){background:#1d3a30;color:#a8e6c8}
+html[data-theme=dark] .lang .on{background:#1f8a63;color:#fff}
+/* glass docks */
+@media(max-width:1060px){
+ html[data-theme=dark] :is(nav,#slider-dock){background:linear-gradient(180deg,rgba(40,56,50,.55),rgba(16,24,21,.35))!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14)!important}
+ html[data-theme=dark] nav a:not(.active){color:#d8e6de;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+ html[data-theme=dark] nav a.active{color:#fff}
+}
+html[data-theme=dark] #slider-dock{background:linear-gradient(180deg,rgba(40,56,50,.55),rgba(16,24,21,.35));border-color:rgba(255,255,255,.14)}
+html[data-theme=dark] .dock-btn:not(.dock-next){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#a8e6c8}
+html[data-theme=dark] .dock-label{color:var(--ink);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+html[data-theme=dark] #shloka-slider{background:linear-gradient(90deg,#3fbf8a var(--pct,0%),rgba(255,255,255,.16) var(--pct,0%))}
+/* surfaces */
+html[data-theme=dark] :is(.row,.stat-card,.quiz-recent-row,.quiz-explain,.set-card,input[type=search],dialog,.quiz-opt,.sh-options button,.sh-categories button,.sh-looks button,.gita-badge,.nav-pill){background:var(--surface);border-color:var(--line);color:var(--ink)}
+html[data-theme=dark] :is(.orig-trans,.prompt,.gita-words,.vach-full,.quiz-review,.quiz-chip,.quiz-num){background:rgba(255,255,255,.06);border-color:var(--line);color:var(--ink)}
+html[data-theme=dark] .orig-trans p,html[data-theme=dark] .vach-text,html[data-theme=dark] .gita-words p{color:#d3e1d9}
+html[data-theme=dark] .shloka-sa pre,html[data-theme=dark] .gita-sa{color:#f1d58e}
+html[data-theme=dark] .segs{background:var(--surface2)}
+html[data-theme=dark] .seg:not(.on){color:var(--muted)}
+html[data-theme=dark] .seg.on{background:#1f8a63}
+/* pastel cards keep a hint of their colour, darkened */
+html[data-theme=dark] :is(.card,.world-apps a,.world-apps article,.quiz-card,.quiz-panel,.quiz-result,.gita-chapter,.vach-section,.quiz-soon,.game-cards a){background-image:linear-gradient(var(--dk),var(--dk))!important;border-color:var(--line)!important;color:var(--ink)!important;box-shadow:none}
+html[data-theme=dark] .game-cards .game-shangar{background:linear-gradient(115deg,#3a2a12,#2c1e10)!important;border-color:#7a5520!important}
+html[data-theme=dark] .game-shangar .play-now{background:#c4561b}
+html[data-theme=dark] :is(.world-apps,.game-cards) svg:not(.play-now svg){background:rgba(255,255,255,.1)}
+html[data-theme=dark] .world-apps small{background:rgba(255,255,255,.12);color:var(--ink)}
+/* icon sheets have white backgrounds: show them as soft tiles */
+html[data-theme=dark] :is(.art,.quiz-card-art){mix-blend-mode:normal;border-radius:22%;opacity:1;filter:brightness(.92)}
+/* heroes */
+html[data-theme=dark] :is(.hero,.world-hero,.gita-hero,.vach-hero,.bhag-hero){background:#201b12}
+html[data-theme=dark] .world-hero{background:linear-gradient(115deg,#272012,#1d1a12 48%,#211d10)}
+@media(max-width:765px){html[data-theme=dark] .world-hero{background:#211c12}}
+html[data-theme=dark] .kid-btn{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(var(--tint),.22));border-color:rgba(255,255,255,.16);box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
+html[data-theme=dark] .kid-play{--ink:#ffb183}html[data-theme=dark] .kid-read{--ink:#8fd8b5}html[data-theme=dark] .kid-watch{--ink:#9dbcff}
+/* videos */
+html[data-theme=dark] .video-strip span{background:var(--surface2)}
+html[data-theme=dark] .video-controls button{background:#1d3a30;color:#a8e6c8}
+html[data-theme=dark] .movie{background:var(--surface);color:var(--ink)}
+/* quiz bits */
+html[data-theme=dark] .quiz-prog-bar{background:rgba(255,255,255,.1)}
+html[data-theme=dark] .quiz-opt.correct{background:#163d2c;border-color:#3fbf8a}
+html[data-theme=dark] .quiz-opt.wrong{background:#43211f;border-color:#e0675c}
+html[data-theme=dark] .opt-key{background:rgba(255,255,255,.1);color:var(--ink)}
+/* Shangar wardrobe */
+html[data-theme=dark] .wardrobe{background:linear-gradient(145deg,#2a2214,#1f1a12 52%,#211b13);border-color:#4a3a20}
+html[data-theme=dark] .sh-tools{background:rgba(40,32,18,.6);border-color:#4a3a20}
+html[data-theme=dark] :is(.darshan-open,.sh-tools button,.sh-tools a){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#e8d6b0}
+html[data-theme=dark] .sh-categories button{color:#e8d6b0}
+html[data-theme=dark] .sh-categories [aria-pressed=true]{background:#1f8a63;color:#fff}
+html[data-theme=dark] :is(.sh-options button,.sh-looks b,.sh-deleted){color:#e8d6b0}
+html[data-theme=dark] .sh-deleted{background:var(--surface)}
+/* Bhagvatam phases */
+html[data-theme=dark] .bhag-phase-head small{color:var(--muted)}
+/* games keep their bright boards; give the page around them the dark look only */
+html[data-theme=dark] body:is([data-view=gems],[data-view=memory],[data-view=puzzle],[data-view=words]) main>section{color:#193e35}
+/* dark mode: text that had fixed dark colours */
+html[data-theme=dark] :is(.quiz-q,.quiz-prog-meta,.quiz-score-big,.stat-card b,.quiz-soon h3,.vach-title,.quiz-opt,.collection-title,.video-title,.quiz-recent h3,.quiz-recent-row){color:var(--ink)!important}
+html[data-theme=dark] :is(.quiz-card p,.quiz-result p,.quiz-review-item,.quiz-explain p,.stat-card small,.quiz-soon p,.gita-translit){color:#c3d3ca!important}
+html[data-theme=dark] :is(.quiz-card-foot,.quiz-explain-head b,.quiz-chip,.quiz-num,.quiz-best){color:var(--link)!important}
+html[data-theme=dark] .quiz-opt.correct{color:#b8f0d3!important}
+html[data-theme=dark] .quiz-opt.wrong{color:#ffc2bb!important}
+html[data-theme=dark] .darshan-open{color:#f3e2bd!important;background:rgba(20,16,10,.55)!important}
+html[data-theme=dark] .vach-page .prompt span,html[data-theme=dark] .bhag-talk li{color:var(--ink)}
+/* games: bright boards keep their own dark text */
+html[data-theme=dark] body:is([data-view=gems],[data-view=memory],[data-view=puzzle],[data-view=words]) main>section :is(h1,h2,h3,h4){color:#164e3c}
+html[data-theme=dark] body:is([data-view=gems],[data-view=memory],[data-view=puzzle],[data-view=words]) main>section small{color:#466057}
+html[data-theme=dark] .gems-journey h2{color:var(--ink)!important}
+html[data-theme=dark] .gems-journey p{color:var(--muted)!important}

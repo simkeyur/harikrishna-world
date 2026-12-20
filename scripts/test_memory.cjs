@@ -3,7 +3,9 @@ const vm = require('node:vm')
 const fs = require('node:fs')
 const saved = new Map()
 let timeout, gu = false
+let subnav = null
 const ctx = vm.createContext({
+    setSubnav: o => subnav = o,
     t: (a,b) => gu ? b : a, n: String, prevIcon: '‹', nextIcon: '›', esc: String,
     shuffle: list => list.slice().reverse(),
     get: (k,d) => saved.get(k) ?? d,
@@ -23,7 +25,7 @@ const reset = {}, status = {}, stats = {}
 let cards
 const root = {
     set innerHTML(html){
-        assert.match(html,/href="#play"/)
+        assert.equal(subnav.back,'#play')
         cards = Array.from(html.matchAll(/data-card="(\d+)"/g), m=>button({card:m[1]}))
     },
     querySelectorAll(k){return k==='[data-size]'?controls:cards},
@@ -54,6 +56,6 @@ for (const control of controls) {
     assert.equal(timeout,null)
     gu=false;memory.mount(root)
 }
-for (const name of ['gems','quiz','memory']) assert.match(vm.runInContext('gameMenu("'+name+'")',ctx),/href="#play"/)
-assert.match(vm.runInContext('gameMenu("quiz","Test")',ctx),/href="#quiz"/)
+for (const name of ['gems','quiz','memory']) { vm.runInContext('gameMenu("'+name+'")',ctx); assert.equal(subnav.back,'#play') }
+vm.runInContext('gameMenu("quiz","Test")',ctx); assert.equal(subnav.back,'#quiz'); assert.equal(subnav.title,'Test')
 console.log('Passed all memory sizes, matching, mismatch lock, restart, resume, language switching, bests and menus')
