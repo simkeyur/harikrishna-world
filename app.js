@@ -58,6 +58,19 @@ function shuffle(arr) {
 function renderStars(count, max = 3) {
     return '<span class="quiz-stars" aria-label="' + count + ' / ' + max + ' stars">' + Array.from({ length: max }, (_, i) => '<span class="' + (i < count ? 'on' : 'off') + '">' + star + '</span>').join('') + '</span>'
 }
+function trackHomeVisit() {
+    fetch('https://simkeyurapp.web.app/collect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            siteId: 'harikrishna-world',
+            path: location.pathname,
+            referrer: document.referrer
+        }),
+        keepalive: true
+    }).catch(() => {})
+}
+
 function worldPage() {
     const gamepad = svg('<path d="M8 6h8q4 0 5 6l1 6q-1 4-6-2H8q-5 6-6 2l1-6q1-6 5-6Z"/><path d="M6 11h4m-2-2v4m7-1h.1M18 10h.1"/>')
     const tv = svg('<rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 9l5 3-5 3z"/>')
@@ -226,6 +239,7 @@ function render() {
     const isQuizPlay = view === 'quiz' && !!quiz
     const gitaVerse = (view === 'gita' || view === 'vach' || view === 'bhag') && k > 0 && sub !== undefined ? +sub : undefined
     document.documentElement.lang = lang ? 'gu' : 'en'
+    if (view === 'home' && document.body.dataset.view !== 'home') trackHomeVisit()
     document.body.dataset.view = isQuizPlay ? 'quiz-play' : gitaVerse !== undefined ? 'read' : view
     $('header').innerHTML = '<a class="brand" href="#home"><img src="harikrishna-world.webp" width="660" height="220" alt="Harikrishna World" lang="en"></a><nav></nav><div class="lang">' + ['English', 'ગુજરાતી'].map((v, i) => '<button class="' + (lang === i ? 'on' : '') + '" aria-pressed="' + (lang === i) + '" onclick="switchLang(' + i + ')">' + v + '</button>').join('') + '</div>'
     $('footer').innerHTML = ''
