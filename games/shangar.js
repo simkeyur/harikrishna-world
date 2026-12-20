@@ -15,7 +15,7 @@ const ShriHariShangar = (() => {
         ['Ruby','માણેક'], ['Peacock','મોર'], ['Lotus','કમળ'], ['Emerald','પન્ના']
     ]
     const mukuts = designs.map(([en,gu],i)=>
-        item(en+' mukut',gu+' મુગટ','mukut',[400*i,0,400,436],[297,32,400,436]))
+        item(en+' mukut',gu+' મુગટ','mukut',[400*i,0,400,436],[297,60,400,436]))
     const jhumkas = designs.map(([en,gu],i)=>
         item(en+' jhumka',gu+' ઝુમખાં','mukut',[400*i,444,144,192],[377,451,64,86],[554,447,64,86]))
     const groups = {
@@ -23,9 +23,9 @@ const ShriHariShangar = (() => {
             plain(),
             // Keep the original ruby and pagh slots for saved outfits.
             mukuts[0],
-            ...utsav(0,250,38,492,424),
+            ...utsav(0,250,66,492,424),
             ...mukuts.slice(1),
-            ...vastra(0,281,36,480,380,[['White fan','સફેદ છોગું'],['Golden fan','પીળું છોગું'],['Pink fan','ગુલાબી છોગું']])
+            ...vastra(0,281,64,480,380,[['White fan','સફેદ છોગું'],['Golden fan','પીળું છોગું'],['Pink fan','ગુલાબી છોગું']])
         ]],
         top: ['Tops','ઉપરનાં વાઘા',[
             plain(), ...utsav(424,176,512,640,624),
