@@ -1,5 +1,5 @@
 const NityaSeva = (() => {
-    const {groups, keys, royalLooks, utsavLooks, vastraLooks, bandhaniLooks, craftLooks} = SevaCatalog
+    const {groups, keys, choicesFor, royalLooks, utsavLooks, vastraLooks, bandhaniLooks, craftLooks} = SevaCatalog
     const {original, same} = SevaWardrobe
     const {drawPart, compose} = SevaStage
     function drawIcon(canvas,part){
@@ -9,7 +9,6 @@ const NityaSeva = (() => {
         drawPart(canvas.getContext('2d'),{...part,crop},[(size-w*scale)/2,(size-h*scale)/2,w*scale,h*scale])
     }
     let look, favorites, main, category='head', revision=0
-    const featured=part=>['poshak','abhushan','zevar','raj','velvet'].includes(part.sheet)
     function withChandan(outfit){
         return look.paste ? {...outfit,paste:look.paste} : outfit
     }
@@ -188,8 +187,7 @@ const NityaSeva = (() => {
             }
         })
         main.querySelectorAll('[data-group]').forEach(b=>{
-            const parts=groups[b.dataset.group][2]
-            const part=parts.find(featured)||parts.find(p=>p.sheet)
+            const [,part]=choicesFor(b.dataset.group).find(([,item])=>item.sheet)
             const canvas=b.querySelector('canvas')
             if(part && canvas)drawIcon(canvas,part)
             b.onclick=()=>{
@@ -251,14 +249,17 @@ const NityaSeva = (() => {
     function options(){
         main.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.group===category))
         const row=main.querySelector('.sh-options')
-        const choices=Array.from(groups[category][2].entries()).filter(([,part])=>!part.retired)
-        row.innerHTML=choices.map(([i,part])=>`<button class="${featured(part)?'sh-new':''}" aria-pressed="${look[category]===i}">
+        const choices=choicesFor(category)
+        row.innerHTML=choices.map(([i,part])=>`<button data-item="${i}" class="${part.sheet?'':'sh-none'}" aria-pressed="${look[category]===i}">
             ${part.sheet?'<canvas width="160" height="160"></canvas>':'<span aria-hidden="true">∅</span>'}
             ${t(part.en,part.gu)}</button>`).join('')
         row.querySelectorAll('button').forEach((b,index)=>{
             const [i,part]=choices[index]
             if(part.sheet)drawIcon(b.querySelector('canvas'),part)
-            if(look[category]===i)centerItem(b)
+            if(look[category]===i){
+                if(index===0)row.scrollLeft=0
+                else centerItem(b)
+            }
             b.onclick=()=>{
                 const next={...look,[category]:i}
                 if(category==='head'&&!i)next.kalgi=0

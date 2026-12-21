@@ -7,6 +7,7 @@ class Node {
     constructor(){this.elements={};this.children=[];this.calls=[];this.width=1080;this.height=1920}
     set innerHTML(html){
         this.children = Array.from(html.matchAll(/<button /g),()=>new Node())
+        for(const [i,m] of Array.from(html.matchAll(/data-item="(\d+)"/g)).entries())this.children[i].item=Number(m[1])
         this.groups = Array.from(html.matchAll(/data-group="([^"]+)"/g),m=>Object.assign(new Node(),{dataset:{group:m[1]}}))
     }
     get firstChild(){return this.querySelector('canvas')}
@@ -138,7 +139,7 @@ const game=vm.runInContext('NityaSeva',ctx)
     assert.deepEqual(store.get('shangar-favorites'),[mayur,ivory,initial])
     const select=(group,index)=>{
         main.groups.find(b=>b.dataset.group===group).onclick()
-        find('.sh-options').children[index].onclick()
+        find('.sh-options').children.find(b=>b.item===index).onclick()
     }
     const royal=find('.sh-royal').children
     assert.equal(royal.length,3)
@@ -170,9 +171,13 @@ const game=vm.runInContext('NityaSeva',ctx)
         const options=find('.sh-options')
         const counts={head:15,kalgi:2,top:16,skirt:4,lengha:10,khes:2,haar:7,flowers:6,hand:9,jewelry:2,shoes:7,earrings:7,scene:9,gadi:2}
         assert.equal(options.children.length,counts[b.dataset.group])
-        for(let i=0;i<options.children.length;i++){
-            options.children[i].onclick()
-            assert.equal(store.get('shangar-look')[b.dataset.group],b.dataset.group==='jewelry' ? [0,2][i] : i)
+        const ids=options.children.map(button=>button.item)
+        assert.equal(ids[0],0,'original or none must be first')
+        assert.equal(new Set(ids).size,ids.length)
+        if(b.dataset.group==='head')assert.deepEqual(ids.slice(1,5),[13,5,6,7])
+        for(const id of ids){
+            options.children.find(button=>button.item===id).onclick()
+            assert.equal(store.get('shangar-look')[b.dataset.group],id)
             assert.equal(find('.shrine canvas').calls.filter(c=>c[0].endsWith('murti.webp')).length,1)
         }
     }

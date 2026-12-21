@@ -27,7 +27,6 @@
 .sh-royal button{display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid transparent;border-radius:14px;padding:4px;background:#fffdf7;color:#613c12;font-size:.8rem}
 .sh-royal canvas{width:38px;height:auto;border-radius:9px}
 .sh-royal [aria-pressed=true]{color:#fff;background:#156548;border-color:#f3c272}
-.sh-options .sh-new{order:-1}
 .wardrobe{min-width:0;padding:14px;background:linear-gradient(145deg,#fff0cc,#fff4eb 52%,#f7ebda);border:1px solid #f7dfb6;border-radius:24px}
 .sh-categories{position:relative;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0 -4px;scrollbar-width:none}
 .sh-categories::-webkit-scrollbar{display:none}
@@ -76,9 +75,11 @@ dialog.sh-darshan{position:fixed;inset:0;margin:0;padding:0;width:100%;height:10
  .sh-categories,.sh-options{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 2px 5px;margin:0}
  .sh-categories button{width:auto;flex-direction:row;gap:5px;min-height:38px;border-radius:18px;padding:3px 9px 3px 5px;font-size:.76rem;white-space:nowrap}
  .sh-categories canvas{width:28px;height:28px}
- .sh-options{margin:3px 0;scroll-padding-inline:2px;scroll-snap-type:x proximity}
+ .sh-options{--tile:clamp(68px,21%,84px);margin:3px 0;scroll-padding-inline:2px}
+ .sh-options:has(.sh-none){scroll-padding-left:calc(var(--tile) + 8px)}
+ .sh-options .sh-none{position:sticky;left:0;z-index:1;scroll-snap-align:none;box-shadow:3px 0 0 #faecd6}
  .sh-options::-webkit-scrollbar{display:none}
- .sh-options button{flex:0 0 clamp(68px,21%,84px);scroll-snap-align:center;font-size:.7rem;padding:3px 2px 4px;border-radius:12px;overflow-wrap:anywhere}
+ .sh-options button{flex:0 0 var(--tile);scroll-snap-align:center;font-size:.7rem;padding:3px 2px 4px;border-radius:12px;overflow-wrap:anywhere}
  .sh-options canvas,.sh-options span[aria-hidden]{width:46px;height:46px;margin-bottom:2px}
  .sh-looks{padding-top:6px;gap:6px}
  .sh-looks b{font-size:.8rem;margin:0}

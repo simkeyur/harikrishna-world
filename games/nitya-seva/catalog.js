@@ -149,5 +149,21 @@ const SevaCatalog = (() => {
     ]
     for(const look of [...utsavLooks,...vastraLooks,...bandhaniLooks,...craftLooks])Object.assign(look,{hand:0,skirt:0,kalgi:0,khes:0,jewelry:0,gadi:0})
     const keys = ['head','kalgi','top','skirt','lengha','khes','haar','flowers','hand','jewelry','shoes','earrings','scene','gadi']
-    return {groups, keys, royalLooks, utsavLooks, vastraLooks, bandhaniLooks, craftLooks}
+    // Display order is independent of the IDs stored in favorites. Keep the
+    // original choice first, then group crowns, fan paghs, Bandhani, etc.
+    const displayOrder={
+        head:[13,5,6,7,14,8,9,10,1,11,12,2,3,4],
+        top:[13,14,15,1,2,3,7,8,9,10,11,12,4,5,6],
+        lengha:[7,8,9,1,2,3,4,5,6],
+        haar:[4,6,5,1,2,3],
+        flowers:[4,1,2,3,5],
+        hand:[1,2,3,7,4,5,6,8],
+        earrings:[6,1,2,3,4,5]
+    }
+    function choicesFor(key){
+        const parts=groups[key][2]
+        const ids=new Set([0,...(displayOrder[key]||[]),...parts.keys()])
+        return Array.from(ids,id=>[id,parts[id]]).filter(([,part])=>!part.retired)
+    }
+    return {groups, keys, choicesFor, royalLooks, utsavLooks, vastraLooks, bandhaniLooks, craftLooks}
 })()
