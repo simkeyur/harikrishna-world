@@ -20,6 +20,9 @@ class Node {
     close(){this.open=false}
     getContext(){return this}
     setTransform(){this.calls=[]}
+    scale(){}
+    clip(){}
+    clearRect(){}
     translate(){}
     rotate(){}
     save(){}
@@ -30,11 +33,12 @@ class Node {
             const [x,y,w,h]=args
             assert(x>=0 && y>=0 && x+w<=img.width && y+h<=img.height)
         }
-        this.calls.push([img.src,...args])
+        this.calls.push([img.src ?? img.calls[0][0],...args])
     }
     toDataURL(type){this.exported=true;return 'data:'+type}
 }
 const ctx=vm.createContext({
+    Path2D:class{},
     document:{createElement:()=>new Node()},
     Image:class{
         async decode(){
@@ -59,22 +63,31 @@ const ctx=vm.createContext({
     get:(k,d)=>store.get(k)??d,save:(k,v)=>store.set(k,structuredClone(v)),
     t:(a,b)=>gu?b:a,n:String,prevIcon:'‹',nextIcon:'›'
 })
-for(const file of ['menu','shangar']) vm.runInContext(fs.readFileSync('games/'+file+'.js','utf8'),ctx)
-const game=vm.runInContext('ShriHariShangar',ctx)
+const html = fs.readFileSync('index.html','utf8')
+const worker = fs.readFileSync('sw.js','utf8')
+for (const [,file] of html.matchAll(/<script src="(games\/(?:menu|nitya-seva\/\w+)\.js)/g)) {
+    assert(worker.includes("'"+file+"'"), file+' missing from offline cache')
+    vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file})
+}
+for(const file of ['hand.webp','murti.webp','poshak.webp','abhushan.webp','zevar.webp','raj.webp','velvet.webp'])assert(worker.includes("'games/shangar/"+file+"'"))
+for(const [,file] of html.matchAll(/href="(games\/nitya-seva\/\w+\.css)/g))assert(worker.includes("'"+file+"'"))
+ctx.setSubnav = nav => { ctx.title = nav.title }
+const game=vm.runInContext('NityaSeva',ctx)
 ;(async()=>{
     const main=new Node(), find=s=>main.querySelector(s)
     const legacy={head:3,clothes:3,haar:1,flowers:3,earrings:1,scene:2,seat:1,bangles:1}
     store.set('shangar-look',legacy)
     const classic={head:2,top:2,lengha:2,clothes:1,haar:2,flowers:2,earrings:0,shoes:2,scene:1}
     const utsav={...classic,head:6,top:5,lengha:5,clothes:0}
-    const mayur={head:3,top:2,lengha:2,haar:2,flowers:2,earrings:0,shoes:2,scene:1}
-    const ivory={head:4,top:3,lengha:3,haar:1,flowers:0,earrings:1,shoes:6,scene:2}
+    const mayur={skirt:0,kalgi:0,khes:0,jewelry:0,gadi:0,hand:0,head:3,top:2,lengha:2,haar:2,flowers:2,earrings:0,shoes:2,scene:1}
+    const ivory={skirt:0,kalgi:0,khes:0,jewelry:0,gadi:0,hand:0,head:4,top:3,lengha:3,haar:1,flowers:0,earrings:1,shoes:6,scene:2}
     store.set('shangar-favorites',[classic,utsav,ivory,legacy])
     await game.mount(main)
+    assert.equal(ctx.title,"Nitya Seva")
     assert.deepEqual(main.groups.map(b=>b.dataset.group),
-        ['head','top','lengha','haar','flowers','shoes','earrings','scene'])
+        ['head','kalgi','top','skirt','lengha','khes','haar','flowers','hand','jewelry','shoes','earrings','scene','gadi'])
     const initial=store.get('shangar-look')
-    assert.deepEqual(initial,{head:4,top:0,lengha:0,haar:1,flowers:3,shoes:0,earrings:1,scene:2})
+    assert.deepEqual(initial,{skirt:0,kalgi:0,khes:0,jewelry:0,gadi:0,hand:0,head:4,top:0,lengha:0,haar:1,flowers:3,shoes:0,earrings:1,scene:2})
     assert.deepEqual(store.get('shangar-favorites'),[mayur,ivory,initial])
     const collections=find('.sh-looks').children
     assert.deepEqual(collections.map(group=>group.lastChild.children.length),[3,3,3,3,3])
@@ -127,6 +140,22 @@ const game=vm.runInContext('ShriHariShangar',ctx)
         main.groups.find(b=>b.dataset.group===group).onclick()
         find('.sh-options').children[index].onclick()
     }
+    const royal=find('.sh-royal').children
+    assert.equal(royal.length,3)
+    for(const [i,button] of royal.entries()){
+        button.onclick()
+        assert.equal(store.get('shangar-look').skirt,i+1)
+        if(i===2){
+            const layers=find('.shrine canvas').calls
+            const murti=layers.findIndex(c=>c[0].endsWith('murti.webp'))
+            const drapes=layers.filter(c=>c[0].endsWith('raj.webp') && c[1]===385)
+            assert.equal(drapes.length,2)
+            assert(drapes.every(c=>layers.indexOf(c)<murti))
+        }
+        assert.deepEqual(button.firstChild.calls,find('.shrine canvas').calls)
+        find('[data-act=undo]').onclick()
+        assert.deepEqual(store.get('shangar-look'),initial)
+    }
     for(const [i,head] of [1,5,6,7].entries()){
         select('head',head)
         select('earrings',i+2)
@@ -139,15 +168,17 @@ const game=vm.runInContext('ShriHariShangar',ctx)
     for(const b of main.groups){
         b.onclick()
         const options=find('.sh-options')
-        const counts={head:13,top:13,lengha:7,haar:4,flowers:4,shoes:7,earrings:6,scene:6}
+        const counts={head:15,kalgi:2,top:16,skirt:4,lengha:10,khes:2,haar:7,flowers:6,hand:9,jewelry:2,shoes:7,earrings:7,scene:9,gadi:2}
         assert.equal(options.children.length,counts[b.dataset.group])
         for(let i=0;i<options.children.length;i++){
             options.children[i].onclick()
-            assert.equal(store.get('shangar-look')[b.dataset.group],i)
+            assert.equal(store.get('shangar-look')[b.dataset.group],b.dataset.group==='jewelry' ? [0,2][i] : i)
             assert.equal(find('.shrine canvas').calls.filter(c=>c[0].endsWith('murti.webp')).length,1)
         }
     }
     const last=store.get('shangar-look')
+    assert.equal(last.hand,8)
+    assert(find('.shrine canvas').calls.at(-1)[0].endsWith('raj.webp'))
     assert.notDeepEqual(last,initial)
     find('[data-act=favorite]').onclick()
     assert.deepEqual(store.get('shangar-favorites'),[last,mayur,ivory,initial])
@@ -175,6 +206,7 @@ const game=vm.runInContext('ShriHariShangar',ctx)
     game.unmount()
     gu=true
     await game.mount(main)
+    assert.equal(ctx.title,"નિત્ય સેવા")
     assert.match(find('.sh-looks').children[0].lastChild.children[1]['aria-label'],/ઉત્સવ મયૂર/)
     assert.match(find('.sh-looks').children[1].lastChild.children[0]['aria-label'],/વસ્ત્ર કેસરી ખેસ/)
     assert.deepEqual(store.get('shangar-look'),last)
@@ -184,5 +216,46 @@ const game=vm.runInContext('ShriHariShangar',ctx)
     removeButton(0).onclick()
     assert.deepEqual(store.get('shangar-favorites'),[mayur,ivory,initial])
     assert.deepEqual(store.get('shangar-look'),last)
-    console.log('Passed Utsav, Vastra, Bandhani and Gujarati crafts presets, wardrobe, legacy favorites, reset, undo, Darshan layers, PNG handler and Gujarati remount')
+    const paste=JSON.stringify([{kind:'full'},{kind:'kesar',indices:[0,1,2,3,4]}])
+    const dressed={...last,paste}
+    store.set('shangar-look',dressed)
+    store.set('shangar-favorites',[dressed,last,{...initial,paste:'invalid'}])
+    const restored=vm.runInContext('SevaWardrobe.load()',ctx)
+    assert.equal(restored.look.paste,paste)
+    assert.equal(restored.look.hand,8)
+    assert.deepEqual(store.get('shangar-favorites'),[dressed,last,initial])
+    const cuffs={...dressed,shoes:7,jewelry:1}
+    store.set('shangar-look',cuffs)
+    store.set('shangar-favorites',[cuffs,{...cuffs,jewelry:2}])
+    const cleaned=vm.runInContext('SevaWardrobe.load()',ctx)
+    const expected={...dressed,shoes:0,jewelry:0}
+    assert.deepEqual(structuredClone(cleaned.look),expected)
+    assert.deepEqual(store.get('shangar-favorites'),[expected,{...expected,jewelry:2}])
+    store.delete('shangar-look')
+    const bare=structuredClone(vm.runInContext('SevaWardrobe.original',ctx))
+    assert.deepEqual(structuredClone(vm.runInContext('SevaWardrobe.load().look',ctx)),bare)
+    const chandan=vm.runInContext('SevaChandan',ctx)
+    let applyPaste
+    chandan.start=(root,murti,scene,value,save)=>{applyPaste=save}
+    chandan.drawSaved=()=>{}
+    const favorites=store.get('shangar-favorites')
+    for(const offering of [paste,undefined]){
+        game.unmount()
+        await game.mount(main,'chandan')
+        applyPaste(offering)
+        game.unmount()
+        await game.mount(main)
+        const base=offering?{...bare,paste:offering}:bare
+        assert.deepEqual(store.get('shangar-look'),base)
+        assert(find('[data-act=undo]').disabled)
+        assert(find('.sh-royal').children.every(b=>!b['aria-pressed']))
+        find('.sh-royal').children[1].onclick()
+        assert.equal(store.get('shangar-look').top,14)
+        find('[data-act=reset]').onclick()
+        assert.deepEqual(store.get('shangar-look'),base)
+        find('[data-act=undo]').onclick()
+        assert.equal(store.get('shangar-look').top,14)
+        assert.deepEqual(store.get('shangar-favorites'),favorites)
+    }
+    console.log('Passed Suvarna, Rangoli, Moti, Utsav, Vastra, Bandhani and Gujarati crafts presets, wardrobe, legacy favorites, reset, undo, Darshan layers, PNG handler and Gujarati remount')
 })().catch(e=>{console.error(e);process.exitCode=1})

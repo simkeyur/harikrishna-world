@@ -1,6 +1,6 @@
 function gameList() {
     return [
-        ['shangar', null, t('Shri Hari Shangar', 'શ્રી હરિ શણગાર'), t('Dress Maharaj and save your favorite darshan.', 'મહારાજને શણગારીએ અને મનપસંદ દર્શન સાચવીએ.')],
+        ['shangar', null, t('Nitya Seva', 'નિત્ય સેવા'), t('Bathe Maharaj, apply chandan and choose His shangaar.', 'મહારાજનો અભિષેક કરી ચંદન લગાવીએ અને શણગાર કરીએ.')],
         ['gems', 0, t('Harikrishna Gems', 'હરિકૃષ્ણ જેમ્સ'), t('Match little gems. Discover joyful moments.', 'રત્નો જોડીએ અને આનંદ માણીએ.')],
         ['words', 4, t('Word Hunt', 'શબ્દ શોધીએ'), t('Find hidden satsang words.', 'સત્સંગના છુપાયેલા શબ્દો શોધીએ.')],
         ['memory', 2, t('Smruti Jodi', 'સ્મૃતિ જોડી'), t('Flip the cards and find matching pairs.', 'કાર્ડ ફેરવીને સરખી જોડી શોધીએ.')],
@@ -13,8 +13,8 @@ function gameCards(carousel = false) {
     return gameList().map(([id, icon, title, desc]) => {
         const featured = id === 'shangar'
         const picture = featured ? '<img src="games/shangar/preview.webp" width="360" height="440" alt="">' : art(icon)
-        const action = featured ? `<span class="play-now">${play}${t('Play now','હવે રમીએ')}</span>` : ''
-        return `<a class="game-${id}" href="#${id}">${picture}
+        const action = featured ? `<span class="play-now">${play}${t('Start seva','સેવા કરીએ')}</span>` : ''
+        return `<a class="game-${id}" href="#${featured?'shangar/abhishek':id}">${picture}
             <div><h3>${title}</h3>${featured || !carousel ? '<p>'+desc+'</p>' : ''}${action}</div>
             ${featured ? '' : carousel ? play : nextIcon}</a>`
     }).join('')

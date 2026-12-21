@@ -1,16 +1,20 @@
 .shangar{display:grid;grid-template-columns:minmax(240px,380px) minmax(340px,480px);gap:clamp(16px,3vw,36px);justify-content:center;align-items:start;margin:0 auto 24px}
 .sh-stage{position:sticky;top:80px;display:grid;gap:12px;justify-items:center}
-.shrine{position:relative;width:min(100%,calc((100svh - 290px) * .5625));border-radius:24px;overflow:hidden;box-shadow:0 0 0 3px #fad78e,0 6px 0 #cb924b,0 15px 35px #92541925}
+.shrine{position:relative;width:min(100%,calc((100svh - 346px) * .5625));border-radius:24px;overflow:hidden;box-shadow:0 0 0 3px #fad78e,0 6px 0 #cb924b,0 15px 35px #92541925}
 .shrine canvas,.sh-darshan canvas,.sh-looks canvas{display:block;width:100%;height:auto}
 .shangar button,.shangar a,.sh-darshan button{font-weight:800;touch-action:manipulation}
 .shangar svg{width:1.15em;height:1.15em;flex:none}
 
-/* Glass buttons on and under the picture */
-.darshan-open,.sh-tools button,.sh-tools a{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#16553e;
+/* Portrait actions */
+.sh-tools button,.sh-tools a{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#16553e;
  background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.9);
  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
  box-shadow:0 4px 14px rgba(24,55,47,.14),inset 0 1px 1px #fff}
-.darshan-open{position:absolute;right:10px;bottom:10px;border-radius:30px;font-size:.85rem;padding:7px 13px}
+.sh-devotion{display:grid;grid-template-columns:1fr 1fr;width:min(90%,296px);margin:2px auto -3px;padding:2px;background:#fff7e6;border:1px solid #eacb93;border-radius:13px;box-shadow:0 2px 5px #86541b13}
+.sh-devotion button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:3px 6px;line-height:1.2;font-size:.81rem;color:#16553e;border-radius:10px}
+.sh-devotion svg{width:16px;height:16px}
+.sh-devotion .aarti-open{color:#84420d;border-left:1px solid #eacb93;border-radius:0 10px 10px 0}
+.sh-devotion button:is(:hover,:active){background:#f6e8cb}
 .sh-tools{display:flex;gap:4px;justify-content:center;width:min(100%,380px);padding:3px;border-radius:40px;background:rgba(255,248,232,.7);border:1px solid #f5dfb5}
 .sh-tools button,.sh-tools a{flex:1 0 auto;gap:4px;min-height:36px;border-radius:30px;padding:4px 6px;font-size:.78rem;line-height:1.1;white-space:nowrap}
 .sh-tools button:disabled{opacity:.42;cursor:default}
@@ -19,6 +23,11 @@
 .sh-tools button:active:not(:disabled),.sh-tools a:active{transform:scale(.95)}
 
 /* Wardrobe */
+.sh-royal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.sh-royal button{display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid transparent;border-radius:14px;padding:4px;background:#fffdf7;color:#613c12;font-size:.8rem}
+.sh-royal canvas{width:38px;height:auto;border-radius:9px}
+.sh-royal [aria-pressed=true]{color:#fff;background:#156548;border-color:#f3c272}
+.sh-options .sh-new{order:-1}
 .wardrobe{min-width:0;padding:14px;background:linear-gradient(145deg,#fff0cc,#fff4eb 52%,#f7ebda);border:1px solid #f7dfb6;border-radius:24px}
 .sh-categories{position:relative;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0 -4px;scrollbar-width:none}
 .sh-categories::-webkit-scrollbar{display:none}
@@ -54,12 +63,14 @@ dialog.sh-darshan{position:fixed;inset:0;margin:0;padding:0;width:100%;height:10
 .sh-darshan :is(button,a){pointer-events:auto;display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;border-radius:24px;padding:0;background:#17130dcc;color:white;border:1px solid #ffffff68;font-size:.94rem;font-weight:800;backdrop-filter:blur(12px)}
 .sh-darshan a.sh-download{padding:0 16px}
 @media(max-width:720px){
+ .sh-royal{gap:4px;margin-bottom:5px}
+ .sh-royal button{font-size:.69rem;padding:2px;gap:4px}
+ .sh-royal canvas{width:23px;border-radius:6px}
  .shangar{display:flex;flex-direction:column;align-items:center;gap:8px}
  .sh-stage{position:relative;top:auto;width:100%;gap:10px}
  /* Reserve room for the sticky header, tools, wardrobe strips and bottom dock. */
  .shrine{width:min(64vw,max(142px,calc((100svh - 450px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .5625)));border-radius:18px}
- .darshan-open{right:6px;bottom:6px;padding:5px 10px;font-size:.75rem}
- .sh-tools{width:min(100%,400px)}
+ .sh-devotion,.sh-tools{width:min(100%,400px)}
  .sh-tools button,.sh-tools a,.sh-tools [data-act=favorite]{font-size:.75rem;gap:3px;padding:4px}
  .wardrobe{width:min(100%,460px);padding:7px;border-radius:18px}
  .sh-categories,.sh-options{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 2px 5px;margin:0}
@@ -79,3 +90,29 @@ dialog.sh-darshan{position:fixed;inset:0;margin:0;padding:0;width:100%;height:10
 .sh-looks>div:nth-child(n+5){grid-column:1/-1}
 .sh-looks>div:nth-child(-n+4)>div{gap:6px}
 .sh-looks>div:nth-child(-n+4) button{width:calc((100% - 12px)/3);max-width:58px}
+
+html:has(.sh-aarti[open]){overflow:hidden}
+dialog.sh-aarti{position:fixed;inset:0;padding:0;border:0;border-radius:0;margin:0;background:#170f08;width:100%;height:100dvh;max-width:none;max-height:none;color:white;overflow:hidden}
+.sh-aarti[open]{display:grid;place-items:center}
+.sh-aarti::backdrop{background:#170f08}
+.aarti-stage{position:relative;width:min(100vw,56.25dvh);aspect-ratio:9/16;overflow:hidden;cursor:pointer}
+.aarti-stage,.aarti-hold{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.aarti-stage canvas,.aarti-plate img{display:block;width:100%;height:auto;pointer-events:none}
+.aarti-plate{position:absolute;width:62%;left:50%;top:74%;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 6px 9px #32120070)}
+.aarti-plate i{position:absolute;bottom:99%;left:50%;width:3.6%;aspect-ratio:.39;transform-origin:50% 100%;animation:deep-flame .72s ease-in-out infinite alternate}
+/* Individual wick tips on the five-light deep, from left to right. */
+.aarti-plate i:nth-of-type(1){left:23.6%;bottom:95.6%;animation-delay:-.37s}
+.aarti-plate i:nth-of-type(2){left:36.9%;bottom:97.9%;animation-delay:-.86s}
+.aarti-plate i:nth-of-type(4){left:63.1%;bottom:97.7%;animation-delay:-.55s}
+.aarti-plate i:nth-of-type(5){left:75.6%;bottom:95.6%;animation-delay:-1.03s}
+.aarti-plate i::before,.aarti-plate i::after{content:"";position:absolute}
+.aarti-plate i::before{inset:-120% -330%;background:radial-gradient(ellipse,#ffdb62cf,#ff981b57 35%,transparent 69%);mix-blend-mode:screen}
+.aarti-plate i::after{inset:0;border-radius:55% 45% 50% 50% / 79% 80% 20% 21%;background:radial-gradient(ellipse at 50% 76%,white 19%,#fffab8 42%,#ffd330 69%,#ff8518);box-shadow:0 0 9px #ffcf44}
+@keyframes deep-flame{0%{transform:translateX(-50%) skew(-4deg) scaleY(.93)}37%{transform:translateX(-50%) skew(3deg) scaleY(1.06)}72%{transform:translateX(-50%) skew(-2deg) scaleY(.96)}100%{transform:translateX(-50%) skew(5deg)}}
+@media(prefers-reduced-motion:reduce){.aarti-plate i{animation:none;transform:translateX(-50%)}}
+.sh-aarti button{background:#26190bd9;color:#fff9ec;border:1px solid #ffdc8b99;border-radius:32px;min-height:44px}
+.aarti-close{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;font-size:1.6rem;line-height:1}
+.aarti-actions{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:5px}
+.aarti-actions [role=status]:not(:empty){padding:3px 10px;background:#241b10;border-radius:12px;font-size:.8rem}
+.aarti-hold{padding:8px 22px;font-weight:800;font-size:.92rem}
+.sh-aarti .aarti-hold[aria-pressed=true]{background:#ffe3a4;color:#602b0c}

@@ -245,7 +245,7 @@ function render() {
     HarikrishaGems.unmount()
     MemoryMatch.unmount()
     PicturePuzzle.unmount()
-    ShriHariShangar.unmount()
+    NityaSeva.unmount()
     stripObserver.disconnect()
     closeVideo()
     let [view, id, sub] = location.hash.slice(1).split('/'), k = +id
@@ -291,7 +291,7 @@ function render() {
         WordHunt.mount(main)
     } else if (view === 'shangar') {
         activeQuiz = null
-        ShriHariShangar.mount(main)
+        NityaSeva.mount(main,id)
     } else if (view === 'puzzle') {
         activeQuiz = null
         PicturePuzzle.mount(main)
