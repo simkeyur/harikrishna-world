@@ -1,20 +1,30 @@
-name: Deploy to Firebase Hosting on merge
+name: Deploy to Firebase Hosting and sync Watch
 
 on:
   push:
     branches:
       - main
   workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
 
 permissions:
   contents: read
+
+concurrency:
+  group: harikrishna-world-hosting
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Sync the channel feed
+        id: videos
+        run: python3 scripts/watch_feed.py
       - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: github.event_name != 'schedule' || steps.videos.outputs.changed == 'true'
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_HARIKRISHNA_WORLD }}

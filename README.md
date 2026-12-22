@@ -82,3 +82,9 @@ Open Play > Word Hunt (`#words`). Each theme has five words on a 7 × 7 board. M
 Drag across a word or tap its two ends in either order. Use arrow keys to move, Enter or Space to select, and Escape to cancel. Hint shows the first tile, then the full word. Shuffle starts a fresh board for the current theme. The browser saves progress separately for each language and theme.
 
 Run `node scripts/test_words.cjs` for board, interaction, persistence and game list checks.
+
+## Watch uploads
+
+Run `python3 scripts/watch_feed.py --serve 8136` from the project root to preview Watch with a live feed at `http://127.0.0.1:8136/#watch`. A plain static server uses the bundled snapshot. Run `python3 scripts/watch_feed.py` to regenerate that snapshot.
+
+Watch checks the latest 15 public uploads from Bal Ghanshyam Toons on entry and on Refresh. The Firebase Hosting workflow checks the channel about every 15 minutes and publishes scheduled changes only if the feed differs from production. YouTube caching and GitHub queue delays may add time. Curated categories and bilingual title overrides remain in `playlists.js`. The device keeps the last successful list if the feed cannot be reached.

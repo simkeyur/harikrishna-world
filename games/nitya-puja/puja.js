@@ -217,6 +217,7 @@ const NityaPuja = (() => {
             <div class="np-bar">
                 <a class="np-round" href="#nitya-kram" aria-label="${t('Leave puja', 'પૂજામાંથી બહાર જાઓ')}">${icon('M6 6l12 12M18 6 6 18')}</a>
                 ${beads()}
+                ${Japa.shortcut()}
                 <button type="button" class="np-round" data-do="help" aria-label="${t('Guide and options', 'માર્ગદર્શન અને વિકલ્પો')}">${icon('M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 18h.01')}</button>
             </div>
             <div class="np-stage">${stage}</div>
@@ -349,6 +350,7 @@ const NityaPuja = (() => {
     function onTap(e) {
         const el = e.target.closest('button')
         if (!el || closing) return
+        if (el.classList.contains('japa-open')) return Japa.open()
         const { tick, line, step, do: key } = el.dataset
         if (key === 'close') return
         el.closest('dialog')?.close()

@@ -78,14 +78,16 @@ function trackHomeVisit() {
 
 const sunrise = svg('<path d="M2 17h20M6 21h12M6 17a6 6 0 0 1 12 0M12 3v3M4.2 6.2l2.1 2.1m13.5-2.1-2.1 2.1M2 12l1.6.5M22 12l-1.6.5"/>')
 const mediaIcon = svg('<rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 9l5 3-5 3z"/>')
-const kramTitle = () => t('Nitya Kram', 'નિત્યક્રમ')
-const mediaTitle = () => t('Play', 'રમીએ')
+const kramTitle = () => t('Niyam', 'નિયમ')
+const gearIcon = svg('<path d="M10 2h4l.5 2.6 1.5.6 2.2-1.5 2.1 2.1L18.8 8l.6 1.5L22 10v4l-2.6.5-.6 1.5 1.5 2.2-2.1 2.1-2.2-1.5-1.5.6L14 22h-4l-.5-2.6-1.5-.6-2.2 1.5-2.1-2.1L5.2 16l-.6-1.5L2 14v-4l2.6-.5.6-1.5-1.5-2.2 2.1-2.1L8 5.2l1.5-.6Z"/><circle cx="12" cy="12" r="3.3"/>')
+const gamepadIcon = svg('<path d="M7 6h10c2 0 3 2 4 6l1 5c0 3-3 3-6-1H8c-3 4-6 4-6 1l1-5c1-4 2-6 4-6Z"/><path d="M6 11h4m-2-2v4m7-1h.1M18 10h.1"/>')
+const playTitle = () => t('Play', 'રમીએ')
 
 function worldPage() {
     const actions = [
         ['#nitya-kram', 'play', sunrise, kramTitle()],
         ['#read', 'read', book, t('Study', 'અભ્યાસ')],
-        ['#play', 'watch', mediaIcon, mediaTitle()]
+        ['#play', 'watch', gamepadIcon, playTitle()]
     ]
     return `
  <section class="world-hero">
@@ -97,36 +99,37 @@ function worldPage() {
         `<a class="kid-btn kid-${kind}" href="${href}">${icon}<span>${name}</span></a>`).join('')}</div>
   </div>
  </section>
- <section class="world-section games" aria-labelledby="home-games">
-  <div class="video-heading">
-   <div><h2 id="home-games">${t('Let’s Play!', 'ચાલો રમીએ!')}${sparkIcon}</h2>
-   <a href="#play">${t('All games', 'બધી રમતો')} →</a></div>
-   ${stripControls()}
-  </div>
-  <div class="world-apps game-cards game-strip">${gameCards(true)}</div>
- </section>
+ ${homeRow('nitya-kram', kramTitle(), sunrise, t('All niyam', 'બધા નિયમ'), gameCards(true, 'nitya-kram'))}
+ ${homeRow('read', t('Study', 'અભ્યાસ'), sparkIcon, t('Read and quiz', 'વાંચન અને ક્વિઝ'), studyBooks().map(([key, icon]) =>
+        `<a href="#${key}"><img class="art study-icon" src="${icon}" width="320" height="320" alt=""><div><h3>${quizBook(key)}</h3></div></a>`).join(''))}
+ ${homeRow('play', t('Let’s Play!', 'ચાલો રમીએ!'), sparkIcon, t('All games', 'બધી રમતો'), gameCards(true))}
  ${videoRow(playlists[0], true)}`
 }
 
-function mediaPage(view) {
-    const games = view === 'play'
-    return `<div class="media-switch">
-        <a href="#play" ${games?'aria-current="page"':''}>${t('Play','રમીએ')}</a>
-        <a href="#watch" ${games?'':'aria-current="page"'}>${t('Watch','નિહાળીએ')}</a>
-    </div>` + (games ? activityPage(false) : playlists.map(list => videoRow(list)).join(''))
+// One swipeable row of cards on the home page.
+function homeRow(route, title, icon, more, cards) {
+    return `<section class="world-section games" aria-labelledby="home-${route}">
+  <div class="video-heading">
+   <div><h2 id="home-${route}" ${route === 'nitya-kram' ? 'class="kram-title"' : ''}>${title}${icon}</h2>
+   <a href="#${route}">${more} →</a></div>
+   ${stripControls()}
+  </div>
+  <div class="world-apps game-cards game-strip">${cards}</div>
+ </section>`
 }
+
+const studyBooks = () => [
+    ['shikshapatri', 'study/shikshapatri.webp', t('212 illustrated shlokas', 'ચિત્રો સાથે ૨૧૨ શ્લોકો')],
+    ['gita', 'study/geeta.webp', t('18 chapters · 700 shlokas', '૧૮ અધ્યાય · ૭૦૦ શ્લોકો')],
+    ['vach', 'study/vachanamrut.webp', t('Maharaj’s teachings in simple words', 'મહારાજનો ઉપદેશ સરળ શબ્દોમાં')],
+    ['bhag', 'bhag/img/bal-krishna.webp', t('Leela of Lord Krishna', 'શ્રીકૃષ્ણની લીલાઓ')]
+]
 
 function activityPage(reading) {
     if (!reading) return `<section class="world-section"><h2>${t('Play', 'રમીએ')}${sparkIcon}</h2>
         <div class="world-apps game-cards">${gameCards()}</div></section>`
-    const cards = [
-        ['shikshapatri', 'study/shikshapatri.webp', t('212 illustrated shlokas', 'ચિત્રો સાથે ૨૧૨ શ્લોકો')],
-        ['gita', 'study/geeta.webp', t('18 chapters · 700 shlokas', '૧૮ અધ્યાય · ૭૦૦ શ્લોકો')],
-        ['vach', 'study/vachanamrut.webp', t('Maharaj’s teachings in simple words', 'મહારાજનો ઉપદેશ સરળ શબ્દોમાં')],
-        ['bhag', 'bhag/img/bal-krishna.webp', t('Leela of Lord Krishna', 'શ્રીકૃષ્ણની લીલાઓ')]
-    ]
     return `<section class="world-section"><h2>${t('Study', 'અભ્યાસ')}${sparkIcon}</h2>
- <div class="world-apps study-books">${cards.map(([key, icon, desc]) => {
+ <div class="world-apps study-books">${studyBooks().map(([key, icon, desc]) => {
         const title = quizBook(key)
         const practice =
             `<a href="${quizPath(key)}" aria-label="${title} · ${t('Quiz', 'ક્વિઝ')}">${quizIcon}${t('Quiz', 'ક્વિઝ')}</a>`
@@ -143,14 +146,71 @@ function stripControls() {
    </div>`
 }
 
+function latestRow(items) {
+    if (!Array.isArray(items) || !items.length || items.some(item =>
+        !item || typeof item.id !== 'string' || !/^[A-Za-z0-9_-]{11}$/.test(item.id) ||
+        typeof item.title !== 'string' || !item.title.trim())) return ''
+    const known = new Map(playlists.flatMap(list => list.videos.map(video => [video[0],video])))
+    const videos = items.map(({id,title,short}) => {
+        const [,en,gu] = known.get(id) || []
+        const parts = title.split('|').map(part => part.trim()).filter(Boolean)
+        return [id, en || parts.find(part => /[a-z]/i.test(part)) || title,
+            gu || parts.find(part => /[\u0a80-\u0aff]/.test(part)) || title, short]
+    })
+    return videoRow({id:'latest', title:['Latest videos','નવા વિડિયો'], videos})
+}
+
+function watchPage() {
+    const refresh = svg('<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>')
+    return `<div class="title watch-title"><div><h2>${t('Watch','નિહાળીએ')}</h2><small>Bal Ghanshyam Toons</small></div>
+        <button class="minor" id="watch-refresh">${refresh} ${t('Refresh','ફરી તપાસો')}</button></div>
+        <div id="watch-status" role="status"></div>
+        <div id="watch-latest">${latestRow(get('watch-feed',[]))}</div>` +
+        playlists.map(list => videoRow(list)).join('')
+}
+
+function mountWatch() {
+    const button = $('#watch-refresh'), status = $('#watch-status'), latest = $('#watch-latest')
+    async function refresh(manual) {
+        if (button.disabled) return
+        button.disabled = true
+        if (manual) status.textContent = t('Checking for new videos…','નવા વિડિયો તપાસીએ છીએ…')
+        const controller = new AbortController()
+        const timeout = setTimeout(() => controller.abort(), 12000)
+        try {
+            const response = await fetch('watch-feed.json', {cache:'no-store',signal:controller.signal})
+            if (!response.ok) throw Error('Feed unavailable')
+            const items = await response.json()
+            const html = latestRow(items)
+            if (!html) throw Error('Invalid channel feed')
+            if (!latest.isConnected) return
+            const changed = JSON.stringify(items) !== JSON.stringify(get('watch-feed',[]))
+            if (changed || !latest.firstElementChild) {
+                latest.querySelectorAll('.video-strip,.video-title').forEach(el => stripObserver.unobserve(el))
+                latest.innerHTML = html
+                mountCarousels(latest)
+                save('watch-feed',items)
+            }
+            status.textContent = !manual ? '' : changed ? t('Videos updated','વિડિયો અપડેટ થયા') : t('No new videos','હજુ કોઈ નવા વિડિયો નથી')
+        } catch {
+            status.textContent = t('Couldn’t check for new videos. Try again later.', 'નવા વિડિયો તપાસી શકાયા નથી. થોડી વાર પછી ફરી પ્રયત્ન કરો.')
+        } finally {
+            clearTimeout(timeout)
+            button.disabled = false
+        }
+    }
+    button.onclick = () => refresh(true)
+    refresh(false)
+}
+
 function videoRow(list, featured = false) {
     return `<section class="world-section videos" data-playlist="${list.id}">
   <div class="video-heading"><div><h2>${esc(t(...list.title))}</h2>
    ${featured ? '<a href="#watch">Bal Ghanshyam Toons · ' + t('All playlists', 'બધી પ્લેલિસ્ટ') + ' →</a>' : ''}</div>
    ${stripControls()}
   </div>
-  <div class="video-strip${list.shorts ? ' shorts' : ''}">${list.videos.map(([id, en, gu]) =>
-        `<button data-video="${id}" title="${esc(t(en, gu))}"><span><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/${list.shorts ? 'oar2.jpg' : 'hqdefault.jpg'}"${list.shorts ? ` onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'}"` : ''}></span><b class="video-title">${esc(t(en, gu))}</b></button>`
+  <div class="video-strip${list.shorts ? ' shorts' : ''}">${list.videos.map(([id, en, gu, short]) =>
+        `<button data-video="${id}" ${short ? 'data-short' : ''} title="${esc(t(en, gu))}"><span><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/${list.shorts ? 'oar2.jpg' : 'hqdefault.jpg'}"${list.shorts ? ` onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'}"` : ''}></span><b class="video-title">${esc(t(en, gu))}</b></button>`
     ).join('')}</div>
  </section>`
 }
@@ -172,7 +232,7 @@ function openVideo(button) {
     const external = t('Open on YouTube', 'YouTube પર જુઓ')
     const close = t('Close', 'બંધ કરો')
     const player = document.createElement('dialog')
-    player.className = button.closest('.shorts') ? 'movie portrait' : 'movie'
+    player.className = button.closest('.shorts, [data-short]') ? 'movie portrait' : 'movie'
     player.setAttribute('aria-labelledby', 'movie-title')
     player.innerHTML = `<div class="movie-bar">
         <b id="movie-title">${esc(title)}</b>
@@ -205,8 +265,8 @@ function openVideo(button) {
     screen.append(frame)
 }
 
-function mountCarousels() {
-    document.querySelectorAll('.games, .videos').forEach(row => {
+function mountCarousels(container = document) {
+    container.querySelectorAll('.games, .videos').forEach(row => {
         const strip = row.querySelector('.game-strip, .video-strip')
         const [left, right] = row.querySelectorAll('.video-controls button')
         const update = () => {
@@ -252,7 +312,48 @@ document.fonts?.addEventListener('loadingdone', () => {
     document.querySelectorAll('.video-title').forEach(fadeTitle)
 })
 
+function renderHeader(view) {
+    const settings = t('Settings', 'સેટિંગ્સ')
+    const languages = [['en','English','En'], ['gu','ગુજરાતી','ગુજ']]
+    $('header').innerHTML = `<a class="brand" href="#home"><img src="harikrishna-world.webp" width="660" height="220" alt="Harikrishna World" lang="en"></a>
+        <nav></nav>
+        <div class="header-tools">
+            ${Japa.shortcut()}
+            <div class="header-options">
+                <button class="header-toggle" aria-label="${t('Menu','મેનુ')}" aria-controls="header-panel" aria-expanded="false">
+                    ${svg('<path d="M4 6h16M4 12h16M4 18h16"/>')}
+                </button>
+                <div id="header-panel">
+                    <a class="header-settings" href="#settings" title="${settings}" aria-label="${settings}" ${view==='settings'?'aria-current="page"':''}>${gearIcon}<span>${settings}</span></a>
+                    <div class="lang">${languages.map(([code,name,short],i) =>
+                        `<button lang="${code}" aria-label="${name}" title="${name}" aria-pressed="${lang===i}" class="${lang===i?'on':''}" onclick="switchLang(${i})">${short}</button>`).join('')}</div>
+                </div>
+            </div>
+        </div>`
+    $('header .japa-open').onclick = Japa.open
+    const toggle = $('.header-toggle')
+    toggle.onclick = () => toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true')
+    $('.header-settings').onclick = closeHeaderMenu
+}
+
+function closeHeaderMenu() {
+    $('.header-toggle')?.setAttribute('aria-expanded', 'false')
+}
+function dismissHeaderMenu(event) {
+    if (!event.target.closest('.header-options')) closeHeaderMenu()
+}
+document.addEventListener('pointerdown', dismissHeaderMenu)
+document.addEventListener('focusin', dismissHeaderMenu)
+document.addEventListener('keydown', event => {
+    const toggle = $('.header-toggle[aria-expanded="true"]')
+    if (event.key === 'Escape' && toggle) {
+        closeHeaderMenu()
+        toggle.focus()
+    }
+})
+
 function render() {
+    Japa.close()
     HarikrishaGems.unmount()
     MemoryMatch.unmount()
     PicturePuzzle.unmount()
@@ -277,7 +378,7 @@ function render() {
     document.documentElement.lang = lang ? 'gu' : 'en'
     if (view === 'home' && document.body.dataset.view !== 'home') trackHomeVisit()
     document.body.dataset.view = isQuizPlay ? 'quiz-play' : gitaVerse !== undefined ? 'read' : view
-    $('header').innerHTML = '<a class="brand" href="#home"><img src="harikrishna-world.webp" width="660" height="220" alt="Harikrishna World" lang="en"></a><nav></nav><div class="lang">' + ['English', 'ગુજરાતી'].map((v, i) => '<button class="' + (lang === i ? 'on' : '') + '" aria-pressed="' + (lang === i) + '" onclick="switchLang(' + i + ')">' + v + '</button>').join('') + '</div>'
+    renderHeader(view)
     $('footer').innerHTML = ''
     if (view !== 'read' && gitaVerse === undefined) {
         if (!reading) backRoute = view === 'topic' ? '#topic/' + k : isQuizPlay ? '#quiz' : view === 'library' ? '#read' : '#' + view
@@ -287,8 +388,9 @@ function render() {
     setupNav(view); renderSliderDock(view, k, gitaVerse); syncStickyOffset(); const main = $('main')
     if (view === 'home' || view === 'play' || view === 'watch') {
         activeQuiz = null
-        main.innerHTML = view === 'home' ? worldPage() : mediaPage(view)
+        main.innerHTML = view === 'home' ? worldPage() : view === 'play' ? activityPage(false) : watchPage()
         mountCarousels()
+        if (view === 'watch') mountWatch()
     } else if (view === 'settings') {
         activeQuiz = null
         main.innerHTML = settingsPage()
@@ -637,10 +739,10 @@ function setupNav(view) {
         ['home', home, t('Home', 'હોમ')],
         ['nitya-kram', sunrise, kramTitle()],
         ['read', book, t('Study', 'અભ્યાસ')],
-        ['play', mediaIcon, mediaTitle()],
-        ['settings', svg('<path d="M10 2h4l.5 2.6 1.5.6 2.2-1.5 2.1 2.1L18.8 8l.6 1.5L22 10v4l-2.6.5-.6 1.5 1.5 2.2-2.1 2.1-2.2-1.5-1.5.6L14 22h-4l-.5-2.6-1.5-.6-2.2 1.5-2.1-2.1L5.2 16l-.6-1.5L2 14v-4l2.6-.5.6-1.5-1.5-2.2 2.1-2.1L8 5.2l1.5-.6Z"/><circle cx="12" cy="12" r="3.3"/>'), t('Settings', 'સેટિંગ્સ')]
+        ['play', gamepadIcon, playTitle()],
+        ['watch', mediaIcon, t('Watch', 'નિહાળીએ')]
     ]
-    const section = view === 'watch' || gameList().some(([id]) => id === view) ? activitySection(view) : ['library', 'quiz', 'shikshapatri', 'topic', 'all', 'gita', 'vach', 'bhag'].includes(view) ? 'read' : view
+    const section = gameList().some(([id]) => id === view) ? activitySection(view) : ['library', 'quiz', 'shikshapatri', 'topic', 'all', 'gita', 'vach', 'bhag'].includes(view) ? 'read' : view
     nav.innerHTML = tabs.map(([route, icon, name]) => {
         const active = section === route
         return '<a href="#' + route + '" ' + (active ? 'class="active" aria-current="page"' : '') + '>' + icon + '<span>' + name + '</span></a>'

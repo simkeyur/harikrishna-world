@@ -220,5 +220,5 @@ html[data-theme=dark] .np-main:not(.ready){color:#a5e9c8}
  background:#fcf0df;mask-image:linear-gradient(to right,black 84%,transparent);
  display:grid;grid-template-columns:100%;align-items:center
 }
-.np-portrait:before{content:"";width:100%;aspect-ratio:1;background:url(steps.webp) left top/300% 300%}
+.np-portrait:before{content:"";width:100%;aspect-ratio:1;background:url(pose-0.webp) center/94% no-repeat}
 html[data-theme=dark] .kram-card>.np-portrait{background:#2c1e10}

@@ -20,6 +20,7 @@ const playlists=[
   ['QmWamxuO-MU','Ghanshyam and Kalidatta','ઘનશ્યામ અને કાલિદત્ત']
  ]},
  {id:'PLY9duYEs6U0o',title:['Aarti, Dhun & Stuti','આરતી, ધૂન અને સ્તુતિ'],videos:[
+  ['H7EMms_7sNs','Swaminarayan Dhun · Dhanurmas','સ્વામિનારાયણ ધૂન · ધનુર્માસ'],
   ['A2mI5lz08SI','Swaminarayan Dhun · 1 hour','સ્વામિનારાયણ ધૂન · ૧ કલાક'],
   ['7ICy5I88uoE','Jeevan Janu Chu','જીવન જાણું છું'],
   ['UOrLGnzy9-c','Daily Prayers','સંપૂર્ણ નિત્ય નિયમ'],

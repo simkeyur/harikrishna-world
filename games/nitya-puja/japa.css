@@ -1,0 +1,130 @@
+.header-tools{display:flex;align-items:center;gap:10px;flex:none}
+button.japa-open{
+ display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;
+ background:transparent;
+ position:relative;padding:2px;touch-action:manipulation
+}
+button.japa-open img{display:block;width:40px;height:40px}
+.japa-badge{
+ position:absolute;top:-5px;right:-4px;min-width:21px;height:21px;padding:0 4px;
+ display:grid;place-items:center;border-radius:20px;background:#146448;color:white;
+ border:2px solid var(--nav-bg);font:900 12px/1 Nunito,'Noto Sans Gujarati',sans-serif;
+ font-variant-numeric:tabular-nums;box-shadow:0 1px 3px #40200833
+}
+header .header-tools .lang button{min-width:40px;min-height:38px;padding:6px 9px}
+button.japa-open:hover img{filter:brightness(1.08)}
+@media(min-width:1061px) and (max-width:1350px){
+ header nav{gap:2px}
+ header nav a{padding:9px 7px;gap:5px;font-size:.94rem}
+ header .lang button{padding-inline:10px}
+}
+@media(max-width:400px){
+ .header-tools .lang button{font-size:.84rem;padding-inline:6px}
+}
+body:has(.japa[open]){overflow:hidden}
+dialog.japa{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0}
+
+/* Maharaj above, melting into the mala that hangs below within reach of a thumb */
+.japa-screen{
+ --base:#fff0d3;--mala-height:clamp(clamp(190px,25vw + 110px,246px),33dvh,330px);--u:clamp(.86px,min(.27vw,.155dvh),1.5px);
+ position:relative;isolation:isolate;display:grid;height:100%;width:100%;overflow:hidden;
+ grid-template:auto minmax(0,1fr) var(--mala-height) auto/minmax(0,1fr);
+ background:var(--base);color:var(--ink);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;
+ padding:max(6px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))
+}
+html[data-theme=dark] .japa-screen{--base:#2b140c}
+.japa .np-bar{grid-area:1/1;justify-content:space-between;padding:4px 0;z-index:3}
+.japa .np-bar .np-round{background:var(--card)}
+
+.japa-murti{grid-area:1/1/3/2;position:relative;z-index:-1;margin:-6px -14px clamp(-96px,-10dvh,-56px);animation:japa-arrive .5s ease-out both}
+.japa-murti:before{
+ content:"";position:absolute;inset:-40px -40px 0;background:url(../shangar/preview.webp) 50% 20%/cover;
+ filter:blur(34px);opacity:.75;mask:linear-gradient(#000 45%,transparent 92%) no-repeat
+}
+.japa-murti img{
+ position:absolute;inset:0;margin:auto;height:100%;width:auto;max-width:112%;aspect-ratio:720/880;object-fit:cover;object-position:50% 12%;
+ left:50%;right:auto;transform:translateX(-50%);
+ mask-image:linear-gradient(#000 64%,transparent 95%),linear-gradient(90deg,transparent,#000 13% 87%,transparent);
+ mask-repeat:no-repeat;mask-composite:intersect;-webkit-mask-composite:source-in
+}
+html[data-theme=dark] .japa-murti:before{opacity:.4}
+.japa-murti i{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 42%,#fff3b8,#ffce5a88 38%,transparent 68%);mix-blend-mode:soft-light}
+.japa-murti.glow i{animation:japa-glow 2.6s ease-out}
+@keyframes japa-arrive{from{opacity:0}}
+@keyframes japa-glow{25%{opacity:1}}
+
+.japa .japa-mala{
+ grid-area:3/1;position:relative;display:block;justify-self:center;width:min(100% + 28px,640px);margin:0 -14px;padding:0;
+ border-radius:0;color:inherit;cursor:grab;touch-action:none;
+ mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent);
+ mask-clip:no-clip;mask-size:100% 140%;mask-repeat:no-repeat
+}
+.japa .japa-mala:active{transform:none;cursor:grabbing}
+.japa .japa-mala:focus-visible{outline:none}
+.japa-screen:not(.by-hand) .japa-mala:focus-visible .japa-value{outline:3px solid #2f7de1;outline-offset:4px;border-radius:20px}
+.japa-thread{
+ position:absolute;left:50%;bottom:calc(var(--bead)*.95);width:calc(var(--radius)*2);height:calc(var(--radius)*2);
+ transform:translateX(-50%);border:3px solid #b23a1e;border-radius:50%;clip-path:inset(50% 0 0)
+}
+.japa-bead{
+ position:absolute;left:0;top:0;width:var(--bead);height:var(--bead);border-radius:50%;will-change:transform;
+ background:#fff url(tulsi.webp) 0 0/400% 100% no-repeat;background-blend-mode:multiply;
+ box-shadow:0 4px 7px #491c063b,inset 0 -2px 4px #4c200635
+}
+.japa-bead:nth-child(4n+1){background-position:33.3333% 0}
+.japa-bead:nth-child(4n+2){background-position:66.6667% 0}
+.japa-bead:nth-child(4n+3){background-position:100% 0}
+.japa-bead.done{background-color:#ffd077;box-shadow:0 3px 6px #491c0640,inset 0 0 0 2px #ffdc77,inset 0 0 9px #ffb300}
+.japa-bead.meru{background:none;box-shadow:0 4px 7px #491c063b}
+.japa-bead.meru:after{
+ content:"";position:absolute;inset:0 0 auto;aspect-ratio:914/1295;
+ background:url(meru.webp) center/contain no-repeat;pointer-events:none
+}
+.japa-value{
+ position:absolute;left:50%;bottom:calc(var(--bead)*1.8);transform:translateX(-50%);
+ width:clamp(100px,17dvh,180px);aspect-ratio:1;container-type:inline-size;
+ display:grid;place-content:center;justify-items:center;pointer-events:none;
+ background:url(japa-medallion.webp) center/contain no-repeat;color:#762909;
+ filter:drop-shadow(0 4px 5px #71330530)
+}
+.japa-value b{font:800 36cqw/.95 'Baloo 2',Nunito,'Noto Sans Gujarati',sans-serif;font-variant-numeric:tabular-nums}
+.japa .japa-value small{margin:0;line-height:1.1;font-weight:800;font-size:max(13px,12cqw);color:inherit}
+
+.japa-echoes{grid-area:1/1/4/2;position:relative;z-index:2;pointer-events:none}
+.japa-echoes span{
+ position:absolute;left:50%;bottom:var(--mala-height);white-space:nowrap;font:800 clamp(1.35rem,3.6dvh,2.4rem)/1.2 'Baloo 2',Nunito,'Noto Sans Gujarati',sans-serif;
+ color:var(--head);background:color-mix(in srgb,var(--base) 88%,transparent);padding:3px 18px;border-radius:40px;animation:japa-rise 1.3s ease-out both
+}
+@keyframes japa-rise{from{transform:translate(-50%,0) scale(.8);opacity:0}20%{opacity:1}to{transform:translate(-50%,-13dvh) scale(1.05);opacity:0}}
+
+.japa-controls,.japa-confirm:not([hidden]){grid-area:4/1;width:100%;max-width:640px;justify-self:center;min-height:86px;padding-top:clamp(14px,3.6vw,21px);align-items:center}
+.japa-controls:not([hidden]){display:grid;grid-template-columns:1fr auto 1fr;gap:6px;font-weight:800;font-size:clamp(.84rem,1.9dvh,1.05rem);line-height:1.2}
+.japa-controls strong{display:block;font:800 clamp(1.7rem,4dvh,2.5rem)/1.1 'Baloo 2',Nunito,'Noto Sans Gujarati',sans-serif;color:var(--head);font-variant-numeric:tabular-nums}
+.japa p{font-size:clamp(.9rem,2dvh,1.2rem);font-weight:800;line-height:1.25;margin:0 0 6px}
+.japa-hint i{display:inline-block;font-style:normal;animation:japa-nudge 1.5s ease-in-out infinite}
+@keyframes japa-nudge{50%{transform:translateX(-6px)}}
+.japa-confirm:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.japa-confirm p{width:100%;margin:0}
+.japa button:disabled{opacity:.5;cursor:default}
+.japa .japa-mala:disabled{opacity:.6}
+.japa .np-chip{padding-inline:22px;font-size:1rem}
+.japa [data-japa=clear]{color:white;background:#a6381c}
+
+/* Phones held sideways: Maharaj on the left, mala on the right */
+@media(orientation:landscape) and (max-height:600px){
+ .japa-screen{grid-template:auto minmax(0,1fr) auto/44% minmax(0,1fr)}
+ .japa .np-bar{grid-area:1/1/2/3}
+ .japa-murti{grid-area:1/1/4/2;margin:-6px 0 -14px -14px}
+ .japa-murti:before{right:-12%;mask-image:linear-gradient(90deg,#000 55%,transparent 97%)}
+ .japa-murti img{mask-image:linear-gradient(#000 80%,transparent 100%),linear-gradient(90deg,transparent,#000 13% 87%,transparent)}
+ .japa .japa-mala{grid-area:1/2/3/3;width:100%;margin:0}
+ .japa-echoes{grid-area:1/2/3/3}
+ .japa-value{width:clamp(76px,100dvh - 240px,100px)}
+ .japa-echoes span{bottom:min(84%,240px)}
+ .japa-controls,.japa-confirm:not([hidden]){grid-area:3/2;min-height:80px}
+}
+@media(prefers-reduced-motion:reduce){
+ .japa-murti,.japa-hint i{animation:none}
+ .japa-echoes span{animation:japa-fade .6s both}
+ @keyframes japa-fade{from{transform:translateX(-50%)}to{transform:translateX(-50%);opacity:0}}
+}
