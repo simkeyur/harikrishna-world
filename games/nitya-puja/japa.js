@@ -63,7 +63,7 @@ const Japa = (() => {
         dialog.className = 'np japa'
         dialog.setAttribute('aria-label',title())
         dialog.innerHTML = `<div class="japa-screen">
-            <div class="japa-murti" aria-hidden="true"><img src="games/shangar/preview.webp" alt=""><i></i></div>
+            <div class="japa-murti" aria-hidden="true"><img src="games/nitya-puja/japa-murti.webp" alt=""><i></i></div>
             <div class="np-bar">
                 <button class="np-round" data-japa="close" aria-label="${t('Close','બંધ કરો')}">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button>
                 <button class="np-round" data-japa="reset" aria-label="${t('Reset count','ગણતરી ફરી શરૂ કરો')}" title="${t('Reset','ફરી શરૂ કરો')}">${svg('<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>')}</button>
@@ -147,7 +147,8 @@ const Japa = (() => {
         }
         function echo() {
             const word = document.createElement('span')
-            word.textContent = name
+            word.lang = 'sa'
+            word.textContent = 'स्वामिनारायण'
             echoes.append(word)
             word.onanimationend = () => word.remove()
             // Bound the number of labels even when animation is disabled.
@@ -190,17 +191,22 @@ const Japa = (() => {
             if (action === 'add') count++
             else if (action === 'undo') count = Math.max(0, count - 1)
             else if (action === 'clear') count = 0
+            if (count === before) return turn()
+            const finished = action === 'add' && count % size === 0
+            if (action !== 'clear') {
+                // One pulse per committed bead, never during the glide.
+                const pulse = action === 'undo' ? 16 : 25
+                try { navigator.vibrate?.(finished ? [40, 60, 40, 60, 120] : pulse) }
+                catch { /* A device may block vibration. Keep counting. */ }
+            }
             if (action === 'add') {
                 echo()
-                const finished = count % size === 0
-                navigator.vibrate?.(finished ? [40, 60, 40, 60, 120] : 12)
                 if (finished) {
                     find('.japa-murti').classList.remove('glow')
                     void find('.japa-murti').offsetWidth
                     find('.japa-murti').classList.add('glow')
                 }
             }
-            if (count === before) return turn()
             save(key,{day, count})
             updateBadges()
             update()

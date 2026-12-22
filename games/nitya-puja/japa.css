@@ -38,13 +38,13 @@ html[data-theme=dark] .japa-screen{--base:#2b140c}
 
 .japa-murti{grid-area:1/1/3/2;position:relative;z-index:-1;margin:-6px -14px clamp(-96px,-10dvh,-56px);animation:japa-arrive .5s ease-out both}
 .japa-murti:before{
- content:"";position:absolute;inset:-40px -40px 0;background:url(../shangar/preview.webp) 50% 20%/cover;
+ content:"";position:absolute;inset:-40px -40px 0;background:url(japa-murti.webp) 50% 20%/cover;
  filter:blur(34px);opacity:.75;mask:linear-gradient(#000 45%,transparent 92%) no-repeat
 }
 .japa-murti img{
- position:absolute;inset:0;margin:auto;height:100%;width:auto;max-width:112%;aspect-ratio:720/880;object-fit:cover;object-position:50% 12%;
+ position:absolute;inset:0;margin:auto;height:100%;width:auto;max-width:none;aspect-ratio:735/1020;object-fit:cover;object-position:center top;
  left:50%;right:auto;transform:translateX(-50%);
- mask-image:linear-gradient(#000 64%,transparent 95%),linear-gradient(90deg,transparent,#000 13% 87%,transparent);
+ mask-image:linear-gradient(#000 75%,transparent 100%),linear-gradient(90deg,transparent,#000 13% 87%,transparent);
  mask-repeat:no-repeat;mask-composite:intersect;-webkit-mask-composite:source-in
 }
 html[data-theme=dark] .japa-murti:before{opacity:.4}
@@ -90,12 +90,15 @@ html[data-theme=dark] .japa-murti:before{opacity:.4}
 .japa-value b{font:800 36cqw/.95 'Baloo 2',Nunito,'Noto Sans Gujarati',sans-serif;font-variant-numeric:tabular-nums}
 .japa .japa-value small{margin:0;line-height:1.1;font-weight:800;font-size:max(13px,12cqw);color:inherit}
 
+@font-face{
+ font-family:'Japa Mantra';src:url(mantra.ttf) format('truetype');font-weight:600;font-display:swap
+}
 .japa-echoes{grid-area:1/1/4/2;position:relative;z-index:2;pointer-events:none}
 .japa-echoes span{
- position:absolute;left:50%;bottom:var(--mala-height);white-space:nowrap;font:800 clamp(1.35rem,3.6dvh,2.4rem)/1.2 'Baloo 2',Nunito,'Noto Sans Gujarati',sans-serif;
- color:var(--head);background:color-mix(in srgb,var(--base) 88%,transparent);padding:3px 18px;border-radius:40px;animation:japa-rise 1.3s ease-out both
+ position:absolute;left:50%;bottom:calc(var(--mala-height) - 3dvh);white-space:nowrap;font:600 clamp(1.05rem,2.65dvh,1.75rem)/1.45 'Japa Mantra','Noto Serif Devanagari',serif;
+ color:var(--head);text-shadow:0 0 3px var(--base),0 1px 5px var(--base);animation:japa-rise 1.3s ease-out both
 }
-@keyframes japa-rise{from{transform:translate(-50%,0) scale(.8);opacity:0}20%{opacity:1}to{transform:translate(-50%,-13dvh) scale(1.05);opacity:0}}
+@keyframes japa-rise{from{transform:translate(-50%,0) scale(.8);opacity:0}20%{opacity:1}to{transform:translate(-50%,-9dvh) scale(1.05);opacity:0}}
 
 .japa-controls,.japa-confirm:not([hidden]){grid-area:4/1;width:100%;max-width:640px;justify-self:center;min-height:86px;padding-top:clamp(14px,3.6vw,21px);align-items:center}
 .japa-controls:not([hidden]){display:grid;grid-template-columns:1fr auto 1fr;gap:6px;font-weight:800;font-size:clamp(.84rem,1.9dvh,1.05rem);line-height:1.2}
@@ -120,7 +123,7 @@ html[data-theme=dark] .japa-murti:before{opacity:.4}
  .japa .japa-mala{grid-area:1/2/3/3;width:100%;margin:0}
  .japa-echoes{grid-area:1/2/3/3}
  .japa-value{width:clamp(76px,100dvh - 240px,100px)}
- .japa-echoes span{bottom:min(84%,240px)}
+ .japa-echoes span{bottom:min(80%,226px)}
  .japa-controls,.japa-confirm:not([hidden]){grid-area:3/2;min-height:80px}
 }
 @media(prefers-reduced-motion:reduce){

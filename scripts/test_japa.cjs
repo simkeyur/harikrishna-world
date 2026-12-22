@@ -37,9 +37,10 @@ const document = {
         }
     }
 }
+const pulses = [], device = {}
 const japa = vm.runInNewContext(fs.readFileSync('games/nitya-puja/japa.js','utf8')+'\nJapa',{
     window:document,Date:LocalDate,clearTimeout(){},setTimeout(fn,ms){midnight={fn,ms}},
-    ResizeObserver:class{observe(){} disconnect(){}},matchMedia:()=>({matches:true}),navigator:{},
+    ResizeObserver:class{observe(){} disconnect(){}},matchMedia:()=>({matches:true}),navigator:device,
     requestAnimationFrame(fn){frames.push(fn);return frames.length},cancelAnimationFrame(){frames.length=0},
     document,svg:String,t:(en,g)=>gu?g:en,n:String,
     get:(k,d)=>saved.get(k)??d,save:(k,v)=>saved.set(k,v)
@@ -65,15 +66,21 @@ function check(total) {
     assert.equal(big[0].className,total?'japa-bead done':'japa-bead meru')
 }
 for (gu of [false,true]) {
+    if (gu) device.vibrate = pattern => pulses.push(pattern)
     assert.match(japa.shortcut(),gu?/જપ ગણતરી/:/Japa counter/)
     japa.open()
     assert.equal(dialog.open,true)
     assert.equal((dialog.innerHTML.match(/japa-bead/g)||[]).length,15)
     check(0)
     for(let i=1;i<=217;i++) {tap('add');check(i)}
+    if (gu) {
+        assert.equal(pulses.length,217)
+        assert.deepEqual([...pulses[107]],[40,60,40,60,120])
+        pulses.length = 0
+    }
     const echoes=dialog.querySelector('.japa-echoes')
     assert.equal(echoes.childElementCount,6)
-    assert.equal(echoes.firstChild.textContent,gu?'સ્વામિનારાયણ':'Swaminarayan')
+    assert.equal(echoes.firstChild.textContent,'स्वामिनारायण')
     echoes.firstChild.onanimationend()
     assert.equal(echoes.childElementCount,5)
     tap('undo');check(216)
@@ -84,6 +91,7 @@ for (gu of [false,true]) {
     swipe([300,600],[280,600]);check(218)
     swipe([200,380],[200,300]);check(219)
     swipe([200,600]);check(220)
+    if (gu) assert.deepEqual(pulses,[16,25,25,25,16,25,25])
     tap('undo');tap('undo');tap('undo');tap('undo');check(216)
     tap('close');assert.equal(dialog.open,false)
     japa.open();check(216)
