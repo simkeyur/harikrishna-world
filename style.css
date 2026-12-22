@@ -218,6 +218,7 @@ html:lang(gu) .world-intro h1{font-size:min(5.1vw,4rem);line-height:1.28}
 .world-section{margin-top:34px}
 .world-section h2{display:flex;align-items:center;gap:10px;margin-bottom:16px}
 .world-section h2 svg{color:#ed9a18;fill:#ffcd52;width:.85em;height:.85em;transform:rotate(12deg)}
+.world-section .kram-title svg{width:1.1em;height:1.1em;transform:none}
 .world-apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .world-apps :is(a,article){border-radius:25px;padding:20px;border:1px solid #81581813}
 .world-apps :is(a,article){display:flex;align-items:center;gap:20px;background:#ffebcd;color:#813c16}
@@ -305,29 +306,30 @@ html:has(.movie[open]){overflow:hidden}
 .game-strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 8px;scrollbar-width:none}
 .game-strip::-webkit-scrollbar{display:none}
 .game-strip a{position:relative;flex:0 0 196px;scroll-snap-align:start;outline-offset:-4px}
-.game-strip a:not(.game-shangar){flex-direction:column;justify-content:center;text-align:center;gap:9px;padding:14px 8px}
-.game-strip a:not(.game-shangar) h3{font-size:1.2rem;line-height:1.3}
-.game-strip a:not(.game-shangar) svg{position:absolute;top:10px;right:10px;width:27px;height:27px;padding:7px}
+.game-strip a:not(.kram-card){flex-direction:column;justify-content:center;text-align:center;gap:9px;padding:14px 8px}
+.game-strip a:not(.kram-card) h3{font-size:1.2rem;line-height:1.3}
+.game-strip a:not(.kram-card) svg{position:absolute;top:10px;right:10px;width:27px;height:27px;padding:7px}
 .game-strip .art{width:88px}
-.game-strip a:not(.game-shangar):is(:hover,:focus-visible) svg{background:#17634a;color:white}
-.game-cards .game-shangar{flex-basis:min(370px,90%);background:linear-gradient(115deg,#fff5cf,#ffdfbb);border:2px solid #efb65a;color:#873c16;overflow:hidden;padding:0;gap:0}
-.game-shangar img{width:38%;height:auto;align-self:stretch;object-fit:cover;object-position:50% top;mask-image:linear-gradient(to right,black 84%,transparent)}
-.game-shangar>div{padding:14px 14px 14px 8px}
-.game-strip .game-shangar h3{font-size:1.36rem}
-.game-strip .game-shangar p{font-size:.92rem}
-.game-shangar .play-now{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 15px;background:#a94114;color:white;border-radius:24px;font-weight:800;font-size:.93rem}
-.world-apps .game-shangar .play-now svg{background:transparent;width:1em;height:1em;padding:0}
-.game-shangar:is(:hover,:focus-visible) .play-now{background:#80300d}
-.game-cards:not(.game-strip) .game-shangar img{width:clamp(125px,14vw,155px)}
+.game-strip a:not(.kram-card):is(:hover,:focus-visible) svg{background:#17634a;color:white}
+.game-cards .kram-card{flex-basis:min(370px,90%);min-height:clamp(146px,17vw,182px);background:linear-gradient(115deg,#fff5cf,#ffdfbb);border:2px solid #efb65a;color:#873c16;overflow:hidden;padding:0;gap:0}
+.kram-card img{width:38%;height:auto;align-self:stretch;object-fit:cover;object-position:50% top;mask-image:linear-gradient(to right,black 84%,transparent)}
+.kram-card>div{padding:16px 18px 16px 10px;display:flex;flex-direction:column;justify-content:center}
+.game-strip .kram-card h3{font-size:1.36rem}
+.game-strip .kram-card p{font-size:.92rem}
+.kram-card .play-now{display:inline-flex;align-items:center;align-self:flex-start;gap:6px;margin-top:12px;padding:6px 15px;background:#a94114;color:white;border-radius:24px;font-weight:800;font-size:.93rem}
+.world-apps .kram-card .play-now svg{background:transparent;width:1em;height:1em;padding:0}
+.kram-card:is(:hover,:focus-visible) .play-now{background:#80300d}
+.game-cards:not(.game-strip) .kram-card img,
+.game-cards:not(.game-strip) .kram-card>.np-portrait{width:clamp(125px,14vw,165px);flex:0 0 clamp(125px,14vw,165px)}
 @media(max-width:765px){
  .game-strip{gap:11px}
  .game-strip a{flex-basis:172px}
  .game-strip .art{width:76px}
- .game-strip a:not(.game-shangar) h3{font-size:1.1rem}
- .game-cards .game-shangar img{width:38%}
- .game-shangar>div{padding:12px 10px 12px 6px}
- .game-cards .game-shangar h3{font-size:1.19rem}
- .game-cards .game-shangar p{font-size:.86rem}
+ .game-strip a:not(.kram-card) h3{font-size:1.1rem}
+ .game-cards .kram-card img{width:38%}
+ .kram-card>div{padding:12px 10px 12px 6px}
+ .game-cards .kram-card h3{font-size:1.19rem}
+ .game-cards .kram-card p{font-size:.86rem}
 }
 @media(prefers-reduced-motion:no-preference){.game-strip{scroll-behavior:smooth}}
 
@@ -356,8 +358,8 @@ html:has(.movie[open]){overflow:hidden}
  .world-actions{flex-wrap:nowrap;gap:10px}
  .kid-btn{flex:1 1 0;flex-direction:column;gap:4px;padding:12px 6px;border-radius:20px;font-size:1.05rem}
  .kid-btn svg{width:1.9em;height:1.9em}
- .game-cards.game-strip .game-shangar{flex-basis:78%}
- .game-strip a:not(.game-shangar){flex-basis:150px}
+ .game-cards.game-strip .kram-card{flex-basis:78%}
+ .game-strip a:not(.kram-card){flex-basis:150px}
  .game-strip .art{width:84px}
 }
 
@@ -602,8 +604,8 @@ html[data-theme=dark] .seg:not(.on){color:var(--muted)}
 html[data-theme=dark] .seg.on{background:#1f8a63}
 /* pastel cards keep a hint of their colour, darkened */
 html[data-theme=dark] :is(.card,.world-apps a,.world-apps article,.quiz-card,.quiz-panel,.quiz-result,.gita-chapter,.vach-section,.quiz-soon,.game-cards a){background-image:linear-gradient(var(--dk),var(--dk))!important;border-color:var(--line)!important;color:var(--ink)!important;box-shadow:none}
-html[data-theme=dark] .game-cards .game-shangar{background:linear-gradient(115deg,#3a2a12,#2c1e10)!important;border-color:#7a5520!important}
-html[data-theme=dark] .game-shangar .play-now{background:#c4561b}
+html[data-theme=dark] .game-cards .kram-card{background:linear-gradient(115deg,#3a2a12,#2c1e10)!important;border-color:#7a5520!important}
+html[data-theme=dark] .kram-card .play-now{background:#c4561b}
 html[data-theme=dark] :is(.world-apps,.game-cards) svg:not(.play-now svg){background:rgba(255,255,255,.1)}
 html[data-theme=dark] .world-apps small{background:rgba(255,255,255,.12);color:var(--ink)}
 /* icon sheets have white backgrounds: show them as soft tiles */
@@ -735,3 +737,20 @@ html[data-theme=dark] .compact-reader .shloka-sa{background:rgba(255,255,255,.05
 }
 
 .study-books .art.study-icon{background:none;mix-blend-mode:normal;clip-path:none;height:auto}
+
+.media-switch{display:flex;margin:22px auto 0;max-width:360px;padding:4px;border-radius:30px;background:#e4f3e9;color:#17634a}
+.media-switch a{flex:1;border-radius:24px;text-align:center;padding:10px;font-weight:800}
+.media-switch a[aria-current]{background:#17634a;color:white}
+html[data-theme=dark] .media-switch{background:#1d3a30;color:#d8e6de}
+@media(min-width:1061px) and (max-width:1250px){
+ nav{gap:2px}
+ nav a{padding:10px 8px;font-size:.94rem}
+}
+@media(max-width:1060px){
+ nav{grid-template-columns:1fr 1.25fr 1fr 1fr 1.1fr}
+ nav a{white-space:normal;text-align:center;min-width:0}
+ nav a span{line-height:1.25}
+}
+@media(max-width:765px){
+ .world-actions .kid-btn{text-align:center;line-height:1.25;justify-content:flex-start;font-size:clamp(.86rem,3.6vw,1.05rem)}
+}

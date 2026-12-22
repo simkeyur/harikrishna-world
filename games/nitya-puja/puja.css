@@ -1,0 +1,224 @@
+/* Nitya Puja: one full-screen puja scene that never scrolls.
+   Every step uses the same places: beads, picture, words, activity, main button. */
+
+.np{
+ --ink:#4b2412;--head:#7a1f1c;--card:#fffdf6;--soft:#fff9;--line:#d39a5b;--green:#17634a;--green-low:#0c4230;
+ --done:#dff1dc;--done-ink:#124d39;--bead:#b8571a;--dim:#a0603a;
+ --dawn:linear-gradient(#ffd0a6,#ffecc9 48%,#f9c98c);
+ --puja:linear-gradient(#ffe3b0,#fff1d6 45%,#ffd596);
+ --day:linear-gradient(#fff0b8,#fff8df 48%,#ffdf9c);
+ position:fixed;inset:0;z-index:100;overflow:hidden;container:puja/size;color:var(--ink);background:#ffdfae
+}
+html[data-theme=dark] .np{
+ --ink:#f6e6cf;--head:#ffc98a;--card:#3b2219;--soft:#ffffff1f;--line:#a9733f;--green:#1f8a63;--green-low:#0d4a34;
+ --done:#1d4435;--done-ink:#b6efd2;--bead:#e08a3c;--dim:#c99a78;
+ --dawn:linear-gradient(#2b1730,#4a2430 52%,#5f3223);
+ --puja:linear-gradient(#33170f,#4b2417 50%,#3a1a10);
+ --day:linear-gradient(#3a2a18,#54391d 52%,#432b16);
+ background:#33170f
+}
+
+/* The puja owns the whole screen */
+body[data-view=puja]{overflow:hidden}
+body[data-view=puja]>:is(header,#subnav,footer),body[data-view=puja] nav{display:none}
+
+/* --u is one design pixel; it grows on tablets and shrinks on very short screens */
+.np-ui{
+ --u:clamp(.8px,min(.27cqw,.155cqh),1.5px);--act:clamp(168px,30cqh,calc(236*var(--u)));
+ height:100%;display:grid;grid-template:auto minmax(0,1fr) auto auto auto/minmax(0,1fr);
+ grid-template-areas:"bar" "stage" "talk" "do" "go";background:var(--puja);
+ padding:env(safe-area-inset-top) calc(14*var(--u) + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(14*var(--u) + env(safe-area-inset-left))
+}
+.np-ui.dawn{background:var(--dawn)}
+.np-ui.day{background:var(--day)}
+.np :is(button,a){touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.np :is(button,a):active{transform:scale(.97)}
+.np :is(button,a,.np-shloka):focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+.np h2:focus{outline:none}
+
+/* Beads and corner buttons */
+.np-bar{grid-area:bar;display:flex;align-items:center;gap:calc(7*var(--u));padding:calc(8*var(--u)) 0 calc(5*var(--u))}
+.np-round{
+ flex:none;width:max(44px,calc(44*var(--u)));height:max(44px,calc(44*var(--u)));padding:0;border-radius:50%;
+ display:grid;place-items:center;background:var(--soft);color:var(--head)
+}
+.np-round svg{width:50%;height:50%;stroke-width:2.6}
+.np-beads{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:clamp(2px,1cqw,calc(5*var(--u)))}
+.np-beads i{flex:0 1 calc(12*var(--u));aspect-ratio:1;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line)}
+.np-beads .gap{margin-left:calc(7*var(--u))}
+.np-beads .done{background:var(--bead);box-shadow:none}
+.np-beads .on{flex:0 0 calc(18*var(--u));background:var(--green);box-shadow:0 0 0 calc(2.5*var(--u)) var(--card)}
+
+/* Picture */
+.np-stage{grid-area:stage;min-height:0;display:grid;place-items:center;container:stage/size}
+.np-kid{display:block;object-fit:contain;mix-blend-mode:multiply}
+html[data-theme=dark] .np-kid{mix-blend-mode:normal}
+.np-scene{display:flex;align-items:flex-end;justify-content:center;gap:3cqw;width:100%;height:94cqh}
+.np-scene .np-kid{height:min(94cqh,92cqw);max-width:66%;object-position:50% 100%}
+.np-scene.wide .np-kid{max-width:96%}
+.np-wrapped{width:min(28cqw,42cqh);height:auto;margin-bottom:3cqh}
+.np-altar{
+ position:relative;width:min(98cqw,130cqh);aspect-ratio:4/3;padding:0;overflow:hidden;
+ border-radius:calc(12*var(--u));box-shadow:0 calc(8*var(--u)) calc(20*var(--u)) #7a3a1055
+}
+.np-altar img{display:block;width:100%;height:100%;object-fit:cover}
+.np-altar .flap{
+ position:absolute;inset:0 auto 0 0;width:50.5%;border:calc(6*var(--u)) solid #e2ac3c;
+ background:linear-gradient(100deg,#8e1a22,#b3262d 45%,#7d141d);transition:transform 1.1s cubic-bezier(.6,0,.2,1)
+}
+.np-altar .flap.right{inset:0 0 0 auto;transform:scaleX(-1)}
+.np-altar.open .flap{transform:translateX(-101%)}
+.np-altar.open .flap.right{transform:translateX(101%) scaleX(-1)}
+
+/* Words */
+.np-talk{grid-area:talk;display:flex;align-items:center;gap:calc(12*var(--u));padding:calc(8*var(--u)) 0}
+.np-talk .np-kid{flex:none;width:calc(88*var(--u));height:calc(88*var(--u))}
+.np-talk h2{font-size:calc(25*var(--u));line-height:1.15;color:var(--head);margin:0 0 calc(3*var(--u))}
+.np-talk p{margin:0;font-size:max(14px,calc(16*var(--u)));line-height:1.36;font-weight:700}
+
+/* Activity */
+.np-do{
+ grid-area:do;min-height:0;height:var(--act);display:flex;flex-direction:column;justify-content:center;gap:calc(8*var(--u))
+}
+.np-tick{
+ display:flex;align-items:center;gap:calc(12*var(--u));text-align:left;min-height:max(44px,calc(56*var(--u)));
+ padding:calc(6*var(--u)) calc(14*var(--u));border-radius:calc(18*var(--u));background:var(--card);
+ font-size:max(14px,calc(16.5*var(--u)));font-weight:800;line-height:1.25
+}
+.np-tick i{
+ flex:none;width:calc(32*var(--u));height:calc(32*var(--u));border-radius:50%;display:grid;place-items:center;
+ color:#fff;font-style:normal;box-shadow:inset 0 0 0 2.5px var(--line)
+}
+.np [role=checkbox][aria-checked=true]{background:var(--done);color:var(--done-ink)}
+.np-tick[aria-checked=true] i{background:var(--green);box-shadow:none}
+.np-tick[aria-checked=true] i:before{content:"✓"}
+
+.np-mansi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(6*var(--u))}
+.np-mansi button{
+ min-height:calc(100*var(--u));padding:4px 0;border-radius:calc(16*var(--u));background:var(--card);color:var(--head);
+ display:grid;place-content:center;justify-items:center;gap:calc(5*var(--u));font-weight:800;font-size:max(13px,calc(14.5*var(--u)))
+}
+.np-mansi svg{width:calc(36*var(--u));height:calc(36*var(--u))}
+
+.np-breath{
+ align-self:center;height:min(100%,calc(200*var(--u)));aspect-ratio:1;border-radius:50%;padding:0;
+ display:grid;place-content:center;justify-items:center;color:#7a1f1c;background:radial-gradient(#fff,#ffd98f 62%,#f5a94a)
+}
+.np-breath span{font:800 calc(36*var(--u))/1.1 'Baloo 2',Nunito,sans-serif}
+.np-breath small{color:inherit;font-weight:800;font-size:max(13px,calc(14*var(--u)))}
+.np-breath.run{animation:np-breathe 8s ease-in-out infinite}
+.np-ui.is-dhyan .np-do{position:relative}
+.np-music{position:absolute;right:0;bottom:0}
+.np-music[aria-pressed=false]{opacity:.65}
+@keyframes np-breathe{50%{transform:scale(.82)}}
+
+.np-paper{
+ display:flex;flex-direction:column;justify-content:center;gap:calc(9*var(--u));max-height:100%;overflow-y:auto;
+ padding:calc(12*var(--u)) calc(16*var(--u));border-radius:calc(20*var(--u));background:var(--card)
+}
+.np-paper p{margin:0;font-size:max(15px,calc(18*var(--u)));font-weight:700;line-height:1.42}
+.np-mantra{gap:0;text-align:center;padding-inline:calc(8*var(--u))}
+.np-mantra button{padding:calc(4*var(--u)) 0;color:var(--dim);font-size:max(14px,calc(15.5*var(--u)));font-weight:700;line-height:1.35}
+.np-mantra :is(span,small){display:block}
+.np-mantra small{display:none;font-size:max(13px,calc(14.5*var(--u)));color:var(--ink)}
+.np-mantra [aria-current]{color:var(--head);font-size:max(15px,calc(18.5*var(--u)));font-weight:800}
+.np-mantra [aria-current] small{display:block}
+.np-paper-head{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--head);font-size:max(14px,calc(16*var(--u)))}
+.np-shloka{justify-content:flex-start}
+.np-shloka p{font-size:max(14px,calc(16*var(--u)))}
+.np-shloka [lang=sa]{color:var(--head);font-weight:800;white-space:pre-line;font-size:max(13.5px,calc(15*var(--u)))}
+.np-dots{display:flex;gap:calc(6*var(--u))}
+.np-dots i{width:calc(9*var(--u));height:calc(9*var(--u));border-radius:9px;background:var(--line);opacity:.45}
+.np-dots .done{background:var(--green);opacity:1}
+.np-dots .on{width:calc(22*var(--u));background:var(--green);opacity:1}
+/* Reading needs more room than tapping */
+.np-ui.is-prayer{--act:clamp(196px,34cqh,calc(260*var(--u)))}
+.np-ui.is-shloka{--act:clamp(200px,43cqh,calc(330*var(--u)))}
+
+.np-count{height:100%;display:flex;align-items:center;justify-content:center;gap:calc(14*var(--u))}
+.np-ring{position:relative;flex:none;height:min(100%,calc(220*var(--u)));aspect-ratio:1}
+.np-ring svg{position:absolute;inset:0;width:100%;height:100%}
+.np-ring circle{fill:var(--card);stroke:var(--line);stroke-width:.7}
+.np-ring circle.on{fill:var(--green);stroke:var(--green)}
+.np-ring button{
+ position:absolute;inset:14%;padding:4%;border-radius:50%;color:#fff;background:radial-gradient(circle at 36% 28%,#d8701f,#a04310);
+ font:800 calc(20*var(--u))/1.15 'Baloo 2',Nunito,sans-serif;box-shadow:0 calc(5*var(--u)) calc(12*var(--u)) #7a3a1066
+}
+.np-ring button:disabled{background:var(--green);cursor:default;transform:none}
+.np-ring small{display:block;color:inherit;font:800 max(13px,calc(14*var(--u)))/1.4 Nunito,sans-serif}
+.np-side{display:grid;gap:calc(8*var(--u));justify-items:start;max-width:calc(116*var(--u))}
+.np-side p{margin:0;font-weight:800;font-size:max(13px,calc(15*var(--u)));line-height:1.2}
+.np-side b{display:block;font:800 calc(30*var(--u))/1 'Baloo 2',Nunito,sans-serif;color:var(--head)}
+.np-chip{
+ min-height:44px;padding:6px calc(14*var(--u));border-radius:24px;background:var(--card);color:var(--head);
+ font-size:max(13px,calc(14.5*var(--u)));font-weight:800;line-height:1.2
+}
+
+/* Main button: outlined until the step is done, then solid */
+.np-go{grid-area:go;display:flex;align-items:center;gap:calc(10*var(--u));padding:calc(8*var(--u)) 0 calc(14*var(--u))}
+.np-go .np-round{width:max(48px,calc(56*var(--u)));height:max(48px,calc(56*var(--u)))}
+.np-main{
+ flex:1;display:grid;place-items:center;min-height:max(48px,calc(56*var(--u)));border-radius:99px;padding:4px 16px;
+ background:var(--card);color:var(--green);box-shadow:inset 0 0 0 2.5px var(--green);
+ font:800 calc(20*var(--u))/1.2 'Baloo 2',Nunito,sans-serif
+}
+html[data-theme=dark] .np-main:not(.ready){color:#a5e9c8}
+.np-main.ready{background:var(--green);color:#fff;box-shadow:0 calc(4*var(--u)) 0 var(--green-low)}
+
+/* Sideways: picture on the left, everything else on the right */
+@container puja (orientation:landscape){
+ .np-ui,.np-ui:is(.is-shloka,.is-prayer){
+  --u:clamp(.86px,.19cqh,1.5px);--act:auto;column-gap:calc(22*var(--u));
+  grid-template:auto auto minmax(0,1fr) auto/minmax(0,1.12fr) minmax(0,1fr);
+  grid-template-areas:"bar bar" "stage talk" "stage do" "stage go"
+ }
+ .np-stage{margin-bottom:calc(14*var(--u))}
+ .np-ring{height:auto;width:min(calc(220*var(--u)),25cqw,42cqh)}
+}
+@container puja (orientation:landscape) and (max-height:480px){
+ .np-bar{padding-block:4px 2px}
+ .np-talk{padding:0}
+ .np-talk .np-kid{display:none}
+ .np-tick{min-height:44px;padding-block:3px}
+ .np-paper{padding-block:6px;gap:4px}
+ .np-paper p{font-size:14px;line-height:1.34}
+ .np-mantra button{padding-block:2px}
+ .np-go{padding:6px 0 10px}
+}
+
+/* Guide and options */
+.np dialog{--u:1px}
+.np dialog::backdrop{background:#1b0c07b0}
+.np-help{
+ width:min(94vw,640px);max-width:none;max-height:88dvh;padding:20px;overflow-y:auto;overscroll-behavior:contain;
+ color:var(--ink);background:var(--card)
+}
+.np-help-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.np-help :is(h2,h3){color:var(--head);font-size:1.45rem}
+.np-help h3{font-size:1.12rem;margin-top:16px}
+.np-help p{margin:8px 0 0;white-space:pre-line;font-weight:600;line-height:1.6}
+.np-help .np-round,.np-help .np-chip,.np-steps button{background:#d39a5b33}
+.np-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.np-help .np-chip{font-size:.95rem;padding-inline:16px}
+.np-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:6px;margin-top:8px}
+.np-steps button{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 12px;border-radius:14px;text-align:left;font-weight:700;font-size:.95rem;line-height:1.25}
+.np-steps b{min-width:1.6em;color:var(--head)}
+.np-steps [aria-current]{background:var(--green);color:#fff}
+.np-steps [aria-current] b{color:inherit}
+.np-view{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;background:#1b0e0a}
+.np-view img{display:block;width:100%;height:100%;object-fit:contain}
+.np-view .np-round{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));background:#fff7ea;color:#5a2b14}
+
+@media(prefers-reduced-motion:reduce){
+ .np-breath.run{animation:none}
+ .np-altar .flap{transition:none}
+}
+
+/* Picture on the Nitya Kram card */
+.kram-card>.np-portrait{
+ flex:0 0 38%;align-self:stretch;padding:0;
+ background:#fcf0df;mask-image:linear-gradient(to right,black 84%,transparent);
+ display:grid;grid-template-columns:100%;align-items:center
+}
+.np-portrait:before{content:"";width:100%;aspect-ratio:1;background:url(steps.webp) left top/300% 300%}
+html[data-theme=dark] .kram-card>.np-portrait{background:#2c1e10}

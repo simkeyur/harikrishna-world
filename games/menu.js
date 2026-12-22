@@ -1,6 +1,7 @@
 function gameList() {
     return [
         ['shangar', null, t('Nitya Seva', 'નિત્ય સેવા'), t('Bathe Maharaj, apply chandan and choose His shangaar.', 'મહારાજનો અભિષેક કરી ચંદન લગાવીએ અને શણગાર કરીએ.')],
+        ['puja', null, t('Nitya Puja', 'નિત્ય પૂજા'), t('Open your puja and follow each morning step.', 'પૂજા ખોલીએ અને રોજની પૂજા શીખીએ.')],
         ['gems', 0, t('Harikrishna Gems', 'હરિકૃષ્ણ જેમ્સ'), t('Match little gems. Discover joyful moments.', 'રત્નો જોડીએ અને આનંદ માણીએ.')],
         ['words', 4, t('Word Hunt', 'શબ્દ શોધીએ'), t('Find hidden satsang words.', 'સત્સંગના છુપાયેલા શબ્દો શોધીએ.')],
         ['memory', 2, t('Smruti Jodi', 'સ્મૃતિ જોડી'), t('Flip the cards and find matching pairs.', 'કાર્ડ ફેરવીને સરખી જોડી શોધીએ.')],
@@ -8,13 +9,18 @@ function gameList() {
     ]
 }
 
-function gameCards(carousel = false) {
+function activitySection(id) {
+    return ['shangar', 'puja'].includes(id) ? 'nitya-kram' : 'play'
+}
+
+function gameCards(carousel = false, section = 'play') {
     const play = svg('<path fill="currentColor" d="M7 4l12 8-12 8z"/>')
-    return gameList().map(([id, icon, title, desc]) => {
-        const featured = id === 'shangar'
-        const picture = featured ? '<img src="games/shangar/preview.webp" width="360" height="440" alt="">' : art(icon)
-        const action = featured ? `<span class="play-now">${play}${t('Start seva','સેવા કરીએ')}</span>` : ''
-        return `<a class="game-${id}" href="#${featured?'shangar/abhishek':id}">${picture}
+    return gameList().filter(([id]) => activitySection(id) === section).map(([id, icon, title, desc]) => {
+        const featured = section === 'nitya-kram'
+        const picture = id === 'puja' ? '<div class="np-portrait" aria-hidden="true"></div>' :
+            id === 'shangar' ? '<img src="games/shangar/preview.webp" width="360" height="440" alt="">' : art(icon)
+        const action = featured ? `<span class="play-now">${play}${id === 'puja' ? t('Start puja','પૂજા કરીએ') : t('Start seva','સેવા કરીએ')}</span>` : ''
+        return `<a class="game-${id}${featured ? ' kram-card' : ''}" href="#${id==='shangar'?'shangar/abhishek':id}">${picture}
             <div><h3>${title}</h3>${featured || !carousel ? '<p>'+desc+'</p>' : ''}${action}</div>
             ${featured ? '' : carousel ? play : nextIcon}</a>`
     }).join('')
@@ -22,6 +28,6 @@ function gameCards(carousel = false) {
 
 function gameMenu(game) {
     const title = gameList().find(([id]) => id === game)[2]
-    if (typeof setSubnav === 'function') setSubnav({ back: '#play', title })
+    if (typeof setSubnav === 'function') setSubnav({ back: '#' + activitySection(game), title })
     return ''
 }

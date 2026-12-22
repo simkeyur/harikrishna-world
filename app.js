@@ -76,13 +76,16 @@ function trackHomeVisit() {
     }).catch(() => { })
 }
 
+const sunrise = svg('<path d="M2 17h20M6 21h12M6 17a6 6 0 0 1 12 0M12 3v3M4.2 6.2l2.1 2.1m13.5-2.1-2.1 2.1M2 12l1.6.5M22 12l-1.6.5"/>')
+const mediaIcon = svg('<rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 9l5 3-5 3z"/>')
+const kramTitle = () => t('Nitya Kram', 'નિત્યક્રમ')
+const mediaTitle = () => t('Play', 'રમીએ')
+
 function worldPage() {
-    const gamepad = svg('<path d="M8 6h8q4 0 5 6l1 6q-1 4-6-2H8q-5 6-6 2l1-6q1-6 5-6Z"/><path d="M6 11h4m-2-2v4m7-1h.1M18 10h.1"/>')
-    const tv = svg('<rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 9l5 3-5 3z"/>')
     const actions = [
-        ['#play', 'play', gamepad, t('Play', 'રમીએ')],
+        ['#nitya-kram', 'play', sunrise, kramTitle()],
         ['#read', 'read', book, t('Study', 'અભ્યાસ')],
-        ['#watch', 'watch', tv, t('Watch', 'નિહાળીએ')]
+        ['#play', 'watch', mediaIcon, mediaTitle()]
     ]
     return `
  <section class="world-hero">
@@ -103,6 +106,14 @@ function worldPage() {
   <div class="world-apps game-cards game-strip">${gameCards(true)}</div>
  </section>
  ${videoRow(playlists[0], true)}`
+}
+
+function mediaPage(view) {
+    const games = view === 'play'
+    return `<div class="media-switch">
+        <a href="#play" ${games?'aria-current="page"':''}>${t('Play','રમીએ')}</a>
+        <a href="#watch" ${games?'':'aria-current="page"'}>${t('Watch','નિહાળીએ')}</a>
+    </div>` + (games ? activityPage(false) : playlists.map(list => videoRow(list)).join(''))
 }
 
 function activityPage(reading) {
@@ -246,6 +257,7 @@ function render() {
     MemoryMatch.unmount()
     PicturePuzzle.unmount()
     NityaSeva.unmount()
+    NityaPuja.unmount()
     stripObserver.disconnect()
     closeVideo()
     let [view, id, sub] = location.hash.slice(1).split('/'), k = +id
@@ -259,7 +271,7 @@ function render() {
         location.replace(quizHubLink(quiz))
         return
     }
-    if (![...gameList().map(([id]) => id), 'library', 'quiz', 'home', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read', 'gita', 'vach', 'bhag', 'settings'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && id !== 'vach' && id !== 'gita' && id !== 'bhag' && !quiz)) view = 'home'
+    if (![...gameList().map(([id]) => id), 'library', 'quiz', 'home', 'nitya-kram', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read', 'gita', 'vach', 'bhag', 'settings'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && id !== 'vach' && id !== 'gita' && id !== 'bhag' && !quiz)) view = 'home'
     const isQuizPlay = view === 'quiz' && !!quiz
     const gitaVerse = (view === 'gita' || view === 'vach' || view === 'bhag') && k > 0 && sub !== undefined ? +sub : undefined
     document.documentElement.lang = lang ? 'gu' : 'en'
@@ -273,9 +285,9 @@ function render() {
     }
     setSubnav(null)
     setupNav(view); renderSliderDock(view, k, gitaVerse); syncStickyOffset(); const main = $('main')
-    if (view === 'home' || view === 'watch') {
+    if (view === 'home' || view === 'play' || view === 'watch') {
         activeQuiz = null
-        main.innerHTML = view === 'home' ? worldPage() : '<div class="title"><h2>' + t('Watch', 'નિહાળીએ') + '</h2><small>Bal Ghanshyam Toons</small></div>' + playlists.map(list => videoRow(list)).join('')
+        main.innerHTML = view === 'home' ? worldPage() : mediaPage(view)
         mountCarousels()
     } else if (view === 'settings') {
         activeQuiz = null
@@ -283,12 +295,18 @@ function render() {
         main.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => switchLang(+b.dataset.lang))
         main.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { save('theme', b.dataset.theme); applyTheme(); render() })
         if ($('#install')) $('#install').onclick = showInstall
-    } else if (view === 'library' || view === 'play') {
+    } else if (view === 'nitya-kram') {
         activeQuiz = null
-        main.innerHTML = activityPage(view === 'library')
+        main.innerHTML = `<section class="world-section"><h2 class="kram-title">${sunrise} ${kramTitle()}</h2><div class="world-apps game-cards">${gameCards(false,'nitya-kram')}</div></section>`
+    } else if (view === 'library') {
+        activeQuiz = null
+        main.innerHTML = activityPage(true)
     } else if (view === 'words') {
         activeQuiz = null
         WordHunt.mount(main)
+    } else if (view === 'puja') {
+        activeQuiz = null
+        NityaPuja.mount(main)
     } else if (view === 'shangar') {
         activeQuiz = null
         NityaSeva.mount(main,id)
@@ -577,7 +595,7 @@ function scene(v, thumbnail = false) {
     const alt = thumbnail ? '' : (lang ? v.alt_gu : v.alt_en) || ''
     return '<img class="' + (thumbnail ? 'sceneThumb' : 'scene') + '" src="' + v.image_path + '" width="500" height="329" decoding="async" loading="' + (thumbnail ? 'lazy' : 'eager') + '" alt="' + alt + '">'
 }
-function switchLang(i) { let q = $('input')?.value; lang = i; save('lang', i); render(); if (q) { $('input').value = q; $('input').oninput() } }
+function switchLang(i) { let q = $('input:not([type=checkbox])')?.value; lang = i; save('lang', i); render(); if (q) { $('input').value = q; $('input').oninput() } }
 window.addEventListener('resize', syncStickyOffset)
 if (document.fonts?.ready) document.fonts.ready.then(syncStickyOffset)
 window.addEventListener('keydown', e => {
@@ -615,16 +633,14 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').ca
 
 function setupNav(view) {
     const nav = $('nav')
-    const watch = svg('<rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 9l5 3-5 3z"/>')
-    const play = svg('<path d="M8 6h8q4 0 5 6l1 6q-1 4-6-2H8q-5 6-6 2l1-6q1-6 5-6Z"/><path d="M6 11h4m-2-2v4m7-1h.1M18 10h.1"/>')
     const tabs = [
         ['home', home, t('Home', 'હોમ')],
-        ['play', play, t('Play', 'રમીએ')],
+        ['nitya-kram', sunrise, kramTitle()],
         ['read', book, t('Study', 'અભ્યાસ')],
-        ['watch', watch, t('Watch', 'નિહાળીએ')],
+        ['play', mediaIcon, mediaTitle()],
         ['settings', svg('<path d="M10 2h4l.5 2.6 1.5.6 2.2-1.5 2.1 2.1L18.8 8l.6 1.5L22 10v4l-2.6.5-.6 1.5 1.5 2.2-2.1 2.1-2.2-1.5-1.5.6L14 22h-4l-.5-2.6-1.5-.6-2.2 1.5-2.1-2.1L5.2 16l-.6-1.5L2 14v-4l2.6-.5.6-1.5-1.5-2.2 2.1-2.1L8 5.2l1.5-.6Z"/><circle cx="12" cy="12" r="3.3"/>'), t('Settings', 'સેટિંગ્સ')]
     ]
-    const section = gameList().some(([id]) => id === view) ? 'play' : ['library', 'quiz', 'shikshapatri', 'topic', 'all', 'gita', 'vach', 'bhag'].includes(view) ? 'read' : view
+    const section = view === 'watch' || gameList().some(([id]) => id === view) ? activitySection(view) : ['library', 'quiz', 'shikshapatri', 'topic', 'all', 'gita', 'vach', 'bhag'].includes(view) ? 'read' : view
     nav.innerHTML = tabs.map(([route, icon, name]) => {
         const active = section === route
         return '<a href="#' + route + '" ' + (active ? 'class="active" aria-current="page"' : '') + '>' + icon + '<span>' + name + '</span></a>'

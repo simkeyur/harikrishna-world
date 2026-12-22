@@ -50,13 +50,17 @@ const targets = [
     ['PUJA','MALA','AARTI','MURTI','DIYA'],['PAGH','MUKUT','HAAR','DHOTI','KUNDAL'],['SEVA','BHAJAN','KIRTAN','DARSHAN','SATSANG'],
     ['પૂજા','માળા','આરતી','મૂર્તિ','દીવો'],['પાઘ','મુગટ','હાર','ધોતી','કુંડળ'],['સેવા','ભજન','કીર્તન','દર્શન','સત્સંગ']
 ]
+const links = html => [...html.matchAll(/href="#([\w/]+)"/g)].map(m=>m[1])
 for (gu of [false,true]) {
     for (const carousel of [false,true]) {
         const html = vm.runInContext('gameCards('+carousel+')',ctx)
-        assert.deepEqual([...html.matchAll(/href="#([\w/]+)"/g)].map(m=>m[1]),['shangar/abhishek','gems','words','memory','puzzle'])
-        assert.match(html,gu ? /નિત્ય સેવા/ : /Nitya Seva/)
+        assert.deepEqual(links(html),['gems','words','memory','puzzle'])
         assert.match(html,gu ? /શબ્દ શોધીએ/ : /Word Hunt/)
     }
+    const kram = vm.runInContext("gameCards(false,'nitya-kram')",ctx)
+    assert.deepEqual(links(kram),['shangar/abhishek','puja'])
+    assert.match(kram,gu ? /નિત્ય સેવા/ : /Nitya Seva/)
+    assert.match(kram,gu ? /નિત્ય પૂજા/ : /Nitya Puja/)
     game.mount(root)
     for (let level=0;level<3;level++) {
         controls[level].onclick()
