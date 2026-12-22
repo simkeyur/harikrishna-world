@@ -366,6 +366,7 @@ function render() {
     PicturePuzzle.unmount()
     NityaSeva.unmount()
     NityaPuja.unmount()
+    LokYatra.unmount()
     stripObserver.disconnect()
     closeVideo()
     let [view, id, sub] = location.hash.slice(1).split('/'), k = +id
@@ -416,6 +417,9 @@ function render() {
     } else if (view === 'puja') {
         activeQuiz = null
         NityaPuja.mount(main)
+    } else if (view === 'loks') {
+        activeQuiz = null
+        LokYatra.mount(main)
     } else if (view === 'shangar') {
         activeQuiz = null
         NityaSeva.mount(main,id)

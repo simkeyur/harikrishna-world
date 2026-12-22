@@ -54,7 +54,7 @@ const links = html => [...html.matchAll(/href="#([\w/]+)"/g)].map(m=>m[1])
 for (gu of [false,true]) {
     for (const carousel of [false,true]) {
         const html = vm.runInContext('gameCards('+carousel+')',ctx)
-        assert.deepEqual(links(html),['gems','words','memory','puzzle'])
+        assert.deepEqual(links(html),['loks','gems','words','memory','puzzle'])
         assert.match(html,gu ? /શબ્દ શોધીએ/ : /Word Hunt/)
     }
     const kram = vm.runInContext("gameCards(false,'nitya-kram')",ctx)

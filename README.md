@@ -17,6 +17,14 @@ From this directory, run `python3 -m http.server 8000` and open <http://localhos
 - `firebase.json` & `.firebaserc` — Firebase Hosting config for `harikrishna-world`.
 
 
+## Lok Yatra
+
+Open **Play > Lok Yatra** (`#loks`). A child chooses Garud, a rath or a mayur (peacock) viman, the rides named in Vachanamrut Gadhada Pratham 1, and flies from Mrutyulok (our round Earth) to Swarglok, Satyalok, Golok and Akshardham, and feels how time changes on the way: one day in Swarglok is one Earth year, and one blink of Brahma is 40,000 years. Hold the screen (or Space, Enter or Up) to rise and slide (or Left and Right) to steer. The way from Golok to Akshardham follows Bhaktachintamani 159, and Harikrishna Maharaj's murti is on the throne. The last stop and collected diyas are saved on the device until the journey is finished.
+
+The journey, words and controls are in `games/lok-yatra/lok.js`, with the cards styled in `lok.css`. The 3D scenes are drawn with three.js, which loads only when the game opens: `world.js` holds the loks and the camera, `space.js` the stars and Earth, `dham.js` the way in and the throne, and `kit.js` the shared shapes. Slower phones get a slightly softer picture to stay smooth. The game shares the murti photo in `games/nitya-puja/`. Sources and open questions are in `context/brahma-time.md`. Run `node scripts/test_loks.cjs` to play the whole journey on a simulated page. It uses a stand-in for the 3D world, so check visual changes in a browser.
+
+The Earth picture `earth.webp` is made from NASA's Blue Marble (Visible Earth, NASA Earth Observatory). three.js r170 is in `lib/three.module.min.js` under the MIT licence in `lib/three-license.txt`.
+
 ## Harikrishna Gems
 
 Open **Play > Harikrishna Gems** (`#gems`) for a bilingual match-three game with ten levels in Chhapaiya Garden. Swap adjacent tiles by tapping or swiping, or select tiles with Enter/Space and move focus with arrow keys. Matching four creates a row or column gem. Matching five creates a rainbow gem, which can swap with any neighboring tile to collect its type. Hints are free. Invalid swaps preserve moves, and boards without a legal move refresh automatically.

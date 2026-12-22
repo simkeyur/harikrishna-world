@@ -1,0 +1,691 @@
+// The 3D world of Lok Yatra. lok.js decides what happens; this file only draws it.
+import * as THREE from '../../lib/three.module.min.js'
+import {
+    TAU,
+    GEMS,
+    Kit,
+    many,
+    beads,
+    random,
+    clamp,
+    mix,
+    ease,
+    noise,
+    box,
+    ball,
+    lathe,
+    materials,
+    glow,
+    cloudBank,
+    mandir,
+    palace,
+    airavat,
+    pavilion,
+    island,
+    mountain,
+    tree,
+    lotus,
+    child,
+    devotee,
+    cow,
+    brahma,
+    diya,
+    mayurViman,
+    garud,
+    rath,
+    reshape,
+} from './kit.js?v=161'
+import { pictures, sky, sun, dust, earthMaps, earth } from './space.js?v=161'
+import { createWay, createThrone } from './dham.js?v=161'
+
+const GAP = 34 // height between two loks
+
+// Light that metal and gems reflect: dark space with a few warm and cool lamps.
+function reflections(renderer) {
+    const room = new THREE.Scene(),
+        lamp = (color, power, w, h, x, y, z) => {
+            const p = new THREE.Mesh(
+                new THREE.PlaneGeometry(w, h),
+                new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power), side: THREE.DoubleSide }),
+            )
+            p.position.set(x, y, z)
+            p.lookAt(0, 0, 0)
+            room.add(p)
+        }
+    room.add(
+        new THREE.Mesh(
+            new THREE.SphereGeometry(30, 32, 16),
+            new THREE.ShaderMaterial({
+                side: THREE.BackSide,
+                vertexShader:
+                    'varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+                fragmentShader:
+                    'varying float h;void main(){gl_FragColor=vec4(mix(vec3(.3,.17,.08),vec3(.16,.2,.38),smoothstep(-.5,.7,h)),1.);}',
+            }),
+        ),
+    )
+    lamp('#fff0d0', 9, 9, 6, -10, 12, 8)
+    lamp('#ffd08a', 4, 5, 14, 14, 3, 4)
+    lamp('#a8c4ff', 2.6, 12, 4, 0, 6, -15)
+    lamp('#ffffff', 5, 3, 12, -15, 0, -3)
+    lamp('#ffb060', 2, 18, 5, 0, -12, 6)
+    const gen = new THREE.PMREMGenerator(renderer),
+        map = gen.fromScene(room, 0.03).texture
+    gen.dispose()
+    return map
+}
+
+export async function createWorld(canvas, murti) {
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.05
+    renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    renderer.autoClear = false
+    const loader = new THREE.TextureLoader()
+    const [maps, photo] = await Promise.all([earthMaps(), loader.loadAsync(murti)])
+    photo.colorSpace = THREE.SRGBColorSpace
+    photo.anisotropy = 8
+    const m = materials(),
+        pics = pictures(renderer),
+        shine = reflections(renderer)
+
+    /* ---------- the loks, one above another ---------- */
+    const scene = new THREE.Scene(),
+        space = sky(pics),
+        camera = new THREE.PerspectiveCamera(35, 1, 0.5, 900)
+    scene.environment = shine
+    scene.environmentIntensity = 0.45
+    scene.add(space, dust(m, GAP * 9))
+    const key = new THREE.DirectionalLight('#fff1da', 3)
+    key.castShadow = true
+    key.shadow.mapSize.set(1024, 1024)
+    Object.assign(key.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 70 })
+    key.shadow.bias = -0.0006
+    key.shadow.normalBias = 0.05
+    const fill = new THREE.HemisphereLight('#9db6ff', '#4a2f4a', 0.75)
+    scene.add(key, key.target, fill)
+    const stage = (i, z = 0, x = 0) => {
+        const g = new THREE.Group()
+        g.position.set(x, i * GAP, z)
+        scene.add(g)
+        return g
+    }
+    const put = (g, thing, x, y, z, s = 1, turn = 0) => {
+        thing.position.set(x, y, z)
+        thing.scale.multiplyScalar(s)
+        thing.rotation.y = turn
+        g.add(thing)
+        return thing
+    }
+
+    const globe = earth(maps, pics, 4.7)
+    stage(0).add(globe)
+    // A small golden light marks home, in Gujarat.
+    const home = new THREE.Group(),
+        lon = ((72.5 + 180) / 360) * TAU,
+        lat = (22.5 / 180) * Math.PI
+    home.position.set(-Math.cos(lon) * Math.cos(lat), Math.sin(lat), Math.sin(lon) * Math.cos(lat)).multiplyScalar(4.74)
+    home.add(
+        new THREE.Mesh(ball(0.05, 12), new THREE.MeshBasicMaterial({ color: '#fff3c4', toneMapped: false })),
+        glow(m, '#ffb52e', 0.75, 0.9),
+    )
+    globe.userData.globe.add(home)
+    const sol = sun(m)
+    scene.add(sol)
+
+    // Bhuvarlok: thin clouds and a moon with craters
+    const bhuvar = stage(1, -7, 4)
+    put(bhuvar, cloudBank(m, 12, 13, 5, '#8fa6d8', 3), -4, -2, 0)
+    const moon = new Kit()
+        .add(
+            m.matte,
+            reshape(new THREE.IcosahedronGeometry(2.1, 24), v => {
+                let d = 1 + noise(v.x * 1.6, v.y * 1.6, v.z * 1.6) * 0.03
+                const q = random(12)
+                for (let i = 0; i < 26; i++) {
+                    const a = q() * TAU,
+                        u = q() * 2 - 1,
+                        w = Math.sqrt(1 - u * u),
+                        size = 0.09 + q() * 0.22
+                    const far =
+                        Math.acos(clamp((v.x * Math.cos(a) * w + v.y * u + v.z * Math.sin(a) * w) / v.length(), -1, 1)) / size
+                    if (far < 1.25) d += far < 1 ? (far * far - 0.8) * 0.045 * size * 4 : (1.25 - far) * 0.03
+                }
+                v.multiplyScalar(d)
+            }),
+            '#cfcabf',
+            0,
+            0,
+            0,
+            { tint: (c, v) => c.multiplyScalar(0.55 + noise(v.x * 1.3 + 5, v.y * 1.3, v.z * 1.3) * 0.6) },
+        )
+        .build()
+    put(bhuvar, moon, 2.5, 3.2, -3)
+
+    // Swarglok: Amaravati, Indra's golden city, with Airavat and the wish trees of Nandan garden
+    const swarg = stage(2)
+    put(swarg, island(m, 5.6, '#5b9a45', 2), 0, -2.6, 0)
+    put(swarg, palace(m), 0, -2.15, -0.7, 1.05)
+    put(swarg, airavat(m), 0.9, -2.12, 2.5, 0.62, -0.35)
+    ;[
+        [-3.5, -1.2, 0.95],
+        [3.5, -1.2, 0.95],
+        [-2.6, 1.9, 0.62],
+        [2.7, 1.9, 0.62],
+    ].forEach(([x, z, s]) => put(swarg, pavilion(m, '#ffe2b0'), x, -2.1, z, s))
+    const wish = tree(m, { leaf: '#4c9a3a', fruit: '#ffd23c', seed: 4 }),
+        pink = tree(m, { leaf: '#e889ae', fruit: '#fff', seed: 6 })
+    swarg.add(
+        many(wish, [
+            [-4.4, -2.1, 0.5, 0.72, 0],
+            [4.5, -2.1, 0.7, 0.68, 2],
+            [-1.7, -2.1, 2.9, 0.42, 1],
+        ]),
+        many(pink, [
+            [-3.8, -2.1, 1.6, 0.55, 1],
+            [3.7, -2.1, 1.8, 0.52, 3],
+            [-0.9, -2.1, 3.3, 0.36, 2],
+        ]),
+    )
+    const swargClouds = put(swarg, cloudBank(m, 8.5, 34, 4.6, '#ffe9d2', 8), 0, -4.4, 0)
+    put(swarg, glow(m, '#ffb65c', 26, 0.3), 0, 1, -7)
+    const lampS = new THREE.PointLight('#ffb35a', 40, 16, 1.7)
+    lampS.position.set(0, 0.4, 4)
+    swarg.add(lampS)
+
+    // Maharlok: home of Aryama and the ancestors. Janlok and Taplok: forest homes of the rishis
+    const hut = () => {
+        const k = new Kit()
+        k.add(
+            m.matte,
+            lathe(
+                [
+                    [1, 0],
+                    [1, 0.9],
+                    [0.96, 0.95],
+                ],
+                28,
+            ),
+            '#c99a66',
+            0,
+            0,
+            0,
+            { tint: (c, v) => c.multiplyScalar(0.7 + noise(v.x * 6, v.y * 14, v.z * 6) * 0.5) },
+        )
+        k.add(
+            m.matte,
+            lathe(
+                [
+                    [1.5, 0],
+                    [1.05, 0.45],
+                    [0.5, 1.05],
+                    [0.06, 1.5],
+                    [0, 1.55],
+                ],
+                40,
+            ),
+            '#b58a4a',
+            0,
+            0.75,
+            0,
+            { tint: (c, v) => c.multiplyScalar(0.55 + noise(Math.atan2(v.x, v.z) * 22, v.y * 2, 1) * 0.75) },
+        )
+        k.add(m.glow, box(0.5, 0.75, 0.05), '#ffbf66', 0, 0.38, 0.99)
+        return k.build()
+    }
+    const upper = [3, 4, 5].map((i, n) => {
+        const g = stage(i, -7, n % 2 ? -4.4 : 4.4)
+        put(g, island(m, 4.6, ['#4e8f52', '#3f8540', '#5a8a55'][n], 5 + n), 0, -2, 0)
+        if (n) {
+            put(g, hut(), -1.3, -1.6, 0.3, 1.15, 0.3)
+            put(g, hut(), 1.9, -1.6, -1.3, 0.85, -0.4)
+            g.add(
+                many(wish, [
+                    [-3, -1.6, -0.8, 0.95, n],
+                    [3.2, -1.6, 0.9, 0.7, n + 2],
+                    [0.4, -1.6, -2.4, 1, n + 1],
+                ]),
+            )
+        } else {
+            put(g, palace(m, { stone: '#e9e4ff', towers: false }), 0, -1.6, -0.3, 0.72)
+            g.add(
+                many(pink, [
+                    [-3, -1.6, 0.6, 0.7, 1],
+                    [3, -1.6, 0.6, 0.7, 3],
+                ]),
+            )
+        }
+        put(g, cloudBank(m, 7, 14, 4, ['#d9c8ff', '#c8d4ff', '#c4c8f5'][n], 20 + n), 0, -4.4, 0)
+        return g
+    })
+
+    // Satyalok: Brahma on his lotus
+    const satya = stage(6)
+    put(satya, lotus(m, 4.4, '#ff4a8c', '#ffdbe8', 2), 0, -3.4, 0)
+    const { body, lids } = brahma(m)
+    put(satya, body, 0, -2.75, 0.2, 2.05)
+    put(satya, glow(m, '#ffa040', 24, 0.4), 0, 1.2, -5)
+    put(satya, glow(m, '#fff0c8', 11, 0.35), 0, 1.6, -4)
+    const lampB = new THREE.PointLight('#ffd9a0', 70, 20, 1.6)
+    lampB.position.set(-2.5, 2.5, 6)
+    satya.add(lampB)
+
+    // Eight coverings of the universe: rings of light to fly through
+    for (let i = 0; i < 8; i++) {
+        const color = new THREE.Color().setHSL(((265 - i * 30 + 360) % 360) / 360, 0.85, 0.62)
+        const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(11.5, 0.085, 10, 120),
+            new THREE.MeshBasicMaterial({ color, toneMapped: false }),
+        )
+        const mist = new THREE.Mesh(
+            new THREE.RingGeometry(9, 14.5, 96, 1),
+            new THREE.ShaderMaterial({
+                uniforms: { color: { value: color } },
+                transparent: true,
+                depthWrite: false,
+                side: THREE.DoubleSide,
+                blending: THREE.AdditiveBlending,
+                vertexShader:
+                    'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+                fragmentShader:
+                    'uniform vec3 color;varying vec2 p;void main(){float d=abs(length(p)-11.5);gl_FragColor=vec4(color*exp(-d*1.5)*.55,1.);}',
+            }),
+        )
+        for (const o of [ring, mist]) {
+            o.rotation.x = Math.PI / 2 - 0.1
+            o.position.set(0, (6.42 + i * 0.055) * GAP, 0)
+            scene.add(o)
+        }
+    }
+
+    // Viraja: a river of light and gems that circles Golok like a moat
+    const river = stage(7)
+    river.rotation.x = 0.1
+    const flow = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        uniforms: { time: { value: 0 } },
+        vertexShader:
+            'varying vec2 p;varying vec3 w;void main(){p=position.xy;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
+        fragmentShader: `uniform float time;varying vec2 p;varying vec3 w;
+            float wave(vec2 q){return sin(q.x*9.+time*1.6)+sin(q.y*2.6-time)+sin(q.x*17.-q.y*4.+time*2.3)*.6+sin(q.y*7.+q.x*5.-time*1.9)*.5;}
+            void main(){float r=length(p),a=atan(p.y,p.x)*r;vec2 q=vec2(a*.22,r*1.4);float e=.05;
+             vec3 N=normalize(vec3(wave(q+vec2(e,0.))-wave(q-vec2(e,0.)),6.,wave(q+vec2(0.,e))-wave(q-vec2(0.,e))));
+             vec3 V=normalize(cameraPosition-w);float f=pow(1.-abs(dot(N,V)),2.);float s=pow(max(dot(reflect(-V,N),normalize(vec3(-.3,.5,-.7))),0.),20.);
+             vec3 c=mix(vec3(.02,.2,.42),vec3(.35,.75,1.),f)+vec3(1.,.9,.7)*s*1.6+vec3(.1,.3,.45)*smoothstep(1.2,2.6,wave(q*.7))*.5;
+             gl_FragColor=vec4(pow(c,vec3(1./2.2)),1.);}`,
+    })
+    const stream = new THREE.Mesh(new THREE.RingGeometry(8.6, 13.4, 128, 4), flow)
+    stream.rotation.x = -Math.PI / 2
+    river.add(stream)
+    const banks = new Kit(),
+        stones = [],
+        rr = random(8)
+    for (const rad of [8.45, 13.6])
+        banks.add(m.gold, new THREE.TorusGeometry(rad, 0.2, 10, 128), '#ffc552', 0, 0.05, 0, { rx: Math.PI / 2 })
+    river.add(banks.build())
+    for (const [rad, n] of [
+        [8.4, 110],
+        [13.65, 170],
+    ])
+        for (let i = 0; i < n; i++)
+            stones.push([
+                Math.cos((i / n) * TAU) * rad,
+                0.26 + rr() * 0.1,
+                Math.sin((i / n) * TAU) * rad,
+                0.15 + rr() * 0.13,
+                GEMS[i % 5],
+            ])
+    river.add(
+        beads(new THREE.OctahedronGeometry(1), m.gem, stones),
+        many(
+            lotus(m, 0.8),
+            Array.from({ length: 16 }, (_, i) => [
+                Math.cos(i * 0.39 + 0.2) * (9.6 + (i % 3) * 1.3),
+                0.02,
+                Math.sin(i * 0.39 + 0.2) * (9.6 + (i % 3) * 1.3),
+                0.7 + (i % 3) * 0.2,
+                i,
+            ]),
+        ),
+    )
+    const herd = cow(m)
+    ;[
+        [-6.2, -5.4, 0.5],
+        [5.8, -5.6, 2.7],
+    ].forEach(([x, z, turn]) => put(river, herd.clone(), x, 0.1, z, 1, turn))
+
+    // Golok: a shining land with golden peaks and a radiant mandir
+    const golok = stage(8)
+    put(golok, island(m, 6.1, '#4f9a3c', 9, 0.6), 0, -2.8, 0)
+    ;[
+        [-4.4, -2.4, 1.7, 3.9],
+        [-2.7, -3.6, 2, 5.4],
+        [0, -4.4, 2.3, 5],
+        [2.7, -3.7, 2, 5.6],
+        [4.5, -2.5, 1.7, 4.1],
+    ].forEach(([x, z, w, h], i) => put(golok, mountain(m, w, h, i * 2.3 + 40), x, -2.7, z))
+    put(golok, mandir(m, { stone: '#fff6e0', spires: 5 }), 0, -2.35, -0.2, 0.86)
+    golok.add(
+        many(wish, [
+            [-4, -2.35, 0.6, 0.72, 0],
+            [4.1, -2.35, 0.7, 0.72, 2],
+            [-2.9, -2.35, -0.6, 0.6, 4],
+            [3, -2.35, -0.6, 0.6, 1],
+        ]),
+        many(pink, [
+            [-3, -2.35, 2.2, 0.5, 1],
+            [4.4, -2.35, 1.9, 0.44, 2],
+        ]),
+    )
+    put(golok, herd.clone(), -1.9, -2.35, 2.7, 0.62, -0.4)
+    put(golok, herd.clone(), 2.2, -2.35, 2.9, 0.62, 3.5)
+    put(golok, lotus(m, 8.4, '#ff5c9c', '#ffe6ef', 2), 0, -8, 0)
+    put(golok, glow(m, '#ff7f22', 50, 0.3), 0, 0, -12)
+    put(golok, glow(m, '#ffb44a', 26, 0.45), 0, 0.6, -8)
+    put(golok, glow(m, '#fff0c0', 13, 0.5), 0, 1.4, -3)
+    const lampG = new THREE.PointLight('#ffe0a8', 110, 24, 1.6)
+    lampG.position.set(0, 2.2, 6)
+    golok.add(lampG)
+
+    /* ---------- rider, diyas, clouds, sparkles ---------- */
+    const rider = new THREE.Group()
+    const rides = { garud: garud(m), rath: rath(m), viman: mayurViman(m) }
+    for (const ride of Object.values(rides)) rider.add(ride.model)
+    const kid = put(rider, child(m), 0, 0, 0, 0.92)
+    // flat: seen from behind, so tails lie down. glance: how far the child turns to face the camera.
+    const fly = (s, flat, glance) => {
+        for (const name in rides) rides[name].model.visible = name === s.ride
+        const { seat, move } = rides[s.ride]
+        kid.position.set(...seat)
+        kid.rotation.y = glance
+        move(s.T * s.move, Math.sin(s.T * (s.mode === 'climb' ? 5 : 2.6)) * s.move, flat)
+    }
+    const aura = put(rider, glow(m, '#ffb458', 4.6, 0.3), 0, 0.5, -0.7)
+    const lampR = new THREE.PointLight('#ffd9a0', 7, 7, 1.7)
+    lampR.position.set(-0.7, 1.7, 1.7)
+    rider.add(lampR)
+    const lampModel = diya(m),
+        things = new Map()
+    const spark = new Float32Array(360).fill(-9999),
+        speed = Array.from({ length: 120 }, () => new THREE.Vector3()),
+        life = new Float32Array(120)
+    const sparks = new THREE.Points(
+        new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(spark, 3)),
+        new THREE.PointsMaterial({
+            map: m.glowMap,
+            color: '#ffd67a',
+            size: 0.85,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+        }),
+    )
+    sparks.frustumCulled = false
+    let next = 0
+
+    const way = createWay(m, pics),
+        throne = createThrone(m, pics, photo)
+    for (const place of [way, throne]) {
+        place.scene.environment = shine
+        place.scene.environmentIntensity = 0.75
+        place.rider = rider
+    }
+
+    /* ---------- round window that shows Earth from the higher loks ---------- */
+    const flat = new THREE.Scene(),
+        lens = new THREE.OrthographicCamera(0, 1, 1, 0, -10, 10)
+    const view = new THREE.WebGLRenderTarget(320, 320, { samples: 4 }),
+        little = new THREE.Scene(),
+        eye = new THREE.PerspectiveCamera(32, 1, 0.1, 900)
+    const small = earth(maps, pics, 1, 64),
+        smallSky = sky(pics)
+    small.userData.uniforms.seasons.value = 1
+    little.add(smallSky, small)
+    eye.position.z = 4.5
+    const pane = new THREE.Mesh(
+        new THREE.CircleGeometry(1, 64),
+        new THREE.MeshBasicMaterial({ map: view.texture, toneMapped: false, depthTest: false }),
+    )
+    pane.material.onBeforeCompile = s => {
+        s.fragmentShader = s.fragmentShader.replace('#include <colorspace_fragment>', '')
+    }
+    const rim = new THREE.Mesh(
+        new THREE.RingGeometry(0.97, 1.09, 64),
+        new THREE.MeshBasicMaterial({ color: '#ffc552', toneMapped: false, depthTest: false }),
+    )
+    flat.add(pane, rim)
+
+    let W = 1,
+        H = 1,
+        ratio = 1,
+        slow = 0,
+        settled = 0
+    const seen = new THREE.Vector3(),
+        light = new THREE.Vector3()
+    function resize(w, h) {
+        W = w
+        H = h
+        ratio = Math.min(devicePixelRatio || 1, 2)
+        renderer.setPixelRatio(ratio)
+        renderer.setSize(W, H, false)
+        for (const c of [camera, way.camera, throne.camera]) c.aspect = W / H
+        Object.assign(lens, { right: W, top: H })
+        lens.updateProjectionMatrix()
+    }
+    // Move the middle of the picture away from the card of words.
+    function aim(c, x, y) {
+        c.setViewOffset(W, H, W / 2 - x, H / 2 - y, W, H)
+    }
+    // Slower phones get a slightly softer picture instead of a jerky one.
+    function pace(dt) {
+        if (++settled < 90) return
+        slow = mix(slow, dt, 0.04)
+        if (slow > 1 / 38 && ratio > 1) {
+            ratio = Math.max(1, ratio - 0.25)
+            renderer.setPixelRatio(ratio)
+            settled = 0
+            slow = 0
+        }
+    }
+    // Half the width, in world units, that the ride can move across while climbing.
+    const lane = () => Math.min(5.6, camera.position.z * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect * 0.72)
+
+    function burst(n, x, y, z) {
+        for (let i = 0; i < n; i++) {
+            next = (next + 1) % 120
+            life[next] = 0.9
+            spark.set([x, y, z], next * 3)
+            speed[next].randomDirection().multiplyScalar(2 + Math.random() * 3.5)
+        }
+    }
+    function drawSparks(dt, into) {
+        into.add(sparks)
+        for (let i = 0; i < 120; i++) {
+            if (life[i] <= 0) continue
+            life[i] -= dt
+            for (let a = 0; a < 3; a++) spark[i * 3 + a] = life[i] > 0 ? spark[i * 3 + a] + speed[i].getComponent(a) * dt : -9999
+        }
+        sparks.geometry.attributes.position.needsUpdate = true
+    }
+    function drawItems(s) {
+        for (const [o, thing] of things)
+            if (!s.items.includes(o) || (o.hit && o.k === 'd')) {
+                scene.remove(thing)
+                things.delete(o)
+            }
+        for (const o of s.items) {
+            if (o.hit && o.k === 'd') continue
+            let thing = things.get(o)
+            if (!thing) {
+                if (o.k === 'd') lampModel.scale.setScalar(1.35)
+                thing = o.k === 'd' ? lampModel.clone() : cloudBank(m, 1.1, 7, 2.1, '#dfe6ff', Math.round(o.l * 1000) + 3)
+                things.set(o, thing)
+                scene.add(thing)
+            }
+            thing.position.set(o.x * lane(), o.l * GAP + Math.sin(s.T * 1.6 + o.l * 9) * 0.12 * s.move, 3.2)
+            if (o.k === 'd') thing.rotation.y = s.T * 0.7 * s.move
+        }
+    }
+
+    const skies = []
+    for (const top of [scene, way.scene, throne.scene]) top.traverse(o => o.userData.stars && skies.push(o.userData.stars))
+    let shown = 0.25
+    const goal = new THREE.Vector3()
+    function drawLoks(s, dt) {
+        // Turn smoothly towards the asked time of day, the short way round.
+        const gap = ((((s.day - shown) % 1) + 1.5) % 1) - 0.5
+        shown += gap * (1 - Math.exp(-dt * 7))
+        const y = s.alt * GAP,
+            tan = Math.tan((camera.fov * Math.PI) / 360)
+        const wide = 13.4 / (2 * tan * camera.aspect),
+            tall = (s.side ? 15 : 22) / (2 * tan)
+        const zoom = ease(clamp(s.zk * 2)),
+            d = Math.max(wide, tall) * (1 - zoom * 0.72)
+        const sway = Math.sin(s.T * 0.17) * s.move
+        camera.position.set(sway * d * 0.07, y + d * (s.mode === 'climb' ? 0.02 : 0.085) + Math.sin(s.T * 0.23) * 0.3 * s.move, d)
+        seen.set(0, y - zoom * 0.6, 0)
+        camera.lookAt(seen)
+        camera.rotateZ(-s.lx * 0.025 * (s.mode === 'climb'))
+        aim(camera, mix(s.cx, W / 2, s.mode === 'climb'), s.cy)
+
+        space.position.copy(camera.position)
+        space.rotation.set(s.alt * 0.075, s.alt * 0.05, 0)
+        const heavenly = clamp((s.alt - 6.8) / 1.2)
+        space.userData.dome.light.value = heavenly * 0.03
+        space.userData.dome.toward.value.set(0, 0, -1)
+        space.userData.stars.time.value = s.T * s.move
+        space.userData.stars.dim.value = 1
+
+        // At Earth the globe turns under a still sun. In Swarglok the sun itself circles the palace.
+        const atSwarg = clamp(1 - Math.abs(s.alt - 2) * 1.4),
+            a = Math.PI - shown * TAU
+        if (s.alt < 1) light.set(-0.85, 0.4, 0.42)
+        else light.set(mix(-0.62, Math.cos(a) * 0.95, atSwarg), mix(0.62, Math.sin(a), atSwarg), mix(0.6, 0.42, atSwarg))
+        light.normalize()
+        const up = mix(1, clamp(light.y * 2.4 + 0.25), atSwarg)
+        key.position.copy(seen).addScaledVector(light, 34)
+        key.target.position.copy(seen)
+        key.intensity = 2.7 * up * (1 - heavenly * 0.35)
+        key.color.set('#ffb070').lerp(new THREE.Color('#fff3e0'), clamp(light.y * 1.6))
+        fill.intensity = mix(0.75, 0.42 + up * 0.35, atSwarg)
+        lampS.intensity = 26 + (1 - up) * 80
+        const showSun = Math.max(clamp(1 - s.alt * 1.3), atSwarg * clamp(light.y * 5 + 1.2))
+        sol.visible = showSun > 0.01
+        const reach = Math.min(d * tan * camera.aspect, 11)
+        if (s.alt < 1) sol.position.set(-reach * 0.82, 8.6, -9)
+        else sol.position.set(Math.cos(a) * reach * 0.95, 2 * GAP + Math.sin(a) * 8.6, -9)
+        sol.children.forEach((c, i) => (c.material.opacity = [0.42, 0.9, 1][i] * showSun))
+
+        globe.userData.turn(shown - 0.25)
+        globe.userData.uniforms.sun.value.copy(light)
+        globe.userData.uniforms.drift.value = s.T * 0.0009 * s.move
+        moon.rotation.y = s.T * 0.03
+        for (const c of swargClouds.children) c.position.y += Math.sin(s.T * 0.4 + c.userData.drift) * 0.0012 * s.move
+        for (const g of [swarg, satya, golok, ...upper])
+            g.position.y +=
+                (Math.round(g.position.y / GAP) * GAP + Math.sin(s.T * 0.6 + g.id) * 0.12 * s.move - g.position.y) * 0.5
+        lids.forEach(l => (l.rotation.x = mix(-0.62, 1.18, s.blinkK)))
+        body.scale.y = 2.05 * (1 + Math.sin(s.T * 1.3) * 0.004 * s.move)
+        flow.uniforms.time.value = s.T * s.move
+        for (let i = 0; i < 9; i++)
+            for (const g of [bhuvar, swarg, ...upper, satya, river, golok])
+                if (Math.round(g.position.y / GAP) === i) g.visible = Math.abs(i - s.alt) < 0.95
+
+        drawItems(s)
+        scene.add(rider)
+        aura.visible = true
+        lampR.intensity = 7
+        rider.scale.setScalar(0.92)
+        fly(s, false, -0.5)
+        if (s.mode === 'climb') {
+            goal.set(s.lx * lane(), s.riderL * GAP, 3.2)
+            rider.rotation.set(-0.08, 0.8 + s.lean * 0.5, -s.lean * 0.3)
+        } else if (s.choosing) {
+            // Bring the ride close while the child chooses one.
+            goal.set(camera.position.x * 0.6, y + d * 0.05 - 0.75, d * 0.6)
+            rider.rotation.set(0, 0.75 + Math.sin(s.T * 0.7) * 0.45 * s.move, 0)
+        } else {
+            const down = s.mode === 'fall',
+                x = down ? 0 : -Math.min(reach * 0.54, s.alt < 1 ? 5.4 : 5)
+            goal.set(x, y + (down ? -2.4 : s.alt < 1 ? -3.2 : -3) + Math.sin(s.T * 2) * 0.1 * s.move, down ? 5 : 6.4)
+            rider.rotation.set(0, 0.8, 0)
+        }
+        if (Math.abs(rider.position.y - goal.y) > 12) rider.position.copy(goal)
+        else rider.position.lerp(goal, 1 - Math.exp(-dt * (s.mode === 'climb' ? 14 : 5)))
+        drawSparks(dt, scene)
+        renderer.render(scene, camera)
+    }
+    function drawWindow(s) {
+        const u = small.userData
+        u.uniforms.season.value = ((s.seasons % 1) + 1) % 1
+        u.turn(s.T * 0.12 * s.move + s.seasons * 1.4)
+        u.uniforms.sun.value.set(-0.55, 0.3, 0.78).normalize()
+        renderer.setRenderTarget(view)
+        renderer.clear()
+        renderer.render(little, eye)
+        renderer.setRenderTarget(null)
+        const { x, y, r } = s.window
+        for (const o of [pane, rim]) {
+            o.position.set(x, H - y, 0)
+            o.scale.setScalar(r)
+        }
+        renderer.render(flat, lens)
+    }
+    function draw(s, dt) {
+        pace(dt)
+        for (const u of skies) u.ratio.value = ratio
+        renderer.clear()
+        if (s.zk < 0.5) drawLoks(s, dt)
+        else {
+            const place = s.inside === 'path' ? way : throne
+            aim(place.camera, s.cx, s.inside === 'path' ? H * (s.side ? 0.42 : 0.36) : s.cy)
+            place.scene.add(rider)
+            aura.visible = s.inside !== 'path'
+            lampR.intensity = 3
+            rider.rotation.set(0, 0, 0)
+            fly(s, s.inside === 'path', s.inside === 'path' ? 0 : -0.35)
+            place.update(s)
+            drawSparks(dt, place.scene)
+            renderer.render(place.scene, place.camera)
+        }
+        if (s.window) drawWindow(s)
+    }
+    // Where golden sparkles should appear for each part of the journey.
+    function sparkle(n, s) {
+        if (s.zk >= 0.5) {
+            const c = s.inside === 'path' ? way.camera.position : { y: 5, z: 3 }
+            return burst(n, 0, s.inside === 'path' ? 3 : 5, s.inside === 'path' ? c.z - 6 : 3)
+        }
+        if (s.mode === 'climb') burst(n, rider.position.x, rider.position.y + 0.8, 3.6)
+        else burst(n, 0, s.alt * GAP + 2, 5)
+    }
+
+    resize(canvas.clientWidth || 1, canvas.clientHeight || 1)
+    // Prepare every scene now so nothing stutters on arrival.
+    ;[
+        [scene, camera],
+        [way.scene, way.camera],
+        [throne.scene, throne.camera],
+    ].forEach(([a, b]) => renderer.compile(a, b))
+    return {
+        draw,
+        resize,
+        sparkle,
+        dispose() {
+            for (const top of [scene, way.scene, throne.scene, little, flat])
+                top.traverse(o => {
+                    o.geometry?.dispose()
+                    for (const mat of [o.material].flat())
+                        if (mat) {
+                            for (const v of Object.values(mat)) if (v?.isTexture) v.dispose()
+                            mat.dispose()
+                        }
+                })
+            for (const tex of [...Object.values(pics), maps.map, maps.lights, photo, shine]) tex.dispose()
+            view.dispose()
+            renderer.dispose()
+            renderer.forceContextLoss()
+        },
+    }
+}

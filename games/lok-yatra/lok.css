@@ -1,0 +1,476 @@
+/* Lok Yatra: one full-screen canvas with a card of words over it. The scene keeps its own colours in dark mode. */
+.lok {
+ position: fixed;
+ inset: 0;
+ z-index: 100;
+ overflow: hidden;
+ background: #04050d;
+ color: #193e35;
+ font:
+  700 1.05rem/1.45 Nunito,
+  "Noto Sans Gujarati",
+  "Gujarati Sangam MN",
+  ui-rounded,
+  system-ui,
+  sans-serif;
+}
+body[data-view="loks"] {
+ overflow: hidden;
+}
+body[data-view="loks"] > :is(header, #subnav, footer),
+body[data-view="loks"] nav {
+ display: none;
+}
+.lok button {
+ font: inherit;
+ color: inherit;
+ cursor: pointer;
+}
+.lok canvas {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ touch-action: none;
+ display: block;
+ outline: none;
+}
+.lok :is(h1, h2) {
+ font:
+  800 1.75rem/1.1 "Baloo 2",
+  "Noto Sans Gujarati",
+  Nunito,
+  ui-rounded,
+  sans-serif;
+ margin: 0;
+ color: #164e3c !important; /* the card stays cream in dark mode */
+ text-wrap: balance;
+}
+.lok h1 {
+ font-size: clamp(2.2rem, 9vw, 3.1rem);
+}
+.lok p {
+ margin: 8px 0 0;
+ text-wrap: pretty;
+}
+.lok-top {
+ position: fixed;
+ z-index: 3;
+ left: 12px;
+ right: 12px;
+ top: max(12px, env(safe-area-inset-top));
+ display: flex;
+ gap: 8px;
+ align-items: center;
+ pointer-events: none;
+}
+.lok-top > * {
+ pointer-events: auto;
+}
+.lok-rail {
+ position: fixed;
+ z-index: 2;
+ right: 12px;
+ top: 68px;
+ display: flex;
+ flex-direction: column;
+ gap: 5px;
+ align-items: flex-end;
+ pointer-events: none;
+}
+.lok-rail i {
+ width: 11px;
+ height: 11px;
+ border-radius: 50%;
+ background: #ffffff40;
+ border: 2px solid #ffffffd0;
+ box-shadow: 0 0 0 1px #4a2a1a40;
+ transition: all 0.3s;
+}
+.lok-rail i.done {
+ background: #ffc83d;
+ border-color: #fff3c4;
+}
+.lok-rail i.now {
+ width: 20px;
+ height: 20px;
+ margin-right: -4px;
+ background: #e9601c;
+ border-color: #fff;
+}
+.lok-rail i.dham {
+ width: 20px;
+ height: 20px;
+ margin: 0 -4px 7px 0;
+ border-color: #fff;
+ background: #ffe9a8;
+ box-shadow: 0 0 12px 3px #fff2b8;
+}
+.lok-rail i.dham.now {
+ background: #e9601c;
+}
+.lok-card {
+ position: fixed;
+ z-index: 2;
+ left: 50%;
+ bottom: max(14px, env(safe-area-inset-bottom));
+ transform: translateX(-50%);
+ width: min(520px, calc(100% - 24px));
+ max-height: 52vh;
+ overflow: auto;
+ background: #fffdf7;
+ border-radius: 26px;
+ padding: 18px 20px 20px;
+ box-shadow: 0 8px 0 #0b053055;
+}
+.lok-card[hidden],
+.lok-hint[hidden] {
+ display: none;
+}
+.lok-card.in {
+ animation: lok-rise 0.35s ease-out;
+}
+@keyframes lok-rise {
+ from {
+  opacity: 0;
+  transform: translate(-50%, 24px);
+ }
+}
+@keyframes lok-fade {
+ from {
+  opacity: 0;
+ }
+}
+.lok .lok-where {
+ color: #b54410;
+ font-weight: 800;
+ font-size: 0.98rem;
+}
+.lok .lok-big {
+ font:
+  800 clamp(1.9rem, 8vw, 2.6rem)/1.05 "Baloo 2",
+  "Noto Sans Gujarati",
+  ui-rounded,
+  sans-serif;
+ color: #c94a10;
+ font-variant-numeric: tabular-nums;
+ margin-top: 8px;
+}
+.lok .lok-row {
+ display: flex;
+ gap: 10px;
+ flex-wrap: wrap;
+ margin-top: 14px;
+}
+.lok .lok-cta,
+.lok .lok-alt {
+ border: 0;
+ border-radius: 40px;
+ padding: 12px 24px;
+ min-height: 48px;
+ font-weight: 800;
+ flex: 1 1 auto;
+ user-select: none;
+ -webkit-user-select: none;
+ touch-action: none;
+}
+.lok .lok-row .lok-cta,
+.lok .lok-row .lok-alt {
+ touch-action: manipulation;
+}
+.lok .lok-cta {
+ background: #c94a10;
+ color: #fff;
+ box-shadow: 0 4px #8f3208;
+}
+.lok .lok-cta:active,
+.lok .lok-cta.on {
+ transform: translateY(3px);
+ box-shadow: 0 1px #8f3208;
+}
+.lok .lok-alt {
+ background: #dff1e5;
+ color: #125340;
+}
+.lok .lok-cta:disabled {
+ opacity: 0.5;
+ cursor: default;
+}
+.lok :focus-visible {
+ outline: 4px solid #ffc83d;
+ outline-offset: 2px;
+}
+.lok .lok-hold {
+ width: 100%;
+ margin-top: 14px;
+ touch-action: none !important;
+}
+.lok .lok-bar {
+ height: 12px;
+ border-radius: 9px;
+ background: #e7e4d9;
+ overflow: hidden;
+ margin-top: 12px;
+}
+.lok .lok-bar b {
+ display: block;
+ height: 100%;
+ width: 0;
+ background: #f0a020;
+}
+.lok .lok-stack {
+ display: grid;
+ gap: 9px;
+ margin-top: 14px;
+}
+.lok .lok-stack .lok-alt {
+ text-align: left;
+}
+.lok-hint {
+ position: fixed;
+ z-index: 2;
+ left: 50%;
+ bottom: 26px;
+ transform: translateX(-50%);
+ color: #fff;
+ font-weight: 800;
+ text-align: center;
+ width: calc(100% - 90px);
+ max-width: 420px;
+ text-shadow: 0 2px 8px #0009;
+ pointer-events: none;
+ font-size: 1.15rem;
+}
+.lok .lok-yug {
+ display: flex;
+ height: 34px;
+ border-radius: 12px;
+ overflow: hidden;
+ margin-top: 12px;
+ font-size: 0.88rem;
+}
+.lok .lok-yug span {
+ display: grid;
+ place-items: center;
+ color: #2b1a05;
+ overflow: hidden;
+ white-space: nowrap;
+ opacity: 0.65;
+}
+.lok .lok-yug span.on {
+ opacity: 1;
+}
+@media (max-height: 560px) {
+ .lok-card {
+  left: calc(12px + env(safe-area-inset-left));
+  transform: none;
+  animation-name: lok-fade !important;
+  width: min(46%, 430px);
+  max-height: calc(100vh - 76px);
+  padding: 12px 16px 16px;
+  font-size: 0.95rem;
+  line-height: 1.35;
+ }
+ .lok h1 {
+  font-size: 1.8rem;
+ }
+ .lok h2 {
+  font-size: 1.4rem;
+ }
+ .lok .lok-big {
+  font-size: 1.45rem;
+  margin-top: 5px;
+ }
+ .lok p {
+  margin-top: 5px;
+ }
+ .lok :is(.lok-row, .lok-hold, .lok-stack) {
+  margin-top: 9px;
+ }
+ .lok .lok-bar {
+  margin-top: 8px;
+  height: 9px;
+ }
+ .lok-rail {
+  gap: 2px;
+ }
+}
+@media (prefers-reduced-motion: reduce) {
+ .lok-card.in {
+  animation: none;
+ }
+}
+.lok .lok-pill {
+ background: #fffdf7;
+ color: #193e35;
+ border: 0;
+ border-radius: 40px;
+ padding: 7px 14px;
+ min-height: 44px;
+ font-weight: 800;
+ display: inline-flex;
+ align-items: center;
+ gap: 7px;
+ white-space: nowrap;
+ flex: none;
+ text-decoration: none;
+}
+.lok .lok-close {
+ width: 44px;
+ padding: 0;
+ justify-content: center;
+}
+.lok-close svg {
+ width: 22px;
+ height: 22px;
+}
+.lok-diyas i {
+ width: 13px;
+ height: 18px;
+ background: #f59a1c;
+ border-radius: 50% 50% 50% 50%/65% 65% 35% 35%;
+ box-shadow: inset 0 -5px 0 #ffd84a;
+}
+.lok .lok-lang {
+ margin-left: auto;
+}
+.lok-card #lok-wp {
+ min-height: 3em;
+}
+.lok .lok-row.lok-three {
+ flex-wrap: nowrap;
+ gap: 8px;
+}
+.lok .lok-row.lok-three .lok-alt {
+ flex: 1 1 0;
+ min-width: 0;
+ padding-inline: 4px;
+ white-space: nowrap;
+}
+.lok-door {
+ display: flex;
+ gap: 16px;
+ align-items: center;
+}
+.lok-murti {
+ width: 92px;
+ height: 122px;
+ object-fit: cover;
+ object-position: 50% 20%;
+ border-radius: 46px 46px 14px 14px;
+ border: 4px solid #e0a52c;
+ flex: none;
+}
+.world-apps .lok-art,
+.game-strip .lok-art {
+ background: none;
+ mix-blend-mode: normal;
+ clip-path: none;
+ border-radius: 50%;
+ height: auto;
+}
+
+.lok canvas {
+ opacity: 0;
+ transition: opacity 0.9s;
+}
+.lok.ready canvas {
+ opacity: 1;
+}
+.lok-veil,
+.lok-sign,
+.lok-earth {
+ position: absolute;
+ pointer-events: none;
+}
+.lok-veil {
+ inset: 0;
+ background: #fffaf0;
+ opacity: 0;
+}
+.lok-sign {
+ left: 50%;
+ top: calc(72px + env(safe-area-inset-top));
+ transform: translateX(-50%);
+ width: max-content;
+ max-width: calc(100% - 100px);
+ color: #fff;
+ text-align: center;
+ text-shadow: 0 2px 12px #000c;
+ opacity: 0;
+ transition: opacity 0.35s;
+}
+.lok-sign b {
+ display: block;
+ font: 800 1.9rem/1.1 'Baloo 2', 'Noto Sans Gujarati', Nunito, sans-serif;
+}
+.lok-earth {
+ transform: translateX(-50%);
+ margin-top: 4px;
+ color: #fff;
+ font-weight: 800;
+ text-shadow: 0 1px 6px #000;
+}
+.lok-earth[hidden] {
+ display: none;
+}
+.lok-ref {
+ flex: 1;
+ min-width: 0;
+ color: #fff;
+ text-align: center;
+ line-height: 1.25;
+ font-size: clamp(0.66rem, 3vw, 0.9rem);
+ display: flex;
+ justify-content: center;
+}
+/* No box behind the words, so a dark edge keeps them clear over golden light. */
+.lok-ref div {
+ text-shadow:
+  0 0 2px #1d0d02,
+  0 0 2px #1d0d02,
+  0 0 4px #1d0d02,
+  0 0 7px #1d0d02e6,
+  0 1px 12px #1d0d02b3;
+}
+.lok-ref b {
+ display: block;
+ font-weight: 800;
+ white-space: nowrap;
+}
+.lok-sr {
+ position: absolute;
+ width: 1px;
+ height: 1px;
+ overflow: hidden;
+ clip-path: inset(50%);
+}
+@media (max-width: 480px) {
+ .lok-top {
+  gap: 6px;
+ }
+ .lok .lok-pill {
+  padding-inline: 10px;
+ }
+ .lok .lok-lang {
+  font-size: 0.85rem;
+ }
+}
+@media (min-width: 700px) {
+ .lok-sr {
+  position: static;
+  clip-path: none;
+  font-weight: 600;
+ }
+ .lok-ref b {
+  display: inline;
+ }
+ .lok-ref b + b::before {
+  content: '· ';
+ }
+}
+@media (max-width: 350px) {
+ .lok-ref {
+  font-size: 0.55rem;
+ }
+}
