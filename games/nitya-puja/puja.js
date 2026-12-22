@@ -92,9 +92,25 @@ const NityaPuja = (() => {
 
     // Reading runs through the Shikshapatri in order and wraps to the start.
     // 'puja-shloka' keeps the next one to read across days; state.first is where today began.
+    function ensureFirstShloka() {
+        if (Number.isInteger(state.first) && state.first >= 0 && state.first < data.length) return state.first
+        const nextId = Number(get('puja-shloka', 1)) || 1
+        const idx = data.findIndex(v => v.id >= nextId)
+        state.first = idx >= 0 ? idx : 0
+        persist()
+        return state.first
+    }
     function shloka(offset = state.verse) {
-        state.first ??= Math.max(0, data.findIndex(v => v.id >= get('puja-shloka', 1)))
-        return data[(state.first + offset) % data.length]
+        const first = ensureFirstShloka()
+        return data[(first + offset) % data.length]
+    }
+    function markShlokaRead(offset) {
+        const first = ensureFirstShloka()
+        const readCount = Number(get('puja-shloka', 1)) || 1
+        const nextId = data[(first + offset + 1) % data.length].id
+        // Never move the saved pointer backwards when revisiting an earlier shloka in the same day.
+        const wrapped = (first + offset + 1) >= data.length
+        if (wrapped || nextId > readCount) save('puja-shloka', nextId)
     }
 
     const secondsLeft = () => state.end ? Math.max(0, Math.ceil((state.end - Date.now()) / 1000)) : DHYAN_MS / 1000
@@ -185,7 +201,26 @@ const NityaPuja = (() => {
             }
             case 'shloka': {
                 const v = shloka()
-                return `<div class="np-paper np-shloka" tabindex="0"><div class="np-paper-head">${label(v.id)}${dots(SHLOKAS, state.verse)}</div><p lang="sa">${esc(v.sanskrit)}</p><p>${esc(shlokaKids(v))}</p></div>`
+                const orig = lang ? v.orig_gu : v.orig_en
+                const alt = esc((lang ? v.alt_gu : v.alt_en) || '')
+                return `<div class="np-shloka-card">
+                    <div class="np-shloka-headbar">
+                        <h2>${say(m.title)}</h2>
+                        <div class="np-shloka-meta">
+                            <span class="np-shloka-badge">${label(v.id)}</span>
+                            <span class="np-shloka-dots">${dots(SHLOKAS, state.verse)}</span>
+                        </div>
+                    </div>
+                    <div class="np-shloka-hero">
+                        <img src="${esc(v.image_path)}" width="500" height="329" alt="${alt}" decoding="async">
+                        <div class="np-shloka-fade"></div>
+                    </div>
+                    <div class="np-shloka-body">
+                        <p class="np-shloka-sa" lang="sa">${esc(v.sanskrit)}</p>
+                        <p class="np-shloka-kids">${esc(shlokaKids(v))}</p>
+                        ${orig ? `<details class="np-orig" open><summary>${t('Original translation', 'મૂળ ભાષાંતર')}</summary><p lang="${lang ? 'gu' : 'en'}">${esc(orig)}</p></details>` : ''}
+                    </div>
+                </div>`
             }
             case 'count': return counter()
             case 'end': return `<div class="np-count">${chip('board', t('Darshan', 'દર્શન'))}${chip('restart', t('Start again', 'ફરી શરૂ કરીએ'))}</div>`
@@ -205,9 +240,11 @@ const NityaPuja = (() => {
         closing = 0
         const m = now(), s = state.step, open = isOpen(), end = s === END
         const phase = s < 5 ? 'dawn' : s < 13 ? 'puja' : 'day'
+        const v = m.kind === 'shloka' ? shloka() : null
         const stage = open
             ? `<button type="button" class="np-altar${m.kind === 'open' && !calm() ? '' : ' open'}" data-do="board" aria-label="${t('View larger darshan', 'મોટું દર્શન જુઓ')}">${boardImg()}<i class="flap"></i><i class="flap right"></i></button>`
-            : `<div class="np-scene${m.pose === 8 ? ' wide' : ''}">${kid(m.pose)}${m.pose === 8 ? '' : wrapped}</div>`
+            : v ? ''
+                : `<div class="np-scene${m.pose === 8 ? ' wide' : ''}">${kid(m.pose)}${m.pose === 8 ? '' : wrapped}</div>`
         const streak = get('puja-star', {}).days || 1
         const text = end
             ? `${t('Puja complete', 'પૂજા પૂર્ણ')} · ★ ${n(streak)} ${streak === 1 ? t('day', 'દિવસ') : t('days in a row', 'સળંગ દિવસ')}`
@@ -260,7 +297,7 @@ const NityaPuja = (() => {
         const m = now(), s = state.step
         if (state.line < lastPage(m)) { state.line++; return redraw('[data-do="next"]') }
         if (m.kind === 'shloka') {
-            save('puja-shloka', shloka(state.verse + 1).id)
+            markShlokaRead(state.verse)
             if (state.verse < SHLOKAS - 1) { state.verse++; return redraw('[data-do="next"]') }
         }
         if (state.part < steps[s - 1].length - 1) return goTo(s, state.part + 1)

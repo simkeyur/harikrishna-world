@@ -90,8 +90,8 @@ const pujaGuide = [
     "દંડવત્ બાદ આસન પર ફરી બેસીને હાથ જોડીને ગદ્ગદ્ભાવે પ્રાર્થના કરવી.\n\n  હે મહારાજ ! અહં-મમત્વરૂપ માયા થકી મારી રક્ષા કરજો. ઇન્દ્રિયો, અંતઃકરણરૂપ શત્રુ થકી મારી રક્ષા કરજો. દરેક પ્રકારના કુસંગી થકી મારી રક્ષા કરજો. હું હંમેશાં આપના દાસનો દાસ થઈને રહું, તમામ આજ્ઞા પાળું, ખરાબ કાર્યને ન કરું, ને આપને ને આપના સંતો-ભક્તોને રાજી કરી શકું ને આપનો આદર્શ ભક્ત બનું તેવા બળ-બુદ્ધિ-શક્તિ આપજો. હે પ્રભુ ! આપનામાં ને આપના સંતો-ભક્તોમાં મને સદાય દિવ્યબુદ્ધિ ને નિર્દોષબુદ્ધિ રહેજો.",
     "After dandvats, sit back on the asan with folded hands and pray sincerely:\n\n  \"O Maharaj! Protect me from maya in the form of ego ('I') and attachment ('mine'). Protect me from the inner enemies of the senses and mind. Protect me from all bad company. Grant me strength, wisdom, and courage so that I may always remain the servant of Your servants, follow all Your commands, avoid wrongdoing, please You and Your saints and devotees, and become an ideal devotee. O Lord, may I always see divinity and perfection in You, Your saints, and Your devotees.\"",
     "પછી નીચેનો ક્ષમાયાચના મંત્ર બોલવો.",
-    "અપરાધ સહસ્રાણિ ક્રિયંતેઽહર્નિશં મયા ।\n  દાસોઽયમિતિ માં મત્વા ક્ષમસ્વ પુરુષોત્તમ ॥",
-    "Aparādha sahasrāṇi kriyante'harniśaṁ mayā.\n  Dāso'yam iti māṁ matvā kṣamasva Puruṣottama.",
+    "અપરાધ સહસ્રાણિ\n  ક્રિયંતેઽહર્નિશં મયા ।\n  દાસોઽયમિતિ માં મત્વા\n  ક્ષમસ્વ પુરુષોત્તમ ॥",
+    "Aparādha sahasrāṇi\n  kriyante'harniśaṁ mayā.\n  Dāso'yam iti māṁ matvā\n  kṣamasva Puruṣottama.",
     "હે પુરુષોત્તમ ! હે ભગવાન્ ! મારાથી જાણ્યે-અજાણ્યે દિવસ-રાત હજારો પાપ થઈ જાય છે. માટે મને આપનો દાસ જાણી, અલ્પમતિનો બાળક જાણી ક્ષમા કરો. પ્રાર્થના કરી પ્રત્યેક મૂર્તિનો ચરણસ્પર્શ કરી આંખે સ્પર્શ કરવો.",
     "O Purushottam! O Bhagwan! Day and night, thousands of mistakes happen through me, knowingly or unknowingly. Considering me Your humble servant and little child, please forgive me. After this prayer, gently touch the feet (charansparsh) of each murti and touch your eyes."
   ],
@@ -101,8 +101,8 @@ const pujaGuide = [
       "વિસર્જન મંત્ર"
     ],
     "અંતમાં, પૂજા પુરી થતાં નીચેનો વિસર્જન મંત્ર બોલીને મૂર્તિઓને ક્રમમાં પાછી ભેગી કરવી.",
-    "સ્વસ્થાનં ગચ્છ દેવેશ, પૂજામાદાય મામકીમ્ ।\n  ઇષ્ટકામ પ્રસિધ્યર્થં, પુનરાગમનાય ચ ॥",
-    "Svasthānaṁ gaccha deveśa, pūjām ādāya māmakīm.\n  Iṣṭakāma prasiddhyarthaṁ, punarāgamanāya ca.",
+    "સ્વસ્થાનં ગચ્છ દેવેશ,\n  પૂજામાદાય મામકીમ્ ।\n  ઇષ્ટકામ પ્રસિધ્યર્થં,\n  પુનરાગમનાય ચ ॥",
+    "Svasthānaṁ gaccha deveśa,\n  pūjām ādāya māmakīm.\n  Iṣṭakāma prasiddhyarthaṁ,\n  punarāgamanāya ca.",
     "હે દેવેશ ! મારા અભિલષિત કાર્યની સિદ્ધિને અર્થે આપે મારી પૂજા અંગીકાર કરી, હવે આપ આપના સ્થાનમાં, કહેતાં મારા હૃદયમંદિરમાં બિરાજો અને આવતીકાલે મારી પૂજા અંગીકાર કરવા પુનઃ પધારજો.",
     "O Lord of all! Having lovingly accepted my puja to fulfill my heartfelt wishes, please now return to Your divine seat, within the temple of my heart, and graciously come again tomorrow to accept my puja."
   ],

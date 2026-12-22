@@ -63,7 +63,14 @@ function shuffle(arr) {
 function renderStars(count, max = 3) {
     return '<span class="quiz-stars" aria-label="' + count + ' / ' + max + ' stars">' + Array.from({ length: max }, (_, i) => '<span class="' + (i < count ? 'on' : 'off') + '">' + star + '</span>').join('') + '</span>'
 }
+let visitTracked = false
 function trackHomeVisit() {
+    if (visitTracked || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return
+    try {
+        if (sessionStorage.getItem('sp-visited')) { visitTracked = true; return }
+        sessionStorage.setItem('sp-visited', '1')
+    } catch { }
+    visitTracked = true
     fetch('https://simkeyurapp.web.app/collect', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
