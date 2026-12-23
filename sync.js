@@ -1,0 +1,585 @@
+/* Optional Google Sign-In & Cloud Sync (Firebase Auth + Firestore).
+ * Offline-first: Firebase SDK is only loaded when the user signs in or has an active session. */
+const CloudSync = (() => {
+    const SDK_VERSION = '11.6.0'
+    const SDK_BASE = `https://www.gstatic.com/firebasejs/${SDK_VERSION}/`
+    const HOSTED_DOMAINS = new Set(['harikrishna.world', 'www.harikrishna.world', 'harikrishna-world.web.app'])
+    const AUTH_DOMAIN = HOSTED_DOMAINS.has(location.hostname)
+        ? location.hostname
+        : 'harikrishna-world.firebaseapp.com'
+
+    const FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyDxOGADQSygYGmZIwPRijfjZ1qS9G1S0a4',
+        authDomain: AUTH_DOMAIN,
+        projectId: 'harikrishna-world',
+        storageBucket: 'harikrishna-world.firebasestorage.app',
+        messagingSenderId: '515616830762',
+        appId: '1:515616830762:web:ce7195a6023b744e6e1a53'
+    }
+
+    const META_FLAG = 'sp-sync-signed-in'
+    const META_LAST = 'sp-sync-last'
+    const META_TS = 'sp-sync-ts'
+    const META_DIRTY = 'sp-sync-dirty'
+    const META_DIRTY_PREFS = 'sp-sync-dirty-prefs'
+    const META_DIRTY_QUIZ = 'sp-sync-dirty-quiz'
+    const META_REDIRECT = 'sp-sync-redirect'
+    const SKIP_KEYS = new Set(['watch-feed'])
+    const KEEP_ON_CLEAR = new Set(['lang', 'theme', 'watch-feed'])
+
+    let fb = null
+    let initPromise = null
+    let user = null
+    let status = 'idle' // idle | loading | syncing | synced | error | offline
+    let errorMsg = ''
+    let lastSyncedAt = Number(localStorage.getItem(META_LAST) || 0)
+    let dirtyPrefs = !!localStorage.getItem(META_DIRTY_PREFS)
+    let dirtyQuiz = !!localStorage.getItem(META_DIRTY_QUIZ)
+    let progress = 0
+    let stage = '' // '' | connect | prefs | quizzes | done
+    let doneTimer = null
+    let syncTimer = null
+    let syncing = false
+    let pendingScope = null
+    const BG_DEBOUNCE_MS = 15000
+    const listeners = new Set()
+
+    const wait = ms => new Promise(r => setTimeout(r, ms))
+    const setProgress = (pct, st) => { progress = pct; stage = st; emit() }
+
+    const emit = () => {
+        const snap = getState()
+        for (const fn of listeners) {
+            try { fn(snap) } catch { }
+        }
+    }
+
+    function getState() {
+        const hasCloud = !!user && !!lastSyncedAt
+        return {
+            user: user ? {
+                uid: user.uid,
+                name: user.displayName || '',
+                email: user.email || '',
+                photo: user.photoURL || ''
+            } : null,
+            status,
+            error: errorMsg,
+            lastSyncedAt,
+            progress,
+            stage,
+            synced: {
+                prefs: hasCloud && !dirtyPrefs,
+                quizzes: hasCloud && !dirtyQuiz
+            },
+            online: navigator.onLine
+        }
+    }
+
+    function readTimestamps() {
+        try { return JSON.parse(localStorage.getItem(META_TS)) || {} } catch { return {} }
+    }
+
+    function writeTimestamps(map) {
+        try { localStorage.setItem(META_TS, JSON.stringify(map)) } catch { }
+    }
+
+    function shouldSyncKey(k) {
+        return !!k && !SKIP_KEYS.has(k) && !k.startsWith('sync-')
+    }
+
+    function collectLocalPrefs() {
+        const data = {}
+        const ts = readTimestamps()
+        const now = Date.now()
+        for (let i = 0; i < localStorage.length; i++) {
+            const fullKey = localStorage.key(i)
+            if (!fullKey || !fullKey.startsWith('sp-')) continue
+            const k = fullKey.slice(3)
+            if (!shouldSyncKey(k)) continue
+            try {
+                data[k] = JSON.parse(localStorage.getItem(fullKey))
+                if (!ts[k]) ts[k] = now
+            } catch { }
+        }
+        return { data, ts }
+    }
+
+    function outfitKey(o) {
+        if (!o || typeof o !== 'object') return ''
+        return Object.keys(o).sort().map(k => k + ':' + o[k]).join('|')
+    }
+
+    function mergeKey(k, localVal, remoteVal, localTs, remoteTs) {
+        if (localVal === undefined) return { val: remoteVal, ts: remoteTs }
+        if (remoteVal === undefined) return { val: localVal, ts: localTs }
+
+        // Vastra / Shangar favorites: union & dedupe
+        if (k === 'shangar-favorites' && Array.isArray(localVal) && Array.isArray(remoteVal)) {
+            const out = []
+            const seen = new Set()
+            const primary = remoteTs > localTs ? [remoteVal, localVal] : [localVal, remoteVal]
+            for (const list of primary) {
+                for (const item of list) {
+                    const sig = outfitKey(item)
+                    if (!sig || seen.has(sig)) continue
+                    seen.add(sig)
+                    out.push(item)
+                }
+            }
+            return { val: out, ts: Math.max(localTs, remoteTs) }
+        }
+
+        // Kirtan favorites: union & dedupe by id (max 100)
+        if (k === 'kirtan-favs' && Array.isArray(localVal) && Array.isArray(remoteVal)) {
+            const out = []
+            const seen = new Set()
+            const primary = remoteTs > localTs ? [remoteVal, localVal] : [localVal, remoteVal]
+            for (const list of primary) {
+                for (const item of list) {
+                    if (!item || item.id == null || seen.has(item.id)) continue
+                    seen.add(item.id)
+                    out.push(item)
+                }
+            }
+            return { val: out.slice(0, 100), ts: Math.max(localTs, remoteTs) }
+        }
+
+        // Gems progress: max stars per level
+        if (k === 'gems-progress' && localVal && remoteVal) {
+            const a = Array.isArray(localVal.stars) ? localVal.stars : []
+            const b = Array.isArray(remoteVal.stars) ? remoteVal.stars : []
+            const len = Math.max(a.length, b.length)
+            const stars = Array.from({ length: len }, (_, i) => Math.max(Number(a[i]) || 0, Number(b[i]) || 0))
+            return { val: { stars }, ts: Math.max(localTs, remoteTs) }
+        }
+
+        // Memory match best turns: lowest turns wins
+        if (k.startsWith('memory-best-') && Number.isFinite(Number(localVal)) && Number.isFinite(Number(remoteVal))) {
+            return { val: Math.min(Number(localVal), Number(remoteVal)), ts: Math.max(localTs, remoteTs) }
+        }
+
+        // Nitya Puja streak: latest day, or higher streak on same day
+        if (k === 'puja-star' && localVal && remoteVal) {
+            const ld = Number(localVal.day) || 0, rd = Number(remoteVal.day) || 0
+            if (ld === rd) {
+                return { val: { day: ld, days: Math.max(Number(localVal.days) || 0, Number(remoteVal.days) || 0) }, ts: Math.max(localTs, remoteTs) }
+            }
+            return rd > ld ? { val: remoteVal, ts: remoteTs } : { val: localVal, ts: localTs }
+        }
+
+        // Nitya Puja shloka progress: keep highest
+        if (k === 'puja-shloka') {
+            return { val: Math.max(Number(localVal) || 1, Number(remoteVal) || 1), ts: Math.max(localTs, remoteTs) }
+        }
+
+        // Japa counter: max count if same day, else more recent day
+        if (k === 'japa-count' && localVal && remoteVal && typeof localVal === 'object' && typeof remoteVal === 'object') {
+            if (localVal.day === remoteVal.day) {
+                return { val: { day: localVal.day, count: Math.max(Number(localVal.count) || 0, Number(remoteVal.count) || 0) }, ts: Math.max(localTs, remoteTs) }
+            }
+            const lt = Date.parse(localVal.day) || 0, rt = Date.parse(remoteVal.day) || 0
+            return rt > lt ? { val: remoteVal, ts: remoteTs } : { val: localVal, ts: localTs }
+        }
+
+        // Lok Yatra: keep more progress (more collected or further location), else latest
+        if (k === 'loks' && localVal && remoteVal && typeof localVal === 'object' && typeof remoteVal === 'object') {
+            const lg = Array.isArray(localVal.got) ? localVal.got.length : Object.keys(localVal.got || {}).length
+            const rg = Array.isArray(remoteVal.got) ? remoteVal.got.length : Object.keys(remoteVal.got || {}).length
+            if (rg !== lg) return rg > lg ? { val: remoteVal, ts: remoteTs } : { val: localVal, ts: localTs }
+            if ((remoteVal.at || 0) !== (localVal.at || 0)) {
+                return (remoteVal.at || 0) > (localVal.at || 0) ? { val: remoteVal, ts: remoteTs } : { val: localVal, ts: localTs }
+            }
+        }
+
+        // Default: latest timestamp wins
+        return remoteTs > localTs ? { val: remoteVal, ts: remoteTs } : { val: localVal, ts: localTs }
+    }
+
+    async function ensureFirebase() {
+        if (fb) return fb
+        if (initPromise) return initPromise
+        initPromise = (async () => {
+            const [appMod, authMod, fsMod] = await Promise.all([
+                import(SDK_BASE + 'firebase-app.js'),
+                import(SDK_BASE + 'firebase-auth.js'),
+                import(SDK_BASE + 'firebase-firestore.js')
+            ])
+            const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(FIREBASE_CONFIG)
+            const auth = authMod.getAuth(app)
+            const db = fsMod.getFirestore(app)
+            const provider = new authMod.GoogleAuthProvider()
+            provider.setCustomParameters({ prompt: 'select_account' })
+
+            fb = { app, auth, db, provider, authMod, fsMod }
+
+            authMod.onAuthStateChanged(auth, async u => {
+                user = u || null
+                if (user) {
+                    try { localStorage.setItem(META_FLAG, '1') } catch { }
+                    status = 'synced'
+                    errorMsg = ''
+                    emit()
+                    await syncAll({ manual: false, scope: 'all' })
+                } else {
+                    try { localStorage.removeItem(META_FLAG) } catch { }
+                    status = 'idle'
+                    emit()
+                }
+            })
+
+            // Complete redirect sign-in if we fell back to signInWithRedirect (e.g. iOS PWA)
+            if (sessionStorage.getItem(META_REDIRECT)) {
+                sessionStorage.removeItem(META_REDIRECT)
+                try {
+                    await authMod.getRedirectResult(auth)
+                } catch (err) {
+                    errorMsg = friendlyError(err)
+                    status = 'error'
+                    emit()
+                }
+            }
+
+            return fb
+        })().catch(err => {
+            initPromise = null
+            throw err
+        })
+        return initPromise
+    }
+
+    function friendlyError(err) {
+        const code = err?.code || ''
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return ''
+        if (code === 'auth/network-request-failed' || !navigator.onLine) {
+            return typeof t === 'function'
+                ? t('You are offline. Connect to the internet and try again.', 'તમે ઑફલાઇન છો. ઇન્ટરનેટ સાથે જોડાઈને ફરી પ્રયાસ કરો.')
+                : 'You are offline.'
+        }
+        if (code === 'auth/configuration-not-found' || code === 'auth/operation-not-allowed') {
+            return typeof t === 'function'
+                ? t('Google Sign-In is not enabled yet in Firebase Console.', 'Firebase Consoleમાં Google Sign-In હજુ ચાલુ નથી.')
+                : 'Google Sign-In is not enabled yet.'
+        }
+        if (code === 'auth/unauthorized-domain') {
+            return typeof t === 'function'
+                ? t('This domain is not authorized for sign-in yet.', 'આ ડોમેન હજુ સાઇન-ઇન માટે મંજૂર નથી.')
+                : 'This domain is not authorized for sign-in.'
+        }
+        return err?.message || 'Sync error'
+    }
+
+    async function syncPrefs() {
+        if (!fb || !user) return false
+        const { doc, getDoc, setDoc } = fb.fsMod
+        const ref = doc(fb.db, 'users', user.uid, 'sync', 'prefs')
+        const snap = await getDoc(ref)
+        const remote = snap.exists() ? snap.data() : null
+        const remoteData = (remote && typeof remote.data === 'object' && remote.data) || {}
+        const remoteTs = (remote && typeof remote.ts === 'object' && remote.ts) || {}
+
+        const { data: localData, ts: localTs } = collectLocalPrefs()
+        const allKeys = new Set([...Object.keys(localData), ...Object.keys(remoteData)])
+        const mergedData = {}
+        const mergedTs = {}
+        let localChanged = false
+        let remoteChanged = !snap.exists()
+
+        for (const k of allKeys) {
+            if (!shouldSyncKey(k)) continue
+            const lVal = localData[k], rVal = remoteData[k]
+            const lT = Number(localTs[k]) || 0, rT = Number(remoteTs[k]) || 0
+            const { val, ts } = mergeKey(k, lVal, rVal, lT, rT)
+            mergedData[k] = val
+            mergedTs[k] = ts
+            if (JSON.stringify(val) !== JSON.stringify(lVal)) localChanged = true
+            if (JSON.stringify(val) !== JSON.stringify(rVal)) remoteChanged = true
+        }
+
+        if (localChanged) {
+            for (const [k, v] of Object.entries(mergedData)) {
+                try { localStorage.setItem('sp-' + k, JSON.stringify(v)) } catch { }
+            }
+        }
+        writeTimestamps(mergedTs)
+
+        if (remoteChanged) {
+            await setDoc(ref, {
+                data: mergedData,
+                ts: mergedTs,
+                updatedAt: Date.now()
+            })
+        }
+        return localChanged
+    }
+
+    async function syncQuizzes() {
+        if (!fb || !user || typeof ShikshapatriDB === 'undefined') return false
+        const { doc, getDoc, setDoc } = fb.fsMod
+        const ref = doc(fb.db, 'users', user.uid, 'sync', 'quizzes')
+        const snap = await getDoc(ref)
+        const remote = snap.exists() ? snap.data() : null
+
+        const localChanged = remote ? await ShikshapatriDB.mergeQuizData(remote) : false
+        const merged = await ShikshapatriDB.exportQuizData()
+
+        const rSessions = Array.isArray(remote?.sessions) ? remote.sessions.length : 0
+        const rResponses = Array.isArray(remote?.responses) ? remote.responses.length : 0
+        const remoteChanged = !snap.exists() || merged.sessions.length !== rSessions || merged.responses.length !== rResponses
+
+        if (remoteChanged) {
+            await setDoc(ref, {
+                sessions: merged.sessions,
+                responses: merged.responses,
+                updatedAt: Date.now()
+            })
+        }
+        return localChanged
+    }
+
+    function combineScope(a, b) {
+        if (!a) return b
+        if (!b || a === b) return a
+        return 'all'
+    }
+
+    async function syncAll({ manual = false, scope = 'all' } = {}) {
+        if (!user) return
+        if (!navigator.onLine) {
+            status = 'offline'
+            progress = 0
+            stage = ''
+            emit()
+            return
+        }
+        if (syncing) {
+            pendingScope = combineScope(pendingScope, scope)
+            return
+        }
+        clearTimeout(doneTimer)
+        clearTimeout(syncTimer)
+        syncing = true
+        status = 'syncing'
+        errorMsg = ''
+
+        const doPrefs = scope === 'all' || scope === 'prefs'
+        const doQuizzes = scope === 'all' || scope === 'quizzes'
+        setProgress(15, 'connect')
+        try {
+            const pace = manual ? (ms => wait(ms)) : (() => Promise.resolve())
+            await Promise.all([ensureFirebase(), pace(180)])
+            let prefsChanged = false
+            let quizChanged = false
+
+            if (doPrefs) {
+                setProgress(doQuizzes ? 48 : 58, 'prefs')
+                ;[prefsChanged] = await Promise.all([syncPrefs(), pace(240)])
+                dirtyPrefs = false
+                try { localStorage.removeItem(META_DIRTY_PREFS) } catch { }
+                if (!lastSyncedAt) lastSyncedAt = Date.now()
+            }
+
+            if (doQuizzes) {
+                setProgress(doPrefs ? 82 : 58, 'quizzes')
+                ;[quizChanged] = await Promise.all([syncQuizzes(), pace(240)])
+                dirtyQuiz = false
+                try { localStorage.removeItem(META_DIRTY_QUIZ) } catch { }
+            }
+
+            lastSyncedAt = Date.now()
+            try {
+                localStorage.setItem(META_LAST, String(lastSyncedAt))
+                if (!dirtyPrefs && !dirtyQuiz) localStorage.removeItem(META_DIRTY)
+            } catch { }
+            status = 'synced'
+            setProgress(100, 'done')
+            doneTimer = setTimeout(() => {
+                if (stage === 'done') {
+                    progress = 0
+                    stage = ''
+                    emit()
+                }
+            }, manual ? 1800 : 900)
+            if (prefsChanged || quizChanged) {
+                window.dispatchEvent(new CustomEvent('sp-sync-applied', { detail: { prefsChanged, quizChanged } }))
+            }
+        } catch (err) {
+            console.warn('Cloud sync failed:', err)
+            errorMsg = friendlyError(err)
+            status = navigator.onLine ? 'error' : 'offline'
+            progress = 0
+            stage = ''
+            emit()
+        } finally {
+            syncing = false
+            if (pendingScope) {
+                const next = pendingScope
+                pendingScope = null
+                syncAll({ manual: false, scope: next })
+            }
+        }
+    }
+
+    function dirtyScope() {
+        if (dirtyPrefs && dirtyQuiz) return 'all'
+        if (dirtyPrefs) return 'prefs'
+        if (dirtyQuiz) return 'quizzes'
+        return null
+    }
+
+    function flushDirty() {
+        const scope = dirtyScope()
+        if (scope && user && navigator.onLine) {
+            clearTimeout(syncTimer)
+            syncAll({ manual: false, scope })
+        }
+    }
+
+    function scheduleSync(kind) {
+        if (!user && !localStorage.getItem(META_FLAG)) return
+        try { localStorage.setItem(META_DIRTY, '1') } catch { }
+        if (kind === 'quiz') {
+            dirtyQuiz = true
+            try { localStorage.setItem(META_DIRTY_QUIZ, '1') } catch { }
+        } else {
+            dirtyPrefs = true
+            try { localStorage.setItem(META_DIRTY_PREFS, '1') } catch { }
+        }
+        if (!navigator.onLine) {
+            status = 'offline'
+            emit()
+            return
+        }
+        emit()
+        clearTimeout(syncTimer)
+        syncTimer = setTimeout(flushDirty, BG_DEBOUNCE_MS)
+    }
+
+    function noteLocalSave(key) {
+        if (!shouldSyncKey(key)) return
+        const ts = readTimestamps()
+        ts[key] = Date.now()
+        writeTimestamps(ts)
+        scheduleSync('prefs')
+    }
+
+    async function signIn() {
+        if (!navigator.onLine) {
+            errorMsg = friendlyError(null)
+            status = 'offline'
+            emit()
+            return false
+        }
+        status = 'loading'
+        errorMsg = ''
+        emit()
+        try {
+            const { auth, provider, authMod } = await ensureFirebase()
+            try {
+                await authMod.signInWithPopup(auth, provider)
+                return true
+            } catch (err) {
+                const code = err?.code || ''
+                if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+                    sessionStorage.setItem(META_REDIRECT, '1')
+                    await authMod.signInWithRedirect(auth, provider)
+                    return true
+                }
+                throw err
+            }
+        } catch (err) {
+            const msg = friendlyError(err)
+            errorMsg = msg
+            status = msg ? 'error' : 'idle'
+            emit()
+            return false
+        }
+    }
+
+    async function signOut({ clearLocal = false } = {}) {
+        clearTimeout(syncTimer)
+        status = 'syncing'
+        errorMsg = ''
+        emit()
+        try {
+            // Save any pending local progress to the cloud before signing out.
+            const pending = dirtyScope()
+            if (user && navigator.onLine && pending) {
+                await syncAll({ manual: false, scope: pending })
+            }
+            if (fb) {
+                await fb.authMod.signOut(fb.auth)
+            }
+            user = null
+            try {
+                localStorage.removeItem(META_FLAG)
+                localStorage.removeItem(META_LAST)
+                localStorage.removeItem(META_DIRTY)
+                localStorage.removeItem(META_DIRTY_PREFS)
+                localStorage.removeItem(META_DIRTY_QUIZ)
+            } catch { }
+            dirtyPrefs = false
+            dirtyQuiz = false
+            lastSyncedAt = 0
+
+            if (clearLocal) {
+                const toRemove = []
+                for (let i = 0; i < localStorage.length; i++) {
+                    const fullKey = localStorage.key(i)
+                    if (!fullKey || !fullKey.startsWith('sp-')) continue
+                    const k = fullKey.slice(3)
+                    if (!KEEP_ON_CLEAR.has(k)) toRemove.push(fullKey)
+                }
+                for (const fullKey of toRemove) {
+                    try { localStorage.removeItem(fullKey) } catch { }
+                }
+                if (typeof ShikshapatriDB !== 'undefined') {
+                    await ShikshapatriDB.clearUserData()
+                }
+                window.dispatchEvent(new CustomEvent('sp-sync-applied', { detail: { cleared: true } }))
+            }
+            status = 'idle'
+            emit()
+        } catch (err) {
+            errorMsg = friendlyError(err)
+            status = 'error'
+            emit()
+        }
+    }
+
+    // Listen for local quiz saves & connectivity / visibility changes
+    window.addEventListener('sp-quiz-saved', () => scheduleSync('quiz'))
+    window.addEventListener('online', () => {
+        if (user) syncAll({ manual: false, scope: dirtyScope() || 'all' })
+        else if (localStorage.getItem(META_FLAG)) ensureFirebase().catch(() => { })
+        emit()
+    })
+    window.addEventListener('offline', () => {
+        if (user) status = 'offline'
+        emit()
+    })
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            flushDirty()
+        } else if (document.visibilityState === 'visible' && user && navigator.onLine) {
+            const pending = dirtyScope()
+            if (pending) syncAll({ manual: false, scope: pending })
+            else if (Date.now() - lastSyncedAt > 120000) syncAll({ manual: false, scope: 'all' })
+        }
+    })
+    window.addEventListener('pagehide', flushDirty)
+
+    // Auto-restore session in the background only if user previously signed in or returned from redirect
+    if ((localStorage.getItem(META_FLAG) || sessionStorage.getItem(META_REDIRECT)) && navigator.onLine) {
+        setTimeout(() => { ensureFirebase().catch(() => { }) }, 300)
+    }
+
+    return {
+        getState,
+        subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) },
+        noteLocalSave,
+        signIn,
+        syncNow: () => syncAll({ manual: true, scope: 'all' }),
+        signOut
+    }
+})()

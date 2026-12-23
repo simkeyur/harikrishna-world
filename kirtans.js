@@ -10,11 +10,11 @@ const KirtanReader = (() => {
 
     // Kids-friendly daily collections first, then Nand Santos.
     const DAILY = [
-        { id: 'aarti', file: 'all_aarti_ashtak_collection.json', emoji: '🪔', bg: '#fff1d6', fg: '#813c16', en: 'Aarti & Ashtak', gu: 'આરતી અને અષ્ટક', desc_en: 'Daily prayers & morning-evening aartis', desc_gu: 'રોજની પ્રાર્થના અને આરતીઓ', count: 26 },
-        { id: 'chesta', file: 'nitya_kriya.json', section: 'full_chesta', emoji: '🌙', bg: '#e6f0fb', fg: '#24508a', en: 'Chesta', gu: 'ચેષ્ટા', desc_en: '13 padas of Maharaj’s daily life', desc_gu: 'મહારાજની નિત્યલીલાના ૧૩ પદ', count: 13 },
-        { id: 'shayan', file: 'nitya_kriya.json', section: 'shayan_kirtans', emoji: '✨', bg: '#f2e9fc', fg: '#5a3a7a', en: 'Bedtime (Shayan)', gu: 'શયન કીર્તન', desc_en: 'Calm night kirtans before sleep', desc_gu: 'સૂતા પહેલાનાં શાંત કીર્તનો', count: 4 },
-        { id: 'dhyan', file: 'nitya_kriya.json', section: 'dhyan_chintamani', emoji: '🪷', bg: '#e0f3e8', fg: '#115a43', en: 'Murti Dhyan', gu: 'મૂર્તિ ધ્યાન', desc_en: 'Vandu Sahajanand rasrup (8 padas)', desc_gu: 'વંદું સહજાનંદ રસરૂપ (૮ પદ)', count: 1 },
-        { id: 'godi', file: 'nitya_kriya.json', section: 'godi_padas', emoji: '🎶', bg: '#ffe8ee', fg: '#8a2b4d', en: 'Godi Padas', gu: 'ગોદી પદ', desc_en: 'Evening sabha singing padas', desc_gu: 'સાંજની સભાના ગોદી પદ', count: 12 },
+        { id: 'aarti', file: 'all_aarti_ashtak_collection.json', img: 'kirtans/img/aarti.webp', sticker: true, emoji: '🪔', bg: '#fff1d6', fg: '#813c16', en: 'Aarti & Ashtak', gu: 'આરતી અને અષ્ટક', desc_en: 'Daily prayers & morning-evening aartis', desc_gu: 'રોજની પ્રાર્થના અને આરતીઓ', count: 26 },
+        { id: 'chesta', file: 'nitya_kriya.json', section: 'full_chesta', img: 'kirtans/img/chesta.webp', sticker: true, emoji: '🌙', bg: '#e6f0fb', fg: '#24508a', en: 'Chesta', gu: 'ચેષ્ટા', desc_en: '13 padas of Maharaj’s daily life', desc_gu: 'મહારાજની નિત્યલીલાના ૧૩ પદ', count: 13 },
+        { id: 'shayan', file: 'nitya_kriya.json', section: 'shayan_kirtans', img: 'kirtans/img/shayan.webp', sticker: true, emoji: '✨', bg: '#f2e9fc', fg: '#5a3a7a', en: 'Bedtime (Shayan)', gu: 'શયન કીર્તન', desc_en: 'Calm night kirtans before sleep', desc_gu: 'સૂતા પહેલાનાં શાંત કીર્તનો', count: 4 },
+        { id: 'dhyan', file: 'nitya_kriya.json', section: 'dhyan_chintamani', img: 'kirtans/img/dhyan.webp', sticker: true, emoji: '🪷', bg: '#e0f3e8', fg: '#115a43', en: 'Murti Dhyan', gu: 'મૂર્તિ ધ્યાન', desc_en: 'Vandu Sahajanand rasrup (8 padas)', desc_gu: 'વંદું સહજાનંદ રસરૂપ (૮ પદ)', count: 1 },
+        { id: 'godi', file: 'nitya_kriya.json', section: 'godi_padas', img: 'kirtans/img/godi.webp', sticker: true, emoji: '🎶', bg: '#ffe8ee', fg: '#8a2b4d', en: 'Godi Padas', gu: 'ગોદી પદ', desc_en: 'Evening sabha singing padas', desc_gu: 'સાંજની સભાના ગોદી પદ', count: 12 },
     ]
 
     const SAINTS = [
@@ -136,7 +136,7 @@ const KirtanReader = (() => {
 
     function cardHtml(c) {
         const visual = c.img
-            ? `<img class="kn-portrait" src="${c.img}" width="96" height="96" loading="lazy" alt="">`
+            ? `<img class="kn-portrait${c.sticker ? ' kn-sticker' : ''}" src="${c.img}" width="96" height="96" loading="lazy" alt="">`
             : `<span class="kn-emoji" aria-hidden="true">${c.emoji}</span>`
         return `<a class="kn-card" style="background:${c.bg};color:${c.fg}" href="#kirtans/${c.id}">
             ${visual}
@@ -268,7 +268,7 @@ const KirtanReader = (() => {
     function renderCollection(main, col, items) {
         setSubnav({ back: '#kirtans', title: colName(col), reading: t('Kirtans', 'કીર્તન') })
         const visual = col.img
-            ? `<img class="kn-portrait" src="${col.img}" width="96" height="96" alt="">`
+            ? `<img class="kn-portrait${col.sticker ? ' kn-sticker' : ''}" src="${col.img}" width="96" height="96" alt="">`
             : `<span class="kn-emoji" aria-hidden="true">${col.emoji}</span>`
         main.innerHTML = `<section class="kn-banner" style="background:${col.bg};color:${col.fg}">
             ${visual}

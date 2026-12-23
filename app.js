@@ -1,4 +1,4 @@
-const $ = s => document.querySelector(s), get = (k, d) => { try { return JSON.parse(localStorage.getItem('sp-' + k)) ?? d } catch { return d } }, save = (k, v) => { try { localStorage.setItem('sp-' + k, JSON.stringify(v)) } catch { } }
+const $ = s => document.querySelector(s), get = (k, d) => { try { return JSON.parse(localStorage.getItem('sp-' + k)) ?? d } catch { return d } }, save = (k, v) => { try { localStorage.setItem('sp-' + k, JSON.stringify(v)) } catch { } if (typeof CloudSync !== 'undefined') CloudSync.noteLocalSave(k) }
 let lang = get('lang', 0), last = get('last', 1), topics = [], data = [], quizzes = [], vachQuizzes = [], backRoute = '', activeQuiz = null
 let bookOpening = false, bookReady = false, bookFailed = false
 const t = (a, b) => lang ? b : a, n = i => lang ? String(i).replace(/\d/g, x => '૦૧૨૩૪૫૬૭૮૯'[x]) : i
@@ -46,15 +46,174 @@ function showInstall() {
     dialog.innerHTML = '<h3>' + t('Add to Home Screen', 'હોમ સ્ક્રીન પર ઉમેરો') + '</h3><p><b>iPhone / iPad</b><br>' + t('Open this page in Safari. Tap Share, then Add to Home Screen. Turn on Open as Web App if shown and tap Add.', 'Safariમાં આ પાનું ખોલો. Share દબાવી Add to Home Screen પસંદ કરો. Open as Web App દેખાય તો ચાલુ કરો અને Add દબાવો.') + '</p><p><b>Android</b><br>' + t('Open the Chrome menu and choose Add to Home screen or Install app.', 'Chromeના મેનુમાં Add to Home screen કે Install app પસંદ કરો.') + '</p><button class="minor">' + t('Close', 'બંધ કરો') + '</button>'
     document.body.append(dialog); dialog.querySelector('button').onclick = () => dialog.close(); dialog.onclose = () => dialog.remove(); dialog.showModal()
 }
+function formatSyncTime(ts) {
+    if (!ts) return ''
+    const diff = Date.now() - ts
+    if (diff < 60000) return t('just now', 'હમણાં જ')
+    if (diff < 3600000) {
+        const mins = Math.max(1, Math.round(diff / 60000))
+        return t(mins + ' min ago', n(mins) + ' મિનિટ પહેલાં')
+    }
+    try {
+        return new Date(ts).toLocaleString(lang ? 'gu-IN' : undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+    } catch { return '' }
+}
+function syncStageLabel(stage) {
+    if (stage === 'connect') return t('Connecting to cloud…', 'ક્લાઉડ સાથે જોડાઈ રહ્યું છે…')
+    if (stage === 'prefs') return t('Syncing favorites & progress…', 'ફેવરિટ અને પ્રગતિ સિંક થઈ રહી છે…')
+    if (stage === 'quizzes') return t('Syncing quiz scores…', 'ક્વિઝ સ્કોર સિંક થઈ રહ્યા છે…')
+    if (stage === 'done') return t('All synced!', 'બધું સિંક થઈ ગયું!')
+    return ''
+}
+function syncStatusText(s) {
+    return s.status === 'syncing'
+        ? t('Syncing…', 'સિંક થઈ રહ્યું છે…')
+        : s.status === 'offline'
+            ? t('Offline · Changes will sync when online', 'ઑફલાઇન · ઇન્ટરનેટ આવ્યે સિંક થશે')
+            : s.lastSyncedAt
+                ? t('Synced · ', 'સિંક થયું · ') + formatSyncTime(s.lastSyncedAt)
+                : t('Signed in', 'સાઇન ઇન થયેલ')
+}
+function syncSavedListHtml(s) {
+    const vastra = (get('shangar-favorites', []) || []).length
+    const kirtans = (get('kirtan-favs', []) || []).length
+    const gems = (get('gems-progress', { stars: [] })?.stars || []).reduce((a, b) => a + (Number(b) || 0), 0)
+    const streak = get('puja-star', {})?.days || 0
+    const prefsOk = !!s?.synced?.prefs
+    const quizOk = !!s?.synced?.quizzes
+    const tickIcon = '<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>'
+    const crossIcon = '<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>'
+    const rows = [
+        ['quiz', t('Quiz scores', 'ક્વિઝ સ્કોર'), '', quizOk],
+        ['vastra', t('Vastra favorites', 'વસ્ત્ર પસંદગી'), vastra ? n(vastra) : '', prefsOk],
+        ['kirtan', t('Kirtan favorites', 'કીર્તન ફેવરિટ'), kirtans ? n(kirtans) : '', prefsOk],
+        ['puja', t('Nitya Puja & Japa', 'નિત્ય પૂજા અને જપ'), streak ? n(streak) + ' ' + t('day streak', 'દિવસ') : '', prefsOk],
+        ['games', t('Game stars & progress', 'રમત સ્ટાર અને પ્રગતિ'), gems ? n(gems) + ' ★' : '', prefsOk]
+    ]
+    const syncedLabel = t('Synced', 'સિંક થયેલ')
+    const notSyncedLabel = t('Not synced', 'સિંક નથી')
+    return '<ul class="sync-list" aria-label="' + t('Synced items', 'સિંક થયેલ વિગતો') + '">' +
+        rows.map(([key, label, detail, ok]) =>
+            '<li class="sync-item" data-sync-row="' + key + '">' +
+            '<span class="sync-item-name">' + esc(label) + (detail ? ' <small>' + esc(detail) + '</small>' : '') + '</span>' +
+            '<span class="sync-mark ' + (ok ? 'ok' : 'no') + '" aria-label="' + (ok ? syncedLabel : notSyncedLabel) + '" title="' + (ok ? syncedLabel : notSyncedLabel) + '">' + (ok ? tickIcon : crossIcon) + '</span>' +
+            '</li>'
+        ).join('') + '</ul>'
+}
+function syncCardHtml() {
+    if (typeof CloudSync === 'undefined') return ''
+    const s = CloudSync.getState()
+    const googleSvg = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.5c-.2 1.3-1 2.4-2.1 3.1v2.6h3.4c2-1.8 3-4.5 3-7.6z"/><path fill="#34A853" d="M12 22c2.8 0 5.1-.9 6.8-2.5l-3.4-2.6c-.9.6-2.1 1-3.4 1-2.6 0-4.9-1.8-5.7-4.2H2.8v2.7C4.5 19.8 8 22 12 22z"/><path fill="#FBBC05" d="M6.3 13.7c-.2-.6-.3-1.1-.3-1.7s.1-1.1.3-1.7V7.6H2.8C2.1 9 1.7 10.4 1.7 12s.4 3 1.1 4.4l3.5-2.7z"/><path fill="#EA4335" d="M12 6.1c1.5 0 2.9.5 3.9 1.5l2.9-2.9C17.1 3.1 14.8 2 12 2 8 2 4.5 4.2 2.8 7.6l3.5 2.7C7.1 7.9 9.4 6.1 12 6.1z"/></svg>'
+    const syncSvg = svg('<path d="M21 12a9 9 0 0 1-15.4 6.4L3 16m0 5v-5h5M3 12a9 9 0 0 1 15.4-6.4L21 8m0-5v5h-5"/>')
+    const errHtml = s.error ? '<p class="sync-error" role="alert">' + esc(s.error) + '</p>' : ''
+    const savedHtml = syncSavedListHtml(s)
+    if (!s.user) {
+        const busy = s.status === 'loading'
+        return '<div class="set-card sync-card" id="sync-card" data-uid=""><h3>' + t('Sign in & Sync', 'સાઇન ઇન અને સિંક') + '</h3>' +
+            '<p>' + t('Sign in with Google to back up your progress and switch devices without losing anything.', 'તમારી પ્રગતિ સાચવવા અને બીજા ઉપકરણ પર ચાલુ રાખવા Googleથી સાઇન ઇન કરો.') + '</p>' +
+            savedHtml +
+            errHtml +
+            '<button type="button" class="sync-google-btn" id="sync-signin"' + (busy ? ' disabled' : '') + '>' + googleSvg + '<span>' +
+            (busy ? t('Signing in…', 'સાઇન ઇન થઈ રહ્યું છે…') : t('Sign in with Google', 'Googleથી સાઇન ઇન કરો')) + '</span></button></div>'
+    }
+    const initial = esc((s.user.name || s.user.email || 'U').charAt(0).toUpperCase())
+    const avatar = s.user.photo
+        ? '<img class="sync-avatar" src="' + esc(s.user.photo) + '" alt="" referrerpolicy="no-referrer">'
+        : '<span class="sync-avatar sync-avatar-fallback" aria-hidden="true">' + initial + '</span>'
+    const showBar = s.status === 'syncing' || s.stage === 'done'
+    const pct = Math.max(0, Math.min(100, s.progress || 0))
+    const barHtml = '<div class="sync-progress' + (showBar ? ' show' : '') + (s.stage === 'done' ? ' done' : '') + '">' +
+        '<div class="sync-progress-head"><span class="sync-stage">' + esc(syncStageLabel(s.stage)) + '</span><span class="sync-pct">' + n(pct) + '%</span></div>' +
+        '<div class="sync-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
+        '<div class="sync-bar-fill" style="width:' + pct + '%"></div></div></div>'
+    return '<div class="set-card sync-card" id="sync-card" data-uid="' + esc(s.user.uid) + '">' +
+        '<div class="sync-head"><h3>' + t('Sign in & Sync', 'સાઇન ઇન અને સિંક') + '</h3>' +
+        '<div class="sync-actions">' +
+        '<button type="button" class="minor" id="sync-now"' + (s.status === 'syncing' ? ' disabled' : '') + '>' + syncSvg + '<span>' + t('Sync', 'સિંક') + '</span></button>' +
+        '<button type="button" class="minor" id="sync-signout"' + (s.status === 'syncing' ? ' disabled' : '') + '>' + t('Sign out', 'સાઇન આઉટ') + '</button>' +
+        '</div></div>' +
+        '<div class="sync-user">' + avatar + '<div class="sync-meta"><strong>' + esc(s.user.name || t('Signed-in account', 'સાઇન ઇન એકાઉન્ટ')) + '</strong><span>' + esc(s.user.email) + '</span></div></div>' +
+        '<p class="sync-status">' + esc(syncStatusText(s)) + '</p>' +
+        barHtml +
+        savedHtml +
+        errHtml +
+        '</div>'
+}
+function updateSyncCardInPlace(card, s) {
+    const uid = s.user ? s.user.uid : ''
+    if (!uid || card.dataset.uid !== uid || s.error || card.querySelector('.sync-error')) {
+        card.outerHTML = syncCardHtml()
+        bindSyncCard()
+        return
+    }
+    const statusEl = card.querySelector('.sync-status')
+    if (statusEl) statusEl.textContent = syncStatusText(s)
+    const prog = card.querySelector('.sync-progress')
+    if (prog) {
+        const showBar = s.status === 'syncing' || s.stage === 'done'
+        const pct = Math.max(0, Math.min(100, s.progress || 0))
+        prog.classList.toggle('show', showBar)
+        prog.classList.toggle('done', s.stage === 'done')
+        const stageEl = prog.querySelector('.sync-stage')
+        const pctEl = prog.querySelector('.sync-pct')
+        const barEl = prog.querySelector('.sync-bar')
+        const fillEl = prog.querySelector('.sync-bar-fill')
+        if (stageEl) stageEl.textContent = syncStageLabel(s.stage)
+        if (pctEl) pctEl.textContent = n(pct) + '%'
+        if (barEl) barEl.setAttribute('aria-valuenow', String(pct))
+        if (fillEl) fillEl.style.width = pct + '%'
+    }
+    const listEl = card.querySelector('.sync-list')
+    if (listEl) listEl.outerHTML = syncSavedListHtml(s)
+    const busy = s.status === 'syncing'
+    const nowBtn = card.querySelector('#sync-now')
+    const outBtn = card.querySelector('#sync-signout')
+    if (nowBtn) nowBtn.disabled = busy
+    if (outBtn) outBtn.disabled = busy
+}
+function showSignOutDialog() {
+    const dialog = document.createElement('dialog')
+    dialog.className = 'sync-dialog'
+    dialog.innerHTML = '<h3>' + t('Sign out?', 'સાઇન આઉટ કરવું છે?') + '</h3>' +
+        '<p>' + t('Your latest progress will be saved to your Google account first. What would you like to do with the progress stored on this device?', 'તમારી તાજેતરની પ્રગતિ પહેલા તમારા Google એકાઉન્ટમાં સાચવવામાં આવશે. આ ઉપકરણ પરની પ્રગતિનું શું કરવું?') + '</p>' +
+        '<div class="sync-dialog-actions">' +
+        '<button type="button" class="minor" id="so-keep">' + t('Save & keep on this device', 'સાચવો અને આ ઉપકરણ પર રાખો') + '</button>' +
+        '<button type="button" class="minor sync-danger" id="so-clear">' + t('Save & clear this device', 'સાચવો અને આ ઉપકરણ પરથી ભૂંસો') + '</button>' +
+        '<button type="button" class="minor" id="so-cancel">' + t('Cancel', 'રદ કરો') + '</button>' +
+        '</div>'
+    document.body.append(dialog)
+    const close = () => dialog.close()
+    dialog.querySelector('#so-keep').onclick = () => { close(); CloudSync.signOut({ clearLocal: false }) }
+    dialog.querySelector('#so-clear').onclick = () => { close(); CloudSync.signOut({ clearLocal: true }) }
+    dialog.querySelector('#so-cancel').onclick = close
+    dialog.onclose = () => dialog.remove()
+    dialog.showModal()
+}
+function bindSyncCard() {
+    if ($('#sync-signin')) $('#sync-signin').onclick = () => CloudSync.signIn()
+    if ($('#sync-now')) $('#sync-now').onclick = () => CloudSync.syncNow()
+    if ($('#sync-signout')) $('#sync-signout').onclick = showSignOutDialog
+}
 function settingsPage() {
     const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone
     const choice = (name, value, current, label) => '<button type="button" class="seg' + (value === current ? ' on' : '') + '" aria-pressed="' + (value === current) + '" data-' + name + '="' + value + '">' + label + '</button>'
     return '<section class="settings"><h2>' + t('Settings', 'સેટિંગ્સ') + '</h2>' +
-        '<div class="set-card"><h3>' + t('Language', 'ભાષા') + '</h3><div class="segs">' + choice('lang', '0', String(lang), 'English') + choice('lang', '1', String(lang), 'ગુજરાતી') + '</div></div>' +
-        '<div class="set-card"><h3>' + t('Appearance', 'દેખાવ') + '</h3><p>' + t('Dark mode is easier on the eyes at night.', 'રાત્રે ડાર્ક મોડ આંખોને આરામ આપે છે.') + '</p><div class="segs">' +
-        choice('theme', 'light', themeChoice(), t('Light', 'લાઇટ')) + choice('theme', 'dark', themeChoice(), t('Dark', 'ડાર્ક')) + '</div></div>' +
+        '<div class="set-row">' +
+        '<div class="set-card set-compact"><h3>' + t('Language', 'ભાષા') + '</h3><div class="segs">' + choice('lang', '0', String(lang), 'English') + choice('lang', '1', String(lang), 'ગુજરાતી') + '</div></div>' +
+        '<div class="set-card set-compact"><h3>' + t('Appearance', 'દેખાવ') + '</h3><div class="segs">' + choice('theme', 'light', themeChoice(), t('Light', 'લાઇટ')) + choice('theme', 'dark', themeChoice(), t('Dark', 'ડાર્ક')) + '</div></div>' +
+        '</div>' +
+        syncCardHtml() +
         (installed ? '' : '<div class="set-card"><h3>' + t('Install the app', 'એપ ઇન્સ્ટોલ કરો') + '</h3><p>' + t('Add Harikrishna World to your home screen to use it like an app, even offline.', 'હરિકૃષ્ણ વર્લ્ડને હોમ સ્ક્રીન પર ઉમેરો, જેથી એપની જેમ ઑફલાઇન પણ વાપરી શકાય.') + '</p><button type="button" class="minor" id="install">' + svg('<path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6"/>') + ' ' + t('Add to Home Screen', 'હોમ સ્ક્રીન પર ઉમેરો') + '</button></div>') +
-        '<div class="set-card"><h3>' + t('About', 'વિશે') + '</h3><p>' + t('From the makers of vachanamrut.in &amp; gitagyan.in', 'vachanamrut.in અને gitagyan.in ના સર્જકો તરફથી') + '</p></div></section>'
+        '<div class="set-card set-about"><h3>' + t('About', 'વિશે') + '</h3>' +
+        '<p class="about-makers">' + t('From the makers of ', '') +
+        '<a href="https://vachanamrut.in" target="_blank" rel="noopener">vachanamrut.in</a>' +
+        t(' &amp; ', ' અને ') +
+        '<a href="https://gitagyan.in" target="_blank" rel="noopener">gitagyan.in</a>' +
+        t('', ' ના સર્જકો તરફથી') + '</p>' +
+        '<div class="about-feedback"><p>' + t('Have suggestions or feedback? Write to us anytime:', 'કોઈ સૂચન કે પ્રતિભાવ છે? અમને અહીં લખો:') + '</p>' +
+        '<a class="minor about-mail" href="mailto:vachanamrutquotes@gmail.com?subject=Harikrishna%20World%20Feedback">' +
+        svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>') +
+        '<span>vachanamrutquotes@gmail.com</span></a></div></div></section>'
 }
 function shuffle(arr) {
     const a = arr.slice()
@@ -111,7 +270,7 @@ function worldPage() {
  ${homeRow('play', t('Let’s Play!', 'ચાલો રમીએ!'), sparkIcon, t('All games', 'બધી રમતો'), gameCards(true))}
  ${homeRow('read', t('Study', 'અભ્યાસ'), sparkIcon, t('Books & Kirtans', 'પુસ્તકો અને કીર્તન'), studyBooks().map(([key, icon]) =>
         `<a href="#${key}"><img class="art study-icon" loading="lazy" src="${icon}" width="320" height="320" alt=""><div><h3>${quizBook(key)}</h3></div></a>`).join('') +
-        `<a href="#kirtans" class="home-kirtan-card"><span class="art study-icon kn-home-emoji" aria-hidden="true">🎶</span><div><h3>${t('Kirtans', 'કીર્તન')}</h3></div></a>`)}
+        `<a href="#kirtans" class="home-kirtan-card"><img class="art study-icon" loading="lazy" src="study/kirtans.webp" width="320" height="320" alt=""><div><h3>${t('Kirtans', 'કીર્તન')}</h3></div></a>`)}
  ${videoRow(playlists[0], true)}`
 }
 
@@ -425,6 +584,7 @@ function render() {
     } else if (view === 'settings') {
         activeQuiz = null
         main.innerHTML = settingsPage()
+        bindSyncCard()
         main.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => switchLang(+b.dataset.lang))
         main.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { save('theme', b.dataset.theme); applyTheme(); render() })
         if ($('#install')) $('#install').onclick = showInstall
@@ -793,6 +953,20 @@ function setupNav(view) {
         const active = section === route
         return '<a href="#' + route + '" ' + (active ? 'class="active" aria-current="page"' : '') + '>' + icon + '<span>' + name + '</span></a>'
     }).join('')
+}
+
+if (typeof CloudSync !== 'undefined') {
+    CloudSync.subscribe(s => {
+        const card = $('#sync-card')
+        if (card) updateSyncCardInPlace(card, s)
+    })
+    window.addEventListener('sp-sync-applied', () => {
+        lang = get('lang', 0)
+        last = get('last', 1)
+        applyTheme()
+        try { window.dispatchEvent(new StorageEvent('storage', { key: 'sp-japa-count' })) } catch { }
+        if (!activeQuiz) render()
+    })
 }
 
 render()

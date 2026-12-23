@@ -86,7 +86,7 @@
     }
   }
 
-  async function saveUserDb() {
+  async function saveUserDb(silent = false) {
     if (!userDb) return;
     try {
       const bytes = userDb.export();
@@ -97,6 +97,7 @@
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
       });
+      if (!silent) global.dispatchEvent(new CustomEvent('sp-quiz-saved'));
     } catch (err) {
       console.warn('Could not persist quiz DB locally:', err);
     }
@@ -115,7 +116,7 @@
       migrateUserSchema(userDb);
       if (!savedBytes) {
         userDb.run("INSERT OR IGNORE INTO user_meta (key, value) VALUES ('schema_version', '2')");
-        await saveUserDb();
+        await saveUserDb(true);
       }
       return api;
     })();
@@ -314,6 +315,84 @@
     },
     exportUserDb() {
       return userDb ? userDb.export() : null;
+    },
+    async exportQuizData() {
+      await ready();
+      const sessions = queryAll(
+        userDb,
+        `SELECT quiz_id, total_questions, correct_count, stars_earned, completed_at
+         FROM quiz_sessions
+         WHERE completed_at <> ''
+         ORDER BY completed_at ASC, id ASC`
+      );
+      const responses = queryAll(
+        userDb,
+        `SELECT quiz_id, shloka_id, question_id, selected_option_id, is_correct, answered_at
+         FROM quiz_responses
+         ORDER BY answered_at ASC, id ASC`
+      );
+      return { sessions, responses };
+    },
+    async mergeQuizData(remote) {
+      if (!remote || typeof remote !== 'object') return false;
+      await ready();
+      let changed = false;
+      const sessionKey = s => [s.quiz_id, s.total_questions, s.correct_count, s.stars_earned, s.completed_at].join('|');
+      const responseKey = r => [r.quiz_id ?? '', r.shloka_id, r.question_id, r.selected_option_id ?? '', r.is_correct ? 1 : 0, r.answered_at || ''].join('|');
+
+      if (Array.isArray(remote.sessions) && remote.sessions.length) {
+        const existing = new Set(queryAll(
+          userDb,
+          `SELECT quiz_id, total_questions, correct_count, stars_earned, completed_at FROM quiz_sessions WHERE completed_at <> ''`
+        ).map(sessionKey));
+        for (const s of remote.sessions) {
+          if (!s || !s.completed_at || !Number.isFinite(Number(s.quiz_id))) continue;
+          const k = sessionKey(s);
+          if (existing.has(k)) continue;
+          existing.add(k);
+          userDb.run(
+            `INSERT INTO quiz_sessions (quiz_id, total_questions, correct_count, stars_earned, completed_at)
+             VALUES (?, ?, ?, ?, ?)`,
+            [Number(s.quiz_id), Number(s.total_questions) || 0, Number(s.correct_count) || 0, Number(s.stars_earned) || 0, String(s.completed_at)]
+          );
+          changed = true;
+        }
+      }
+
+      if (Array.isArray(remote.responses) && remote.responses.length) {
+        const existing = new Set(queryAll(
+          userDb,
+          `SELECT quiz_id, shloka_id, question_id, selected_option_id, is_correct, answered_at FROM quiz_responses`
+        ).map(responseKey));
+        for (const r of remote.responses) {
+          if (!r || !Number.isFinite(Number(r.shloka_id)) || !Number.isFinite(Number(r.question_id))) continue;
+          const k = responseKey(r);
+          if (existing.has(k)) continue;
+          existing.add(k);
+          userDb.run(
+            `INSERT INTO quiz_responses (session_id, quiz_id, shloka_id, question_id, selected_option_id, is_correct, answered_at)
+             VALUES (NULL, ?, ?, ?, ?, ?, ?)`,
+            [
+              r.quiz_id == null ? null : Number(r.quiz_id),
+              Number(r.shloka_id),
+              Number(r.question_id),
+              r.selected_option_id == null ? null : Number(r.selected_option_id),
+              r.is_correct ? 1 : 0,
+              String(r.answered_at || '')
+            ]
+          );
+          changed = true;
+        }
+      }
+
+      if (changed) await saveUserDb(true);
+      return changed;
+    },
+    async clearUserData() {
+      await ready();
+      userDb.run('DELETE FROM quiz_responses');
+      userDb.run('DELETE FROM quiz_sessions');
+      await saveUserDb(true);
     }
   };
 
