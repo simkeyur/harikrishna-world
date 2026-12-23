@@ -30,6 +30,7 @@ const CloudSync = (() => {
     let fb = null
     let initPromise = null
     let user = null
+    let adminUser = false
     let status = 'idle' // idle | loading | syncing | synced | error | offline
     let errorMsg = ''
     let lastSyncedAt = Number(localStorage.getItem(META_LAST) || 0)
@@ -63,6 +64,7 @@ const CloudSync = (() => {
                 email: user.email || '',
                 photo: user.photoURL || ''
             } : null,
+            isAdmin: adminUser,
             status,
             error: errorMsg,
             lastSyncedAt,
@@ -215,11 +217,13 @@ const CloudSync = (() => {
 
             authMod.onAuthStateChanged(auth, async u => {
                 user = u || null
+                adminUser = false
                 if (user) {
                     try { localStorage.setItem(META_FLAG, '1') } catch { }
                     status = 'synced'
                     errorMsg = ''
                     emit()
+                    checkAdmin().catch(() => { })
                     await syncAll({ manual: false, scope: 'all' })
                 } else {
                     try { localStorage.removeItem(META_FLAG) } catch { }
@@ -511,6 +515,7 @@ const CloudSync = (() => {
                 await fb.authMod.signOut(fb.auth)
             }
             user = null
+            adminUser = false
             try {
                 localStorage.removeItem(META_FLAG)
                 localStorage.removeItem(META_LAST)
@@ -574,12 +579,165 @@ const CloudSync = (() => {
         setTimeout(() => { ensureFirebase().catch(() => { }) }, 300)
     }
 
+    async function checkAdmin() {
+        if (!fb || !user || !user.email) { adminUser = false; return false }
+        try {
+            const { doc, getDoc } = fb.fsMod
+            const snap = await getDoc(doc(fb.db, 'admins', user.email))
+            adminUser = snap.exists()
+        } catch {
+            adminUser = false
+        }
+        emit()
+        return adminUser
+    }
+
+    function isAdmin() {
+        return adminUser
+    }
+
+    async function fetchAnalytics(days = 30) {
+        if (!isAdmin()) throw new Error('Admin access required')
+        const { db, fsMod } = await ensureFirebase()
+        const { doc, getDoc } = fsMod
+        const list = []
+        const now = new Date()
+        const keys = []
+        for (let i = 0; i < days; i++) {
+            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)
+            const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+            keys.push(key)
+        }
+        const snaps = await Promise.all(keys.map(k => getDoc(doc(db, 'analytics_daily', k)).catch(() => null)))
+        for (let i = 0; i < keys.length; i++) {
+            const snap = snaps[i]
+            const data = snap && snap.exists() ? snap.data() : {}
+            list.push({
+                day: keys[i],
+                visitors: Number(data.visitors) || 0,
+                views: Number(data.views) || 0,
+                sections: (data.sections && typeof data.sections === 'object') ? data.sections : {},
+                games: (data.games && typeof data.games === 'object') ? data.games : {},
+                lang: (data.lang && typeof data.lang === 'object') ? data.lang : {},
+                theme: (data.theme && typeof data.theme === 'object') ? data.theme : {}
+            })
+        }
+        return list
+    }
+
     return {
         getState,
+        isAdmin,
+        fetchAnalytics,
         subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) },
         noteLocalSave,
         signIn,
         syncNow: () => syncAll({ manual: true, scope: 'all' }),
         signOut
     }
+})()
+
+/* Lightweight, privacy-friendly daily analytics for all users (logged in or guest).
+ * Batches increments in memory and sends at most 1 Firestore REST write per 30s or on page hide. */
+const AppAnalytics = (() => {
+    const COMMIT_URL = 'https://firestore.googleapis.com/v1/projects/harikrishna-world/databases/(default)/documents:commit'
+    const DOC_PREFIX = 'projects/harikrishna-world/databases/(default)/documents/analytics_daily/'
+    const DAY_KEY = 'sp-sync-ana-day'
+    const GAME_VIEWS = new Set(['shangar', 'puja', 'loks', 'gems', 'words', 'memory', 'puzzle'])
+    const SECTION_MAP = {
+        home: 'home', 'nitya-kram': 'nitya_kram', library: 'study', play: 'play', watch: 'watch',
+        kirtans: 'kirtans', quiz: 'quiz', shikshapatri: 'shikshapatri', all: 'shikshapatri',
+        topic: 'shikshapatri', read: 'shikshapatri', gita: 'gita', vach: 'vachanamrut',
+        bhag: 'bhagavatam', settings: 'settings'
+    }
+    const COOLDOWN_MS = 5 * 60 * 1000
+    const FLUSH_MS = 30000
+
+    let pending = {}
+    let timer = null
+    const seenAt = new Map()
+
+    const disabled = () => /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !location.search.includes('track=1')
+    const todayKey = () => {
+        const d = new Date()
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+    }
+    const bump = (field, by = 1) => {
+        pending[field] = (pending[field] || 0) + by
+        if (!timer) timer = setTimeout(flush, FLUSH_MS)
+    }
+
+    function trackVisitor(langVal, themeVal) {
+        if (disabled()) return
+        const today = todayKey()
+        let prev = ''
+        try { prev = localStorage.getItem(DAY_KEY) || '' } catch { }
+        if (prev === today) return
+        try { localStorage.setItem(DAY_KEY, today) } catch { }
+        bump('visitors', 1)
+        bump('lang.' + (langVal ? 'gu' : 'en'), 1)
+        bump('theme.' + (themeVal === 'dark' ? 'dark' : 'light'), 1)
+    }
+
+    function trackView(view) {
+        if (disabled() || !view || view === 'admin') return
+        const now = Date.now()
+        if (GAME_VIEWS.has(view)) {
+            const key = 'games.' + view
+            if ((now - (seenAt.get(key) || 0)) < COOLDOWN_MS) return
+            seenAt.set(key, now)
+            bump(key, 1)
+            bump('views', 1)
+            return
+        }
+        const sec = SECTION_MAP[view]
+        if (!sec) return
+        const key = 'sections.' + sec
+        if ((now - (seenAt.get(key) || 0)) < COOLDOWN_MS) return
+        seenAt.set(key, now)
+        bump(key, 1)
+        bump('views', 1)
+    }
+
+    function trackGame(name) {
+        if (disabled() || !name) return
+        const now = Date.now()
+        const key = 'games.' + name
+        if ((now - (seenAt.get(key) || 0)) < COOLDOWN_MS) return
+        seenAt.set(key, now)
+        bump(key, 1)
+    }
+
+    function flush() {
+        clearTimeout(timer)
+        timer = null
+        const entries = Object.entries(pending)
+        if (!entries.length || !navigator.onLine || disabled()) return
+        pending = {}
+        const fieldTransforms = entries.map(([fieldPath, count]) => ({
+            fieldPath,
+            increment: { integerValue: String(count) }
+        }))
+        const body = JSON.stringify({
+            writes: [{
+                transform: {
+                    document: DOC_PREFIX + todayKey(),
+                    fieldTransforms
+                }
+            }]
+        })
+        fetch(COMMIT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body,
+            keepalive: true
+        }).catch(() => { })
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flush()
+    })
+    window.addEventListener('pagehide', flush)
+
+    return { trackVisitor, trackView, trackGame, flush }
 })()

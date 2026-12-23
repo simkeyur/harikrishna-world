@@ -194,6 +194,13 @@ function bindSyncCard() {
     if ($('#sync-now')) $('#sync-now').onclick = () => CloudSync.syncNow()
     if ($('#sync-signout')) $('#sync-signout').onclick = showSignOutDialog
 }
+function adminCardHtml() {
+    if (typeof CloudSync === 'undefined' || !CloudSync.isAdmin()) return ''
+    const chartIcon = svg('<path d="M4 19V5M4 19h16M8 15v-4M13 15V8M18 15v-6"/>')
+    return '<div class="set-card adm-entry" id="admin-card"><h3>Admin Dashboard</h3>' +
+        '<p>View daily visitors, most played games, popular sections, and language/theme trends across all users.</p>' +
+        '<a class="minor" href="#admin">' + chartIcon + '<span>Open Dashboard</span></a></div>'
+}
 function settingsPage() {
     const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone
     const choice = (name, value, current, label) => '<button type="button" class="seg' + (value === current ? ' on' : '') + '" aria-pressed="' + (value === current) + '" data-' + name + '="' + value + '">' + label + '</button>'
@@ -203,6 +210,7 @@ function settingsPage() {
         '<div class="set-card set-compact"><h3>' + t('Appearance', 'દેખાવ') + '</h3><div class="segs">' + choice('theme', 'light', themeChoice(), t('Light', 'લાઇટ')) + choice('theme', 'dark', themeChoice(), t('Dark', 'ડાર્ક')) + '</div></div>' +
         '</div>' +
         syncCardHtml() +
+        adminCardHtml() +
         (installed ? '' : '<div class="set-card"><h3>' + t('Install the app', 'એપ ઇન્સ્ટોલ કરો') + '</h3><p>' + t('Add Harikrishna World to your home screen to use it like an app, even offline.', 'હરિકૃષ્ણ વર્લ્ડને હોમ સ્ક્રીન પર ઉમેરો, જેથી એપની જેમ ઑફલાઇન પણ વાપરી શકાય.') + '</p><button type="button" class="minor" id="install">' + svg('<path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6"/>') + ' ' + t('Add to Home Screen', 'હોમ સ્ક્રીન પર ઉમેરો') + '</button></div>') +
         '<div class="set-card set-about"><h3>' + t('About', 'વિશે') + '</h3>' +
         '<p class="about-makers">' + t('From the makers of ', '') +
@@ -507,7 +515,7 @@ function renderHeader(view) {
                 </div>
             </div>
         </div>`
-    $('header .japa-open').onclick = Japa.open
+    $('header .japa-open').onclick = () => { if (typeof AppAnalytics !== 'undefined') AppAnalytics.trackGame('japa'); Japa.open() }
     const toggle = $('.header-toggle')
     toggle.onclick = () => toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true')
     $('.header-settings').onclick = closeHeaderMenu
@@ -553,12 +561,16 @@ function render() {
         location.replace(quizHubLink(quiz))
         return
     }
-    if (!waiting && (![...gameList().map(([id]) => id), 'library', 'quiz', 'home', 'nitya-kram', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read', 'gita', 'vach', 'bhag', 'kirtans', 'settings'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && id !== 'vach' && id !== 'gita' && id !== 'bhag' && !quiz))) view = 'home'
+    if (!waiting && (![...gameList().map(([id]) => id), 'library', 'quiz', 'home', 'nitya-kram', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read', 'gita', 'vach', 'bhag', 'kirtans', 'settings', 'admin'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && id !== 'vach' && id !== 'gita' && id !== 'bhag' && !quiz))) view = 'home'
     const isQuizPlay = view === 'quiz' && !!quiz
     const kirtanRead = view === 'kirtans' && id && sub && id !== 'favorites'
     const gitaVerse = (view === 'gita' || view === 'vach' || view === 'bhag') && k > 0 && sub !== undefined ? +sub : undefined
     document.documentElement.lang = lang ? 'gu' : 'en'
     if (view === 'home' && document.body.dataset.view !== 'home') trackHomeVisit()
+    if (typeof AppAnalytics !== 'undefined') {
+        AppAnalytics.trackVisitor(lang, themeChoice())
+        AppAnalytics.trackView(view)
+    }
     document.body.dataset.view = isQuizPlay ? 'quiz-play' : (gitaVerse !== undefined || kirtanRead) ? 'read' : view
     renderHeader(view)
     $('footer').innerHTML = ''
@@ -588,6 +600,10 @@ function render() {
         main.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => switchLang(+b.dataset.lang))
         main.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { save('theme', b.dataset.theme); applyTheme(); render() })
         if ($('#install')) $('#install').onclick = showInstall
+    } else if (view === 'admin') {
+        activeQuiz = null
+        setSubnav({ back: '#settings', title: 'Admin Dashboard' })
+        AdminDashboard.mount(main)
     } else if (view === 'nitya-kram') {
         activeQuiz = null
         main.innerHTML = `<section class="world-section"><h2 class="kram-title">${sunrise} ${kramTitle()}</h2><div class="world-apps game-cards">${gameCards(false,'nitya-kram')}</div></section>`
@@ -958,7 +974,15 @@ function setupNav(view) {
 if (typeof CloudSync !== 'undefined') {
     CloudSync.subscribe(s => {
         const card = $('#sync-card')
-        if (card) updateSyncCardInPlace(card, s)
+        if (card) {
+            updateSyncCardInPlace(card, s)
+            const adminCard = $('#admin-card')
+            if (s.isAdmin && !adminCard) {
+                $('#sync-card')?.insertAdjacentHTML('afterend', adminCardHtml())
+            } else if (!s.isAdmin && adminCard) {
+                adminCard.remove()
+            }
+        }
     })
     window.addEventListener('sp-sync-applied', () => {
         lang = get('lang', 0)
