@@ -3,14 +3,9 @@
 const CloudSync = (() => {
     const SDK_VERSION = '11.6.0'
     const SDK_BASE = `https://www.gstatic.com/firebasejs/${SDK_VERSION}/`
-    const HOSTED_DOMAINS = new Set(['harikrishna.world', 'www.harikrishna.world', 'harikrishna-world.web.app'])
-    const AUTH_DOMAIN = HOSTED_DOMAINS.has(location.hostname)
-        ? location.hostname
-        : 'harikrishna-world.firebaseapp.com'
-
     const FIREBASE_CONFIG = {
         apiKey: 'AIzaSyDxOGADQSygYGmZIwPRijfjZ1qS9G1S0a4',
-        authDomain: AUTH_DOMAIN,
+        authDomain: 'harikrishna-world.firebaseapp.com',
         projectId: 'harikrishna-world',
         storageBucket: 'harikrishna-world.firebasestorage.app',
         messagingSenderId: '515616830762',
