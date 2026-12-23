@@ -70,44 +70,56 @@ body[data-view="loks"] nav {
 .lok-rail {
  position: fixed;
  z-index: 2;
- right: 12px;
- top: 68px;
+ right: max(2px, env(safe-area-inset-right));
+ top: max(66px, calc(env(safe-area-inset-top) + 56px));
  display: flex;
  flex-direction: column;
- gap: 5px;
- align-items: flex-end;
- pointer-events: none;
 }
-.lok-rail i {
+.lok .lok-jump {
+ display: grid;
+ place-items: center;
+ width: 40px;
+ height: clamp(25px, calc((100dvh - 86px - env(safe-area-inset-top)) / 8), 36px);
+ border: 0;
+ border-radius: 16px;
+ padding: 0;
+ background: none;
+ touch-action: manipulation;
+}
+.lok-jump i {
  width: 11px;
  height: 11px;
  border-radius: 50%;
  background: #ffffff40;
  border: 2px solid #ffffffd0;
  box-shadow: 0 0 0 1px #4a2a1a40;
- transition: all 0.3s;
+ transition: transform .2s, background .2s;
 }
-.lok-rail i.done {
- background: #ffc83d;
- border-color: #fff3c4;
-}
-.lok-rail i.now {
- width: 20px;
- height: 20px;
- margin-right: -4px;
- background: #e9601c;
- border-color: #fff;
-}
-.lok-rail i.dham {
- width: 20px;
- height: 20px;
- margin: 0 -4px 7px 0;
- border-color: #fff;
+.lok-jump.done i { background: #ffc83d; border-color: #fff3c4; }
+.lok-jump.dham i {
+ width: 19px;
+ height: 19px;
  background: #ffe9a8;
  box-shadow: 0 0 12px 3px #fff2b8;
 }
-.lok-rail i.dham.now {
- background: #e9601c;
+.lok-jump.now i { background: #e9601c; border-color: white; }
+.lok-jump.now:not(.dham) i { transform: scale(1.55); }
+.lok-jump:focus-visible { outline: 2px solid white; background: #17332faa; }
+.lok-jump:focus-visible::before,
+.lok-jump:hover::before {
+ content: attr(aria-label);
+ position: absolute;
+ right: 100%;
+ color: white;
+ background: #153c32;
+ padding: 4px 10px;
+ border-radius: 12px;
+ font-size: .86rem;
+ white-space: nowrap;
+ pointer-events: none;
+}
+@media (min-height: 561px) {
+ .lok .lok-jump { height: clamp(25px, calc(6dvh - 10px), 36px); }
 }
 .lok-card {
  position: fixed;
@@ -200,10 +212,10 @@ body[data-view="loks"] nav {
  outline: 4px solid #ffc83d;
  outline-offset: 2px;
 }
-.lok .lok-hold {
- width: 100%;
- margin-top: 14px;
- touch-action: none !important;
+.lok .lok-turn {
+ display: block;
+ margin: 18px auto 0;
+ touch-action: manipulation;
 }
 .lok .lok-bar {
  height: 12px;
@@ -284,15 +296,15 @@ body[data-view="loks"] nav {
  .lok p {
   margin-top: 5px;
  }
- .lok :is(.lok-row, .lok-hold, .lok-stack) {
+ .lok :is(.lok-row, .lok-stack) {
   margin-top: 9px;
+ }
+ .lok .lok-turn {
+  margin-top: 13px;
  }
  .lok .lok-bar {
   margin-top: 8px;
   height: 9px;
- }
- .lok-rail {
-  gap: 2px;
  }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -334,9 +346,6 @@ body[data-view="loks"] nav {
 .lok .lok-lang {
  margin-left: auto;
 }
-.lok-card #lok-wp {
- min-height: 3em;
-}
 .lok .lok-row.lok-three {
  flex-wrap: nowrap;
  gap: 8px;
@@ -363,7 +372,9 @@ body[data-view="loks"] nav {
 }
 .world-apps .lok-art,
 .game-strip .lok-art {
- background: none;
+ background: radial-gradient(circle at 50% 45%, #fffbd1, #ffd77c 53%, #eb8c32 82%);
+ object-fit: contain;
+ aspect-ratio: 1;
  mix-blend-mode: normal;
  clip-path: none;
  border-radius: 50%;
@@ -385,7 +396,7 @@ body[data-view="loks"] nav {
 }
 .lok-veil {
  inset: 0;
- background: #fffaf0;
+ background: radial-gradient(ellipse at center, #fff 8%, #fffbea 48%, #ffdf98 100%);
  opacity: 0;
 }
 .lok-sign {
@@ -474,3 +485,167 @@ body[data-view="loks"] nav {
   font-size: 0.55rem;
  }
 }
+
+.lok-mount {
+ display: block;
+ width: 100%;
+ height: clamp(38px, 7vh, 68px);
+ margin: 0 auto 4px;
+ object-fit: contain;
+ pointer-events: none;
+}
+@media (max-height: 640px) {
+ .lok-mount { display: none; }
+}
+
+/* Let the scenery show through and pass taps outside the wheel to the canvas. */
+.lok-card:has(.lok-route) {
+ left: max(18px, env(safe-area-inset-left));
+ right: max(18px, env(safe-area-inset-right));
+ bottom: max(20px, env(safe-area-inset-bottom));
+ width: auto;
+ max-height: none;
+ padding: 0;
+ overflow: visible;
+ background: transparent;
+ box-shadow: none;
+ transform: none;
+ animation: none;
+ pointer-events: none;
+ user-select: none;
+ -webkit-user-select: none;
+}
+.lok-route {
+ display: flex;
+ align-items: flex-end;
+ justify-content: space-between;
+ gap: 16px;
+}
+.lok-route-info {
+ max-width: 32rem;
+ color: white;
+ text-shadow: 0 1px 3px #240e04, 0 2px 6px #240e04, 0 0 2px #240e04;
+}
+.lok .lok-route h2 {
+ color: #fff3c3 !important;
+ font-size: clamp(1.22rem, 3vw, 1.72rem);
+ line-height: 1.2;
+}
+.lok-route #lok-wp {
+ color: inherit;
+ font-size: clamp(.95rem, 2vw, 1.12rem);
+ line-height: 1.38;
+ margin-top: 5px;
+}
+.lok-pad {
+ flex: none;
+ display: grid;
+ grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+ width: clamp(136px, 20vw, 158px);
+ aspect-ratio: 1;
+ border-radius: 50%;
+ background: transparent;
+ box-shadow: inset 0 0 0 2px #fff9dfbf, inset 0 0 6px #32170089, 0 1px 5px #32170080;
+ pointer-events: auto;
+ touch-action: none;
+ -webkit-touch-callout: none;
+}
+.lok .lok-pad button {
+ display: grid;
+ place-items: center;
+ padding: 0;
+ border: none;
+ border-radius: 50%;
+ background: transparent;
+ color: white;
+ touch-action: none;
+ -webkit-tap-highlight-color: transparent;
+}
+.lok-pad button:disabled { opacity: .42; }
+.lok .lok-pad button[aria-pressed="true"] { color: #ffeb96; background: #71320845; }
+.lok .lok-pad button:focus-visible { outline: 3px solid white; outline-offset: -3px; }
+.lok .lok-pad button:active { transform: scale(.94); }
+.lok-pad svg {
+ width: 25px;
+ height: 25px;
+ stroke-width: 2.6;
+ filter: drop-shadow(0 1px 2px #321600) drop-shadow(0 0 1px #321600);
+}
+.lok-pad .lok-up { grid-area: 1 / 2; }
+.lok-pad .lok-left { grid-area: 2 / 1; }
+.lok-pad .lok-right { grid-area: 2 / 3; }
+.lok-pad .lok-down { grid-area: 3 / 2; }
+.lok-pad .lok-left svg { transform: rotate(-90deg); }
+.lok-pad .lok-right svg { transform: rotate(90deg); }
+.lok-pad .lok-down svg { transform: rotate(180deg); }
+.lok .lok-pad .lok-toggle {
+ grid-area: 2 / 2;
+ box-shadow: inset 0 0 0 1.5px #fff9dfcc, 0 0 4px #32170085;
+}
+@media (max-width: 590px) and (min-height: 561px) {
+ .lok-route { flex-direction: column-reverse; gap: 12px; }
+ .lok-route-info { width: 100%; min-height: 7.6rem; }
+}
+@media (max-height: 560px), (max-width: 590px) and (max-height: 660px) {
+ .lok-card:has(.lok-route) { right: calc(46px + env(safe-area-inset-right)); }
+ .lok-pad { width: 132px; }
+ .lok-route { gap: 8px; }
+ .lok-route h2 { font-size: 1.08rem; }
+ .lok-route #lok-wp { font-size: .88rem; }
+}
+
+/* From Earth to Satyalok the words sit in a box on the right, and taps replace the wheel. */
+.lok-route.loks .lok-pad { display: none; }
+.lok-box { display: none; }
+.lok-route.boxed { flex-direction: column; align-items: flex-end; gap: 12px; }
+.lok-route.boxed .lok-route-info { display: none; }
+.lok-route.boxed .lok-box {
+ display: block;
+ box-sizing: border-box;
+ width: min(400px, 100%);
+ max-height: calc(100dvh - 110px);
+ margin-right: 34px;
+ overflow: auto;
+ background: #fffdf7;
+ border-radius: 26px;
+ padding: 18px 20px 20px;
+ box-shadow: 0 8px 0 #0b053055;
+ pointer-events: auto;
+}
+.lok .lok-box h2 { color: #164e3c !important; font-size: 1.75rem; line-height: 1.1; }
+@media (max-width: 590px) and (min-height: 561px) {
+ .lok-route.boxed { flex-direction: column-reverse; }
+ .lok-route.boxed .lok-box { width: 100%; max-height: 48dvh; margin-right: 0; }
+ .lok-card:has(.lok-route.boxed) { left: 12px; right: 12px; bottom: max(14px, env(safe-area-inset-bottom)); }
+}
+@media (max-height: 560px) {
+ .lok-route.boxed { flex-direction: row; justify-content: space-between; }
+ .lok-route.boxed .lok-box {
+  width: min(48%, 430px);
+  max-height: calc(100dvh - 90px);
+  margin-right: 0;
+  padding: 12px 16px 16px;
+  font-size: .95rem;
+  line-height: 1.35;
+ }
+ .lok .lok-box h2 { font-size: 1.4rem; }
+}
+
+/* Shangaar's thali stays in the foreground over the live Akshardham darshan. */
+.lok .sh-aarti,
+.lok .sh-aarti::backdrop { background: transparent; }
+.lok:has(.sh-aarti[open]) :is(.lok-card, .lok-top, .lok-rail) { visibility: hidden; }
+/* The site blurs behind every dialog. Maharaj's darshan stays clear during aarti. */
+.lok .sh-aarti::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lok .aarti-stage { align-self: end; }
+.lok .sh-aarti button { color: #fff9ec; }
+.lok .sh-aarti .aarti-close { font-size: 1.6rem; }
+.lok .sh-aarti .aarti-hold[aria-pressed="true"] { color: #602b0c; }
+
+/* The five wicks on the freestanding Akshardham lamp. */
+.lok .aarti-plate { width: 43%; transform: translate(-50%, -46%); }
+.lok .aarti-plate i:nth-of-type(1) { left: 21.9%; bottom: 90%; }
+.lok .aarti-plate i:nth-of-type(2) { left: 35.5%; bottom: 95%; }
+.lok .aarti-plate i:nth-of-type(3) { left: 51.1%; bottom: 98%; }
+.lok .aarti-plate i:nth-of-type(4) { left: 66.3%; bottom: 94%; }
+.lok .aarti-plate i:nth-of-type(5) { left: 80.5%; bottom: 90%; }

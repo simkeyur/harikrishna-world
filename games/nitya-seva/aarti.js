@@ -1,6 +1,20 @@
 // The thali moves independently of the still portrait, keeping the deep upright.
 const SevaAarti=(()=>{
-    function bind(root,paint){
+    function markup(live=false){
+        return `<dialog class="sh-aarti" aria-label="${t('Aarti','આરતી')}">
+          <div class="aarti-stage">
+            ${live ? "" : `<canvas width="1080" height="1920" aria-label="${t('Aarti of Harikrishna Maharaj','હરિકૃષ્ણ મહારાજની આરતી')}"></canvas>`}
+            <div class="aarti-plate" aria-hidden="true"><img src="${live ? 'games/lok-yatra/art/aarti.webp' : 'games/shangar/aarti.webp'}" alt="" draggable="false"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <button class="aarti-close" aria-label="${t('Close','બંધ કરો')}">×</button>
+          <div class="aarti-actions">
+            <span role="status"></span>
+            <button class="aarti-hold" aria-pressed="false">${live ? t('Tap to perform Aarti','આરતી કરવા અડો') : t('Hold to perform Aarti','આરતી કરવા દબાવી રાખો')}</button>
+          </div>
+          <audio preload="none" src="games/nitya-seva/aarti.mp3"></audio>
+        </dialog>`
+    }
+    function bind(root,paint,onClose){
         const dialog=root.querySelector('.sh-aarti')
         const stage=dialog.querySelector('.aarti-stage')
         const plate=dialog.querySelector('.aarti-plate')
@@ -9,7 +23,9 @@ const SevaAarti=(()=>{
         const close=dialog.querySelector('.aarti-close')
         const status=dialog.querySelector('[role=status]')
         const restingTop=74
-        let frame=0,source=null,last=0,angle=0,lift=0,session=0
+        // Lok Yatra starts and stops with a tap. Nitya Seva keeps its own hold.
+        const tap=!paint
+        let frame=0,source=null,last=0,angle=0,lift=0,session=0,active=false
         function move(time){
             const dt=last?Math.min(.06,(time-last)/1000):0
             last=time
@@ -27,14 +43,18 @@ const SevaAarti=(()=>{
         function release(){
             source=null
             hold.setAttribute('aria-pressed',false)
+            if(tap)hold.textContent=t('Tap to perform Aarti','આરતી કરવા અડો')
         }
         function begin(id){
             if(source!==null || !dialog.open)return
             source=id
             hold.setAttribute('aria-pressed',true)
+            if(tap)hold.textContent=t('Tap to rest','થોભવા અડો')
             if(!frame)frame=requestAnimationFrame(move)
         }
-        for(const target of [stage,hold]){
+        const toggle=()=>source===null?begin('toggle'):release()
+        if(tap)stage.onclick=hold.onclick=toggle
+        else for(const target of [stage,hold]){
             target.onpointerdown=e=>{
                 if(e.button!==0 || source!==null)return
                 target.setPointerCapture(e.pointerId)
@@ -45,21 +65,23 @@ const SevaAarti=(()=>{
             }
             target.oncontextmenu=e=>e.preventDefault()
         }
-        hold.onkeydown=e=>{
+        if(!tap)hold.onkeydown=e=>{
             if(e.key===' '||e.key==='Enter'){
                 e.preventDefault()
                 if(!e.repeat)begin(e.key)
             }
         }
-        hold.onkeyup=e=>{if(source===e.key)release()}
-        hold.onblur=()=>{if(typeof source==='string')release()}
-        hold.onclick=e=>{
-            if(e.detail===0)source===null?begin('toggle'):release()
+        if(!tap)hold.onkeyup=e=>{if(source===e.key)release()}
+        if(!tap)hold.onblur=()=>{if(typeof source==='string')release()}
+        if(!tap)hold.onclick=e=>{
+            if(e.detail===0)toggle()
         }
         function stop(){
+            if(!active)return
+            active=false
             session++
             release()
-            cancelAnimationFrame(frame)
+            if(frame)cancelAnimationFrame(frame)
             frame=last=angle=lift=0
             plate.style.left='50%'
             plate.style.top=restingTop+'%'
@@ -71,13 +93,14 @@ const SevaAarti=(()=>{
         function visibility(){
             if(document.hidden)dialog.close()
         }
-        dialog.onclose=()=>{if(!dialog.open)stop()}
+        dialog.onclose=()=>{if(!dialog.open){stop();onClose?.()}}
         close.onclick=()=>dialog.close()
-        root.querySelector('.aarti-open').onclick=()=>{
+        function open(){
             const token=++session
-            paint(dialog.querySelector('canvas'))
+            paint?.(dialog.querySelector('canvas'))
             status.textContent=''
             dialog.showModal()
+            active=true
             hold.focus()
             window.addEventListener('blur',release)
             document.addEventListener('visibilitychange',visibility)
@@ -85,13 +108,15 @@ const SevaAarti=(()=>{
                 if(session===token)status.textContent=t('Audio unavailable','ઑડિયો ઉપલબ્ધ નથી')
             })
         }
+        if(paint)root.querySelector('.aarti-open').onclick=open
+        else open()
         return ()=>{
+            dialog.onclose=null
             if(dialog.open){
-                dialog.onclose=null
                 dialog.close()
-                stop()
             }
+            stop()
         }
     }
-    return {bind}
+    return {markup,bind}
 })()

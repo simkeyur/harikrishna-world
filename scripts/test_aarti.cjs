@@ -78,7 +78,7 @@ open()
 dispose()
 assert(!playing && !Object.keys(events).length)
 const worker=fs.readFileSync('sw.js','utf8')
-const html=fs.readFileSync('games/nitya-seva/index.js','utf8')
+const html=fs.readFileSync('games/nitya-seva/aarti.js','utf8')
 for(const file of ['games/nitya-seva/aarti.mp3','games/shangar/aarti.webp']){
     assert(worker.includes(file) && html.includes(file) && fs.existsSync(file))
 }

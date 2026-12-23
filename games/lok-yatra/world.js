@@ -1,4 +1,5 @@
 // The 3D world of Lok Yatra. lok.js decides what happens; this file only draws it.
+import { loadArt, brahmaPortrait } from './art.js?v=179'
 import * as THREE from '../../lib/three.module.min.js'
 import {
     TAU,
@@ -34,9 +35,9 @@ import {
     garud,
     rath,
     reshape,
-} from './kit.js?v=161'
-import { pictures, sky, sun, dust, earthMaps, earth } from './space.js?v=161'
-import { createWay, createThrone } from './dham.js?v=161'
+} from './kit.js?v=179'
+import { pictures, sky, sun, dust, earthMaps, earth } from './space.js?v=179'
+import { createWay, createThrone } from './dham.js?v=179'
 
 const GAP = 34 // height between two loks
 
@@ -83,13 +84,15 @@ export async function createWorld(canvas, murti) {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     renderer.autoClear = false
     const loader = new THREE.TextureLoader()
-    const [maps, photo] = await Promise.all([earthMaps(), loader.loadAsync(murti)])
+    const [maps, photo, art] = await Promise.all([earthMaps(), loader.loadAsync(murti), loadArt(loader)])
     photo.colorSpace = THREE.SRGBColorSpace
     photo.anisotropy = 8
     const m = materials(),
         pics = pictures(renderer),
         shine = reflections(renderer)
 
+    m.art = art
+    const { maps: textures, model } = art
     /* ---------- the loks, one above another ---------- */
     const scene = new THREE.Scene(),
         space = sky(pics),
@@ -161,13 +164,17 @@ export async function createWorld(canvas, murti) {
             { tint: (c, v) => c.multiplyScalar(0.55 + noise(v.x * 1.3 + 5, v.y * 1.3, v.z * 1.3) * 0.6) },
         )
         .build()
+    for (const side of [-1, 1])
+        put(bhuvar, model('cloud', 3.6, 8, side < 0), -4 + side * 5, -3.1, side * 2)
     put(bhuvar, moon, 2.5, 3.2, -3)
 
     // Swarglok: Amaravati, Indra's golden city, with Airavat and the wish trees of Nandan garden
     const swarg = stage(2)
     put(swarg, island(m, 5.6, '#5b9a45', 2), 0, -2.6, 0)
-    put(swarg, palace(m), 0, -2.15, -0.7, 1.05)
-    put(swarg, airavat(m), 0.9, -2.12, 2.5, 0.62, -0.35)
+    const city = textures.palace ? model('palace', 5.6) : palace(m)
+    put(swarg, city, 0, -2.15, -0.7, 1.05)
+    const elephant = textures.airavat ? model('airavat', 2.35) : airavat(m)
+    put(swarg, elephant, 0.9, -2.12, 2.5, textures.airavat ? 1 : 0.62, -0.12)
     ;[
         [-3.5, -1.2, 0.95],
         [3.5, -1.2, 0.95],
@@ -238,8 +245,10 @@ export async function createWorld(canvas, murti) {
         const g = stage(i, -7, n % 2 ? -4.4 : 4.4)
         put(g, island(m, 4.6, ['#4e8f52', '#3f8540', '#5a8a55'][n], 5 + n), 0, -2, 0)
         if (n) {
-            put(g, hut(), -1.3, -1.6, 0.3, 1.15, 0.3)
-            put(g, hut(), 1.9, -1.6, -1.3, 0.85, -0.4)
+            put(g, model('rishi', 2.1), n === 1 ? 0.7 : -0.4, -1.56, 2.35)
+            put(g, model('flowers', 0.85), -2.1, -1.6, 2.4)
+            put(g, textures.hut ? model('hut', 2.6) : hut(), -1.3, -1.6, 0.3, 1.15, 0.3)
+            put(g, textures.hut ? model('hut', 2.6, undefined, true) : hut(), 1.9, -1.6, -1.3, 0.85, -0.4)
             g.add(
                 many(wish, [
                     [-3, -1.6, -0.8, 0.95, n],
@@ -248,6 +257,7 @@ export async function createWorld(canvas, murti) {
                 ]),
             )
         } else {
+            put(g, model('tree', 3.4), -2.4, -1.6, 1.2)
             put(g, palace(m, { stone: '#e9e4ff', towers: false }), 0, -1.6, -0.3, 0.72)
             g.add(
                 many(pink, [
@@ -263,7 +273,7 @@ export async function createWorld(canvas, murti) {
     // Satyalok: Brahma on his lotus
     const satya = stage(6)
     put(satya, lotus(m, 4.4, '#ff4a8c', '#ffdbe8', 2), 0, -3.4, 0)
-    const { body, lids } = brahma(m)
+    const { body, lids } = textures.brahma ? brahmaPortrait(art) : brahma(m)
     put(satya, body, 0, -2.75, 0.2, 2.05)
     put(satya, glow(m, '#ffa040', 24, 0.4), 0, 1.2, -5)
     put(satya, glow(m, '#fff0c8', 11, 0.35), 0, 1.6, -4)
@@ -300,8 +310,8 @@ export async function createWorld(canvas, murti) {
     }
 
     // Viraja: a river of light and gems that circles Golok like a moat
-    const river = stage(7)
-    river.rotation.x = 0.1
+    const golok = stage(8)
+    const river = put(golok, new THREE.Group(), 0, -4.6, 0, 0.85)
     const flow = new THREE.ShaderMaterial({
         side: THREE.DoubleSide,
         uniforms: { time: { value: 0 } },
@@ -349,38 +359,56 @@ export async function createWorld(canvas, murti) {
             ]),
         ),
     )
-    const herd = cow(m)
+    for (const side of [-1, 1]) put(river, model('lotus', 1.05), side * 3.8, 0.08, 8.4)
+    const herd = textures.cow ? model('cow', 2.2) : cow(m)
     ;[
         [-6.2, -5.4, 0.5],
         [5.8, -5.6, 2.7],
-    ].forEach(([x, z, turn]) => put(river, herd.clone(), x, 0.1, z, 1, turn))
+    ].forEach(([x, z, turn]) => put(river, herd.clone(), x, 0.1, z, 1, textures.cow ? (x > 0 ? Math.PI : 0) : turn))
 
     // Golok: a shining land with golden peaks and a radiant mandir
-    const golok = stage(8)
-    put(golok, island(m, 6.1, '#4f9a3c', 9, 0.6), 0, -2.8, 0)
-    ;[
-        [-4.4, -2.4, 1.7, 3.9],
-        [-2.7, -3.6, 2, 5.4],
-        [0, -4.4, 2.3, 5],
-        [2.7, -3.7, 2, 5.6],
-        [4.5, -2.5, 1.7, 4.1],
-    ].forEach(([x, z, w, h], i) => put(golok, mountain(m, w, h, i * 2.3 + 40), x, -2.7, z))
-    put(golok, mandir(m, { stone: '#fff6e0', spires: 5 }), 0, -2.35, -0.2, 0.86)
-    golok.add(
-        many(wish, [
-            [-4, -2.35, 0.6, 0.72, 0],
-            [4.1, -2.35, 0.7, 0.72, 2],
-            [-2.9, -2.35, -0.6, 0.6, 4],
-            [3, -2.35, -0.6, 0.6, 1],
-        ]),
-        many(pink, [
-            [-3, -2.35, 2.2, 0.5, 1],
-            [4.4, -2.35, 1.9, 0.44, 2],
-        ]),
-    )
-    put(golok, herd.clone(), -1.9, -2.35, 2.7, 0.62, -0.4)
-    put(golok, herd.clone(), 2.2, -2.35, 2.9, 0.62, 3.5)
-    put(golok, lotus(m, 8.4, '#ff5c9c', '#ffe6ef', 2), 0, -8, 0)
+    if (textures.golok) {
+        // The distant peaks, mandir and lotus share one silhouette. Separate
+        // foreground layers give parallax as the camera approaches the stairs.
+        put(golok, model('golok', 10.7, 13), 0, -5.5, 0)
+        for (const side of [-1, 1]) {
+            put(golok, model('cloud', 2.5, 6.5, side > 0), side * 5.2, -3.8, -2.4)
+            put(golok, model('flowers', 0.72, undefined, side > 0), side * 3.76, -0.84, 1.38)
+            put(golok, herd.clone(), side * 2.36, -0.85, 1.12, 0.57, side > 0 ? Math.PI : 0)
+        }
+    } else {
+        put(golok, island(m, 6.1, '#4f9a3c', 9, 0.6), 0, -2.8, 0)
+        ;[
+            [-4.4, -2.4, 1.7, 3.9],
+            [-2.7, -3.6, 2, 5.4],
+            [0, -4.4, 2.3, 5],
+            [2.7, -3.7, 2, 5.6],
+            [4.5, -2.5, 1.7, 4.1],
+        ].forEach(([x, z, w, h], i) => put(golok, mountain(m, w, h, i * 2.3 + 40), x, -2.7, z))
+        put(golok, textures.mandir ? model('mandir', 6.8) : mandir(m, { stone: '#fff6e0', spires: 5 }), 0, -2.35, -0.2, 0.86)
+        golok.add(
+            many(wish, [
+                [-4, -2.35, 0.6, 0.72, 0],
+                [4.1, -2.35, 0.7, 0.72, 2],
+                [-2.9, -2.35, -0.6, 0.6, 4],
+                [3, -2.35, -0.6, 0.6, 1],
+            ]),
+            many(pink, [
+                [-3, -2.35, 2.2, 0.5, 1],
+                [4.4, -2.35, 1.9, 0.44, 2],
+            ]),
+        )
+        for (const side of [-1, 1]) {
+            put(golok, model('tree', 3.5, undefined, side < 0), side * 3.55, -2.32, 1.5)
+            put(golok, model('flowers', 0.84, undefined, side > 0), side * 3.15, -2.32, 3.6)
+        }
+        put(golok, herd.clone(), -1.9, -2.35, 2.7, 0.62, -0.4)
+        put(golok, herd.clone(), 2.2, -2.35, 2.9, 0.62, 3.5)
+    }
+    // The upright temple artwork needs a continuous surface beneath it from above.
+    put(golok, island(m, 7.15, '#598f59', 12, 0.45), 0, -4.72, 0)
+    const petals = put(golok, lotus(m, 7.05, '#ec5086', '#fff1dc', 2), 0, -4.48, 0)
+    petals.scale.y = 0.46
     put(golok, glow(m, '#ff7f22', 50, 0.3), 0, 0, -12)
     put(golok, glow(m, '#ffb44a', 26, 0.45), 0, 0.6, -8)
     put(golok, glow(m, '#fff0c0', 13, 0.5), 0, 1.4, -3)
@@ -388,17 +416,42 @@ export async function createWorld(canvas, murti) {
     lampG.position.set(0, 2.2, 6)
     golok.add(lampG)
 
+    // A soft corona around the spires and drifting points above the meadow.
+    const dawn = put(golok, glow(m, '#ffdfa4', 14, 0.74), 0, 3.1, -2.2)
+    const glitter = [], rand = random(108)
+    for (let i = 0; i < 125; i++) {
+        const x = (rand() - 0.5) * 17
+        glitter.push(x, -3 + rand() * 8, Math.abs(x) < 3 ? -1 : rand() * 2)
+    }
+    const shimmer = new THREE.Points(
+        new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(glitter, 3)),
+        new THREE.PointsMaterial({
+            map: m.glowMap, color: '#ffdf87', size: 0.26, transparent: true,
+            blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+        }),
+    )
+    golok.add(shimmer)
+
     /* ---------- rider, diyas, clouds, sparkles ---------- */
     const rider = new THREE.Group()
     const rides = { garud: garud(m), rath: rath(m), viman: mayurViman(m) }
     for (const ride of Object.values(rides)) rider.add(ride.model)
-    const kid = put(rider, child(m), 0, 0, 0, 0.92)
+    const portraits = textures.child && textures.back
+    const kid = put(rider, portraits ? model('child', 1.42) : child(m), 0, 0, 0, 0.92)
+    const back = portraits && put(rider, model('back', 1.42), 0, 0, 0, 0.92)
     // flat: seen from behind, so tails lie down. glance: how far the child turns to face the camera.
     const fly = (s, flat, glance) => {
         for (const name in rides) rides[name].model.visible = name === s.ride
         const { seat, move } = rides[s.ride]
         kid.position.set(...seat)
-        kid.rotation.y = glance
+        if (portraits) {
+            kid.scale.setScalar(s.ride === 'rath' ? 0.77 : 0.92)
+            kid.visible = !flat
+            back.visible = flat
+            back.position.copy(kid.position)
+            back.rotation.y = Math.PI
+            kid.rotation.y = -rider.rotation.y * 0.85
+        } else kid.rotation.y = glance
         move(s.T * s.move, Math.sin(s.T * (s.mode === 'climb' ? 5 : 2.6)) * s.move, flat)
     }
     const aura = put(rider, glow(m, '#ffb458', 4.6, 0.3), 0, 0.5, -0.7)
@@ -489,7 +542,7 @@ export async function createWorld(canvas, murti) {
         }
     }
     // Half the width, in world units, that the ride can move across while climbing.
-    const lane = () => Math.min(5.6, camera.position.z * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect * 0.72)
+    const lane = () => Math.min(5.6, (camera.position.z - 6) * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect * 0.72)
 
     function burst(n, x, y, z) {
         for (let i = 0; i < n; i++) {
@@ -508,7 +561,13 @@ export async function createWorld(canvas, murti) {
         }
         sparks.geometry.attributes.position.needsUpdate = true
     }
-    function drawItems(s) {
+    // Positive Z is toward the camera. Clear the near edge of the globe
+    // and the island, including room for the tail of a banking ride.
+    function clearance(y) {
+        const distance = Math.min(Math.abs(y), Math.abs(y - 2 * GAP))
+        return mix(3.2, 8.6, ease(clamp((16 - distance) / 7)))
+    }
+    function drawItems(s, lift, depth, width) {
         for (const [o, thing] of things)
             if (!s.items.includes(o) || (o.hit && o.k === 'd')) {
                 scene.remove(thing)
@@ -523,7 +582,7 @@ export async function createWorld(canvas, murti) {
                 things.set(o, thing)
                 scene.add(thing)
             }
-            thing.position.set(o.x * lane(), o.l * GAP + Math.sin(s.T * 1.6 + o.l * 9) * 0.12 * s.move, 3.2)
+            thing.position.set(o.x * width, o.l * GAP + lift + Math.sin(s.T * 1.6 + o.l * 9) * 0.12 * s.move, clearance(o.l * GAP) + depth)
             if (o.k === 'd') thing.rotation.y = s.T * 0.7 * s.move
         }
     }
@@ -538,16 +597,30 @@ export async function createWorld(canvas, murti) {
         shown += gap * (1 - Math.exp(-dt * 7))
         const y = s.alt * GAP,
             tan = Math.tan((camera.fov * Math.PI) / 360)
-        const wide = 13.4 / (2 * tan * camera.aspect),
-            tall = (s.side ? 15 : 22) / (2 * tan)
-        const zoom = ease(clamp(s.zk * 2)),
-            d = Math.max(wide, tall) * (1 - zoom * 0.72)
+        // Rise above Viraja for a view of both banks, then descend toward the mandir.
+        const reveal = ease(clamp((s.alt - 6.45) / 0.64))
+        const approach = ease(clamp((s.alt - 7.38) / 0.62))
+        const full = Math.max(13.4 / camera.aspect, s.side ? 15 : 22)
+        const panorama = Math.max(26 / camera.aspect, 30)
+        const close = Math.max(14.4 / (camera.aspect * (s.side ? 0.53 : 1)), s.side ? 15 : 17.5)
+        const zoom = ease(clamp(s.zk * 2))
+        const d = mix(mix(full, panorama, reveal), close, approach) / (2 * tan) * (1 - zoom * 0.72)
+        const focusY = mix(y, 8 * GAP - 2.8, reveal) + 2.8 * approach
+        const pitch = mix(s.mode === 'climb' ? 0.02 : 0.085, mix(0.69, 0.22, approach), reveal)
+        dawn.material.opacity = 0.58 + 0.15 * Math.sin(s.T * 1.4) * s.move
+        shimmer.position.y = Math.sin(s.T * 0.62) * 0.42 * s.move
+        shimmer.material.opacity = 0.74 + Math.sin(s.T * 2.1) * 0.23 * s.move
         const sway = Math.sin(s.T * 0.17) * s.move
-        camera.position.set(sway * d * 0.07, y + d * (s.mode === 'climb' ? 0.02 : 0.085) + Math.sin(s.T * 0.23) * 0.3 * s.move, d)
-        seen.set(0, y - zoom * 0.6, 0)
+        camera.position.set(sway * d * 0.07, focusY + d * Math.sin(pitch) + Math.sin(s.T * 0.23) * 0.3 * s.move, d * Math.cos(pitch))
+        seen.set(0, focusY - zoom * 0.6, 0)
+        // Orbit the current lok while looking to either side, keeping the ride in view.
+        const peek = (s.look || 0) * 0.27
+        camera.position.x += d * Math.cos(pitch) * Math.sin(peek)
+        camera.position.z *= Math.cos(peek)
         camera.lookAt(seen)
         camera.rotateZ(-s.lx * 0.025 * (s.mode === 'climb'))
-        aim(camera, mix(s.cx, W / 2, s.mode === 'climb'), s.cy)
+        const center = s.side ? 0.52 : 0.39
+        aim(camera, mix(s.cx, W / 2, s.mode === 'climb'), mix(s.cy, mix(H * 0.48, center * H, approach), reveal))
 
         space.position.copy(camera.position)
         space.rotation.set(s.alt * 0.075, s.alt * 0.05, 0)
@@ -570,6 +643,8 @@ export async function createWorld(canvas, murti) {
         key.color.set('#ffb070').lerp(new THREE.Color('#fff3e0'), clamp(light.y * 1.6))
         fill.intensity = mix(0.75, 0.42 + up * 0.35, atSwarg)
         lampS.intensity = 26 + (1 - up) * 80
+        if (textures.palace) city.children[0].material.color.setScalar(0.32 + 0.68 * up)
+        if (textures.airavat) elephant.children[0].material.color.setScalar(0.45 + 0.55 * up)
         const showSun = Math.max(clamp(1 - s.alt * 1.3), atSwarg * clamp(light.y * 5 + 1.2))
         sol.visible = showSun > 0.01
         const reach = Math.min(d * tan * camera.aspect, 11)
@@ -585,34 +660,66 @@ export async function createWorld(canvas, murti) {
         for (const g of [swarg, satya, golok, ...upper])
             g.position.y +=
                 (Math.round(g.position.y / GAP) * GAP + Math.sin(s.T * 0.6 + g.id) * 0.12 * s.move - g.position.y) * 0.5
-        lids.forEach(l => (l.rotation.x = mix(-0.62, 1.18, s.blinkK)))
+        for (const lid of lids) {
+            if (textures.brahma) {
+                lid.visible = s.blinkK > 0.01
+                lid.scale.y = s.blinkK
+            } else lid.rotation.x = mix(-0.62, 1.18, s.blinkK)
+        }
         body.scale.y = 2.05 * (1 + Math.sin(s.T * 1.3) * 0.004 * s.move)
         flow.uniforms.time.value = s.T * s.move
         for (let i = 0; i < 9; i++)
-            for (const g of [bhuvar, swarg, ...upper, satya, river, golok])
+            for (const g of [bhuvar, swarg, ...upper, satya])
                 if (Math.round(g.position.y / GAP) === i) g.visible = Math.abs(i - s.alt) < 0.95
 
-        drawItems(s)
+        golok.visible = s.alt > 6.35
+
+        // Bring a lok chosen from the dots into the center, then let it recede on departure.
+        for (const [index, group, x] of [[1, bhuvar, 4], [3, upper[0], 4.4], [4, upper[1], -4.4], [5, upper[2], 4.4]]) {
+            const focus = s.visiting === index ? 1 - ease(clamp(Math.abs(s.alt - index) / 0.45)) : 0
+            group.position.x = x * (1 - focus)
+            group.position.z = mix(-7, index === 1 ? 1.5 : -2, focus)
+        }
+
+        // Carry the ride and pickups over the outer bank, then across the water.
+        const crossing = ease(clamp((s.alt - 7.04) / 0.86))
+        const riding = s.mode === 'climb'
+        const riderY = riding ? s.riderL * GAP : y - 2.4
+        const riderZ = riding ? clearance(riderY) : 5
+        const flightY = mix(riderY, 8 * GAP - 1.4, reveal)
+        const flightZ = mix(riderZ, mix(13.8, 5, crossing), reveal)
+        // Even the outer steering lanes must land inside the circular bank.
+        const width = mix(lane(), 3, crossing)
+        drawItems(s, flightY - riderY, flightZ - riderZ, width)
         scene.add(rider)
         aura.visible = true
         lampR.intensity = 7
-        rider.scale.setScalar(0.92)
-        fly(s, false, -0.5)
+        rider.scale.setScalar(0.92 - 0.19 * approach)
         if (s.mode === 'climb') {
-            goal.set(s.lx * lane(), s.riderL * GAP, 3.2)
+            goal.set(s.lx * width, flightY, flightZ)
             rider.rotation.set(-0.08, 0.8 + s.lean * 0.5, -s.lean * 0.3)
         } else if (s.choosing) {
             // Bring the ride close while the child chooses one.
             goal.set(camera.position.x * 0.6, y + d * 0.05 - 0.75, d * 0.6)
-            rider.rotation.set(0, 0.75 + Math.sin(s.T * 0.7) * 0.45 * s.move, 0)
+            rider.rotation.set(0, 0.92 + Math.sin(s.T * 0.7) * 0.22 * s.move, 0)
         } else {
-            const down = s.mode === 'fall',
-                x = down ? 0 : -Math.min(reach * 0.54, s.alt < 1 ? 5.4 : 5)
-            goal.set(x, y + (down ? -2.4 : s.alt < 1 ? -3.2 : -3) + Math.sin(s.T * 2) * 0.1 * s.move, down ? 5 : 6.4)
+            const x = -Math.min(reach * 0.54, s.alt < 1 ? 5.4 : 5)
+            if (s.mode === 'fall') goal.set(0, flightY, flightZ)
+            else goal.set(x, y + (s.alt < 1 ? -3.2 : -3) + Math.sin(s.T * 2) * 0.1 * s.move, 6.4)
             rider.rotation.set(0, 0.8, 0)
         }
+        // The team extends to the right of the seat. Center the whole ride
+        // in the picker and keep its nose in frame at the edge of a lane.
+        if (s.ride === 'rath' && textures.carriage && textures.spokes && textures.horse) {
+            if (s.choosing) goal.x -= 0.58
+            if (s.mode === 'climb') goal.x -= 0.86
+        }
+        fly(s, false, -0.5)
         if (Math.abs(rider.position.y - goal.y) > 12) rider.position.copy(goal)
         else rider.position.lerp(goal, 1 - Math.exp(-dt * (s.mode === 'climb' ? 14 : 5)))
+        // Interpolation and the fast trip home can skip part of the arc.
+        // Apply the clearance to the actual rider position as well as the goal.
+        rider.position.z = Math.max(rider.position.z, clearance(rider.position.y))
         drawSparks(dt, scene)
         renderer.render(scene, camera)
     }
@@ -644,8 +751,8 @@ export async function createWorld(canvas, murti) {
             aura.visible = s.inside !== 'path'
             lampR.intensity = 3
             rider.rotation.set(0, 0, 0)
-            fly(s, s.inside === 'path', s.inside === 'path' ? 0 : -0.35)
             place.update(s)
+            fly(s, s.inside === 'path', s.inside === 'path' ? 0 : -0.35)
             drawSparks(dt, place.scene)
             renderer.render(place.scene, place.camera)
         }
@@ -657,7 +764,7 @@ export async function createWorld(canvas, murti) {
             const c = s.inside === 'path' ? way.camera.position : { y: 5, z: 3 }
             return burst(n, 0, s.inside === 'path' ? 3 : 5, s.inside === 'path' ? c.z - 6 : 3)
         }
-        if (s.mode === 'climb') burst(n, rider.position.x, rider.position.y + 0.8, 3.6)
+        if (s.mode === 'climb') burst(n, rider.position.x, rider.position.y + 0.8, rider.position.z + 0.4)
         else burst(n, 0, s.alt * GAP + 2, 5)
     }
 
@@ -682,7 +789,7 @@ export async function createWorld(canvas, murti) {
                             mat.dispose()
                         }
                 })
-            for (const tex of [...Object.values(pics), maps.map, maps.lights, photo, shine]) tex.dispose()
+            for (const tex of [...Object.values(pics), ...Object.values(textures), maps.map, maps.lights, photo, shine]) tex.dispose()
             view.dispose()
             renderer.dispose()
             renderer.forceContextLoss()

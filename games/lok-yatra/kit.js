@@ -285,13 +285,17 @@ export function muktas(seats, near) {
         k.add(mat, new THREE.TorusGeometry(0.52, 0.03, 6, 32), '#ffc552', 0, 0.12, 0.08, { rx: Math.PI / 2, s: [1.1, 0.82, 1] })
         k.add(mat, box(0.022, 0.09, 0.02), '#f0a51c', 0, 1.24, 0.215)
     }
-    const geo = k.geometry(mat),
-        mesh = new THREE.InstancedMesh(geo, mat, seats.length),
+    return seated(seats, k.geometry(mat), mat, true)
+}
+
+// Both illustrated and modelled rows share the same arrival wave.
+export function seated(seats, geo, mat, turn = false) {
+    const mesh = new THREE.InstancedMesh(geo, mat, seats.length),
         o = new THREE.Object3D(),
         far = new Float32Array(seats.length)
     seats.forEach(([x, y, z, r], i) => {
         o.position.set(x, y, z)
-        o.rotation.set(0, Math.atan2(-x, -z), 0)
+        o.rotation.set(0, turn ? Math.atan2(-x, -z) : 0, 0)
         o.scale.setScalar(1.2)
         o.updateMatrix()
         mesh.setMatrixAt(i, o.matrix)
@@ -1398,14 +1402,36 @@ export function garud(m) {
     const tail = fan.build(),
         wings = wingPair(m, [brown, gold, '#fff1d2'], 1.45, 0.15)
     tail.position.set(0, 0.05, -0.66)
-    wings.forEach((w, i) => w.position.set(i ? 0.38 : -0.38, 0.14, 0.02))
-    g.add(k.build(), tail, ...wings)
+    wings.forEach((w, i) => {
+        w.position.set(i ? 0.38 : -0.38, 0.14, 0.02)
+        if (!m.art.maps.wing) return
+        // Keep the shoulder pivot as the view changes from side to rear.
+        const plumage = m.art.model('wing', 1.02, 1.64, !i)
+        plumage.position.set(i ? 0.76 : -0.76, 0, 0.48)
+        w.children.forEach(part => (part.visible = false))
+        w.add(plumage)
+        w.userData.plumage = plumage
+    })
+    const eagle = k.build()
+    const golden = m.art.model('garud', 1.87, 2.37)
+    golden.position.set(0, -0.82, 0.12)
+    g.add(eagle, golden, tail, ...wings)
     return {
         model: g,
         seat: [0, 0.38, -0.2],
         move(T, beat, flat) {
             flap(wings, beat * 0.3 + (flat ? -0.12 : 0.3))
-            g.rotation.x = flat ? 0 : -0.3
+            const illustrated = !flat && !!m.art.maps.garud
+            eagle.visible = tail.visible = !illustrated
+            golden.visible = illustrated
+            for (const wing of wings) {
+                const plume = wing.userData.plumage
+                if (!plume) continue
+                plume.rotation.x = flat ? -Math.PI / 2 : -1.4
+                plume.position.y = flat ? 0.08 : 0
+            }
+            golden.rotation.y = -g.parent.rotation.y * 0.87
+            g.rotation.x = flat || illustrated ? 0 : -0.3
             tail.rotation.x = (flat ? -1.5 : -1.15) + Math.sin(T * 1.3) * 0.04
         },
     }
@@ -1509,6 +1535,61 @@ function horse(m) {
     k.add(m.gold, new THREE.TorusGeometry(0.24, 0.025, 8, 32), '#ffc34d', 0, 0.82, 0.36, { rx: 0.55 })
     return k.build()
 }
+// Side view of the rath. The wheels have their own pivots and the horse
+// harness sits behind the carriage and horses, clear of the passenger.
+function sideRath(m) {
+    const { model, maps } = m.art
+    if (!maps.carriage || !maps.spokes || !maps.horse) return null
+    const side = new THREE.Group()
+    const unit = 0.0043
+    const coach = model('carriage', 640 * unit, 514 * unit)
+    // Extend only the straight section of the canopy posts to fit the avatar.
+    const geo = new THREE.PlaneGeometry(514 * unit, 1, 1, 3)
+    const { position, uv } = geo.attributes
+    for (const [i, y] of [0, 273, 304, 640].entries()) {
+        for (const j of [2 * i, 2 * i + 1]) {
+            position.setY(j, (420 - y) * unit + (i < 2 ? 0.36 : 0))
+            uv.setY(j, 1 - y / 640)
+        }
+    }
+    const panel = coach.children[0]
+    panel.geometry.dispose()
+    panel.geometry = geo
+    side.add(coach)
+    const wheels = [[109, 544, 154], [411, 552, 135]].map(([x, y, diameter]) => {
+        const w = diameter * unit
+        const wheel = model('spokes', w, w)
+        wheel.children[0].position.y = -w / 2
+        wheel.position.set((x - 257) * unit, (420 - y) * unit, 0.012)
+        side.add(wheel)
+        return wheel
+    })
+    const team = new Kit()
+    const horses = [0, 1].map(i => {
+        const horse = model('horse', 1.76 + i * 0.09)
+        horse.position.set(2.43 - i * 0.57, -0.78, 0.08 + i * 0.18)
+        if (!i) horse.children[0].material.color.setScalar(0.8)
+        side.add(horse)
+        const x = horse.position.x, z = horse.position.z - 0.12
+        team.add(m.gold, tube([[0.76, -0.33, -0.05], [1.32, -0.26, z], [x, 0.02, z]], 0.032, 12), '#ffc453')
+        team.add(m.matte, tube([[0.93, 0.15, -0.05], [1.42, 0.04, z], [x + 0.42, 0.41, z]], 0.017, 12), '#ad5022')
+        return horse
+    })
+    side.add(team.build())
+    side.position.set(0, 0.19, -0.7)
+    return {
+        side,
+        move(t, beat, yaw) {
+            side.rotation.y = -yaw * 0.94
+            wheels.forEach((wheel, i) => (wheel.rotation.z = -t * (i ? 2.74 : 2.4)))
+            horses.forEach((horse, i) => {
+                horse.rotation.z = (i ? -1 : 1) * beat * 0.035
+                horse.position.y = -0.78 - i * 0.13 + beat * (i ? 0.07 : -0.07)
+            })
+        },
+    }
+}
+
 // A golden rath drawn by two white horses.
 export function rath(m) {
     const k = new Kit(),
@@ -1542,7 +1623,7 @@ export function rath(m) {
             const h = z > 0 ? 0.72 : 0.95
             k.add(m.gold, rod(0.045, 0.055, h, 14), gold, x, 0.05 + h / 2, z)
             k.add(m.gold, lathe(KALASH, 14), gold, x, 0.05 + h, z, { s: 0.13 })
-            if (z < 0)
+            if (z < 0 && !m.art.maps.canopy)
                 k.add(
                     m.leaf,
                     reshape(new THREE.PlaneGeometry(0.42, 0.26, 10, 3), v => {
@@ -1619,15 +1700,31 @@ export function rath(m) {
         g.add(h)
         return h
     })
-    g.add(k.build())
+    const roof = m.art.model('canopy', 1.32, 2.15)
+    roof.position.set(0, 1.74, -0.48)
+    if (m.art.maps.canopy) {
+        for (const x of [-0.55, 0.55]) {
+            k.add(m.gold, rod(0.038, 0.04, 1.08, 12), gold, x, 1.47, -0.9)
+            if (x > 0) k.add(m.gold, rod(0.032, 0.035, 1.28, 12), gold, x, 1.39, 0.2)
+        }
+    }
+    g.add(k.build(), roof)
     const whole = new THREE.Group()
+    const view = sideRath(m)
+    if (view) whole.add(view.side)
     whole.add(g)
     g.position.z = -0.35
     g.scale.setScalar(0.86)
     return {
         model: whole,
         seat: [0, 0.2, -0.7],
-        move(T, beat) {
+        move(T, beat, flat) {
+            g.visible = flat || !view
+            if (view) {
+                view.side.visible = !flat
+                if (!flat) return view.move(T, beat, whole.parent.rotation.y)
+            }
+            roof.rotation.y = flat ? Math.PI : -whole.parent.rotation.y * 0.88
             wheels.forEach(w => (w.rotation.z = -T * 2.4))
             horses.forEach((h, i) => {
                 h.rotation.x = beat * (i ? 0.07 : -0.07)
@@ -1705,6 +1802,8 @@ export function mayurViman(m) {
         ),
         '#ffc34d',
     )
+    const hull = k.build()
+    const neck = new Kit()
     // neck, thinner towards the head
     const path = new THREE.CatmullRomCurve3(
         [
@@ -1717,18 +1816,18 @@ export function mayurViman(m) {
     )
     for (let i = 0; i <= 40; i++) {
         const p = path.getPoint(i / 40)
-        k.add(m.stone, ball(mix(0.25, 0.095, Math.pow(i / 40, 0.6)), 16), blue, p.x, p.y, p.z)
+        neck.add(m.stone, ball(mix(0.25, 0.095, Math.pow(i / 40, 0.6)), 16), blue, p.x, p.y, p.z)
     }
-    k.add(m.gold, new THREE.TorusGeometry(0.17, 0.028, 10, 32), '#ffc34d', 0, 0.42, 1.08, { rx: 1.45 })
-    k.add(m.gem, ball(0.055, 12), GEMS[0], 0, 0.38, 1.26)
-    k.add(m.stone, ball(0.135, 24), blue, 0, 1.16, 1.05, { s: [0.92, 0.95, 1.12] })
-    k.add(m.gold, new THREE.ConeGeometry(0.05, 0.24, 14), '#ffb52e', 0, 1.13, 1.28, { rx: Math.PI / 2 + 0.12 })
+    neck.add(m.gold, new THREE.TorusGeometry(0.17, 0.028, 10, 32), '#ffc34d', 0, 0.42, 1.08, { rx: 1.45 })
+    neck.add(m.gem, ball(0.055, 12), GEMS[0], 0, 0.38, 1.26)
+    neck.add(m.stone, ball(0.135, 24), blue, 0, 1.16, 1.05, { s: [0.92, 0.95, 1.12] })
+    neck.add(m.gold, new THREE.ConeGeometry(0.05, 0.24, 14), '#ffb52e', 0, 1.13, 1.28, { rx: Math.PI / 2 + 0.12 })
     for (const x of [-1, 1]) {
-        k.add(m.stone, ball(0.05, 14), '#fffdf4', x * 0.105, 1.19, 1.1, { s: [0.5, 1, 1.2] })
-        k.add(m.gem, ball(0.028, 12), '#0a0a12', x * 0.125, 1.19, 1.115, { s: [0.6, 1, 1] })
+        neck.add(m.stone, ball(0.05, 14), '#fffdf4', x * 0.105, 1.19, 1.1, { s: [0.5, 1, 1.2] })
+        neck.add(m.gem, ball(0.028, 12), '#0a0a12', x * 0.125, 1.19, 1.115, { s: [0.6, 1, 1] })
     }
     for (let i = -2; i <= 2; i++) {
-        k.add(
+        neck.add(
             m.gold,
             tube(
                 [
@@ -1741,10 +1840,13 @@ export function mayurViman(m) {
             ),
             '#ffc34d',
         )
-        k.add(m.gem, ball(0.034, 10), '#17b8d8', i * 0.075, 1.52, 0.98)
+        neck.add(m.gem, ball(0.034, 10), '#17b8d8', i * 0.075, 1.52, 0.98)
     }
     const g = new THREE.Group(),
-        body = k.build()
+        body = neck.build()
+    const face = m.art.model('neck', 1.58, 0.63)
+    face.position.set(0, -0.07, 0.98)
+    g.add(hull, face)
     // tail, built standing up and hinged where it meets the hull
     const fan = new Kit()
     ;[
@@ -1755,6 +1857,20 @@ export function mayurViman(m) {
         for (let i = 0; i < n; i++) feather(fan, len, wide, (i / (n - 1) - 0.5) * 2 * spread, z + (i % 2) * 0.012, true)
     })
     const tail = fan.build()
+    if (m.art.maps.feather) {
+        const plume = m.art.model('feather', 1.68, 0.39)
+        const row = Array.from({ length: 13 }, (_, i) => [0, 0, 0.08 + 0.002 * i, 1, 0])
+        const detailed = many(plume, row)
+        const transform = new THREE.Object3D()
+        row.forEach(([, , z], i) => {
+            transform.position.z = z
+            transform.rotation.z = (i - 6) * 0.186
+            transform.updateMatrix()
+            detailed.children[0].setMatrixAt(i, transform.matrix)
+        })
+        detailed.children[0].computeBoundingSphere()
+        tail.add(detailed)
+    }
     tail.position.set(0, 0.08, -0.72)
     const wings = wingPair(m, [teal, '#ffb42e'], 0.92, 0.1)
     for (const [i, w] of wings.entries()) w.position.set(i ? 0.5 : -0.5, 0.02, 0.1)
@@ -1764,6 +1880,9 @@ export function mayurViman(m) {
         seat: [0, 0.1, -0.08],
         // The tail stands up behind the child, or lies flat so the way ahead stays clear.
         move(T, beat, flat) {
+            face.visible = !flat && !!m.art.maps.neck
+            body.visible = !face.visible
+            face.rotation.y = -g.parent.rotation.y * 0.85
             flap(wings, beat * 0.2)
             tail.rotation.x = (flat ? -1.38 : -0.5) + Math.sin(T * 1.5) * 0.035
         },

@@ -20,7 +20,7 @@ function gameCards(carousel = false, section = 'play') {
         const featured = section === 'nitya-kram'
         const picture = id === 'puja' ? '<div class="np-portrait" aria-hidden="true"></div>' :
             id === 'shangar' ? '<img src="games/shangar/preview.webp" width="360" height="440" alt="">' :
-            id === 'loks' ? '<img class="art lok-art" src="games/lok-yatra/cover.webp" width="320" height="320" alt="">' : art(icon)
+            id === 'loks' ? '<img class="art lok-art" src="games/lok-yatra/art/child.webp" width="470" height="596" alt="">' : art(icon)
         const action = featured ? `<span class="play-now">${play}${id === 'puja' ? t('Start puja','પૂજા કરીએ') : t('Start seva','સેવા કરીએ')}</span>` : ''
         return `<a class="game-${id}${featured ? ' kram-card' : ''}" href="#${id==='shangar'?'shangar/abhishek':id}">${picture}
             <div><h3>${title}</h3>${featured || !carousel ? '<p>'+desc+'</p>' : ''}${action}</div>

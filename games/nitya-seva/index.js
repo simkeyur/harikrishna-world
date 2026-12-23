@@ -152,18 +152,7 @@ const NityaSeva = (() => {
             <a class="sh-download" download="Nitya-Seva.png">${t('Download','ડાઉનલોડ')} ↓</a>
           </div>
         </dialog>
-        <dialog class="sh-aarti" aria-label="${t('Aarti','આરતી')}">
-          <div class="aarti-stage">
-            <canvas width="1080" height="1920" aria-label="${t('Aarti of Harikrishna Maharaj','હરિકૃષ્ણ મહારાજની આરતી')}"></canvas>
-            <div class="aarti-plate" aria-hidden="true"><img src="games/shangar/aarti.webp" alt="" draggable="false"><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
-          <button class="aarti-close" aria-label="${t('Close','બંધ કરો')}">×</button>
-          <div class="aarti-actions">
-            <span role="status"></span>
-            <button class="aarti-hold" aria-pressed="false">${t('Hold to perform Aarti','આરતી કરવા દબાવી રાખો')}</button>
-          </div>
-          <audio preload="none" src="games/nitya-seva/aarti.mp3"></audio>
-        </dialog>`
+        ${SevaAarti.markup()}`
         dispose=SevaAarti.bind(main,canvas=>compose(canvas,look))
         const dialog=main.querySelector('dialog')
         const portrait=dialog.querySelector('canvas')

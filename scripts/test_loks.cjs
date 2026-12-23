@@ -5,6 +5,7 @@ const fs = require('node:fs')
 
 const saved = new Map()
 const seen = new Set()
+let snapshot
 let broken = false, disposed = 0, sparkles = 0, madeWith = []
 let frames = [], clock = 0, listeners = {}, page
 
@@ -17,8 +18,16 @@ async function createWorld(canvas, murti) {
         sparkle() { sparkles++ },
         dispose() { disposed++ },
         draw(s) {
-            for (const k of ['T', 'W', 'H', 'alt', 'lx', 'day', 'seasons', 'blinkK', 'zk', 'pz', 'sevaT', 'riderL', 'lean', 'cx', 'cy', 'move']) assert(Number.isFinite(s[k]), k + ' is ' + s[k])
+            snapshot = s
+            assert(Math.abs(s.look) <= 1)
+            for (const k of ['T', 'W', 'H', 'alt', 'lx', 'day', 'seasons', 'blinkK', 'arrival', 'zk', 'pz', 'sevaT', 'riderL', 'lean', 'cx', 'cy', 'move']) assert(Number.isFinite(s[k]), k + ' is ' + s[k])
             assert(['garud', 'rath', 'viman'].includes(s.ride))
+            if (s.arrival < 1) {
+                assert.equal(s.inside, 'dham')
+                assert(card().hidden)
+                assert(s.welcoming)
+                seen.add('revealing')
+            }
             seen.add(s.ride)
             if (s.choosing) seen.add('choosing')
             seen.add(s.zk < 0.5 ? s.mode : s.inside)
@@ -31,6 +40,10 @@ function element(cls = '') {
     let html = '', kids = new Map()
     const list = new Set(cls.split(' '))
     const el = {
+        showModal() { this.open = true },
+        close() { this.open = false; this.onclose?.() },
+        async play() { this.playing = true },
+        pause() { this.playing = false },
         style: {}, hidden: false, textContent: '', disabled: false, clientWidth: 390, clientHeight: 740, attrs: {},
         classList: { add: c => list.add(c), remove: c => list.delete(c), toggle: (c, on) => on ? list.add(c) : list.delete(c), contains: c => list.has(c) },
         setAttribute(k, v) { this.attrs[k] = v }, addEventListener() {}, focus() {}, setPointerCapture() {}, contains: () => false,
@@ -57,7 +70,8 @@ const ctx = vm.createContext({
     get: (k, d) => structuredClone(saved.get(k) ?? d),
     save: (k, v) => saved.set(k, structuredClone(v)),
     matchMedia: () => ({ matches: false }), devicePixelRatio: 1,
-    document: { documentElement: {}, activeElement: null },
+    window: { addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false }) },
+    document: { addEventListener() {}, removeEventListener() {}, documentElement: {}, activeElement: null },
     loadWorld: async () => ({ createWorld }),
     addEventListener(type, fn, { signal }) {
         listeners[type] = fn
@@ -65,14 +79,18 @@ const ctx = vm.createContext({
     },
     requestAnimationFrame: fn => frames.push(fn), cancelAnimationFrame: () => { frames = [] }
 })
-const code = fs.readFileSync('games/lok-yatra/lok.js', 'utf8'), load = "import('./world.js?v=161')"
+const code = fs.readFileSync('games/lok-yatra/lok.js', 'utf8'), load = "import('./world.js?v=179')"
 assert(code.includes(load))
 vm.runInContext(fs.readFileSync('games/menu.js', 'utf8'), ctx)
+vm.runInContext(fs.readFileSync('games/nitya-seva/aarti.js', 'utf8'), ctx)
 vm.runInContext(code.replace(load, 'loadWorld()'), ctx)
 const game = vm.runInContext('LokYatra', ctx)
 
 const card = () => page.querySelector('.lok-card')
 const text = () => card().innerHTML
+const box = () => page.querySelector('.lok-box')
+const boxed = () => page.querySelector('.lok-route').classList.contains('boxed')
+const tap = (s, i = 0) => box().querySelectorAll(s)[i].onclick()
 const press = (s, i = 0) => card().querySelectorAll(s)[i].onclick()
 const key = (type, k) => listeners[type]({ key: k, target: {}, preventDefault() {} })
 function run(done, seconds, what) {
@@ -82,7 +100,7 @@ function run(done, seconds, what) {
         frames = []
         now.forEach(fn => fn(clock += 50))
     }
-    assert(done(), 'Stuck: ' + what + '\n' + text())
+    assert(done(), 'Stuck: ' + what + '\n' + text() + box().innerHTML)
 }
 async function open() {
     const main = element()
@@ -92,18 +110,7 @@ async function open() {
     await new Promise(setImmediate)
     run(() => clock > 0, 1, 'first frame')
 }
-function hold(done, what) {
-    const button = card().querySelector('.lok-hold')
-    button.onkeydown({ key: ' ', preventDefault() {} })
-    run(done, 40, what)
-}
-function climb(words) {
-    assert(card().hidden)
-    key('keydown', ' ')
-    run(() => !card().hidden, 40, 'climb')
-    key('keyup', ' ')
-    assert(text().includes(words), text())
-}
+const heading = () => page.querySelector('#lok-wn').textContent
 const from = (en, gu) => assert(page.querySelector('.lok-ref').innerHTML.includes(say(en, gu)), page.querySelector('.lok-ref').innerHTML)
 const say = (en, gu) => ctx.lang ? gu : en
 
@@ -119,41 +126,124 @@ async function play() {
         assert(text().includes(say('Vachanamrut Gadhada Pratham 1', 'વચનામૃત ગઢડા પ્રથમ ૧')))
         assert.equal(card().querySelectorAll('.lok-cta').length, 0)
         for (const [i, ride] of ['garud', 'viman', 'rath'].entries()) {
+            assert(card().innerHTML.includes('games/lok-yatra/art/' + ride + '.webp'))
             press('.lok-alt', [0, 2, 1][i])
             run(() => seen.has(ride), 1, ride)
             assert.equal((text().match(/✓/g) || []).length, 1)
         }
         press('.lok-cta')
-        hold(() => text().includes(say('1 day', '૧ દિવસ')) && !text().includes('lok-hold'), 'one Earth day')
-        press('.lok-cta')
-        from('Khagol-Bhugol', 'ભૂગોળ-ખગોળ')
-        climb(say('Swarglok', 'સ્વર્ગલોક'))
+        const wheel = card().querySelector('.lok-toggle')
+        assert(!text().includes('lok-cta') && !text().includes('lok-hold'))
+        // Earth: one tap turns the whole day, with nothing to hold.
+        assert(boxed() && page.querySelector('.lok-route').classList.contains('loks'))
+        assert(!/hold/i.test(box().innerHTML.replace(/class="[^"]*"/g, '')) && !box().innerHTML.includes('દબાવી રાખો'))
+        const day = snapshot.day
+        run(() => clock > 0, 1, 'wait')
+        assert.equal(snapshot.day, day)
+        tap('.lok-cta')
+        run(() => snapshot.day > 0.35, 3, 'Earth turns after a tap')
+        run(() => box().innerHTML.includes(say('1 day', '૧ દિવસ')), 5, 'one Earth day')
+        // The first flight goes to Swarglok by itself, and a tap in the sky steers it.
+        tap('.lok-cta')
+        run(() => snapshot.mode === 'climb', 1, 'first flight')
+        assert(!boxed())
+        assert.equal(snapshot.items.filter(o => o.k === 'd').length, 9)
+        const sky = page.querySelector('canvas')
+        for (const [x, reached] of [[300, () => snapshot.lx > 0.6], [90, () => snapshot.lx < -0.6]]) {
+            sky.onpointerdown({ pointerId: 5, clientX: x })
+            sky.onpointerup({ pointerId: 5 })
+            sky.onclick()
+            run(reached, 1, 'tap to steer')
+        }
+        key('keydown', 'ArrowRight')
+        run(() => snapshot.lx > 0.6, 2, 'steer with the keyboard')
+        key('keyup', 'ArrowRight')
+        listeners.blur()
+        run(() => snapshot.T > 0, 1, 'pause')
+        run(() => page.querySelector('#lok-wp').textContent.includes(say('Tap to fly on', 'આગળ ઊડવા અડો')), 1, 'paused note')
+        sky.onclick()
+        run(() => heading() === say('Bhuvarlok', 'ભુવર્લોક'), 8, 'pass Bhuvarlok')
+        run(() => snapshot.alt === 2, 20, 'Swarglok')
+        assert(boxed())
         assert.deepEqual([saved.get('loks').at, saved.get('loks').ride], [2, 'rath'])
-        hold(() => text().includes(say('1 year for us', 'આપણું ૧ વર્ષ')), 'one Swarg day')
-        press('.lok-cta')
-        climb(say('Satyalok', 'સત્યલોક'))
-        press('.lok-cta')
-        run(() => text().includes(say('40,000 years', '૪૦,૦૦૦ વર્ષ')), 5, 'blink')
-        press('.lok-cta')
-        press('.lok-alt')
-        run(() => text().includes(say('4,320,000', '૪૩,૨૦,૦૦૦')), 10, 'four yugs')
-        press('.lok-cta')
-        for (let i = 0; i < 3; i++) press('.lok-cta')
+        tap('.lok-cta')
+        run(() => box().innerHTML.includes(say('1 year for us', 'આપણું ૧ વર્ષ')), 9, 'one Swarg day')
+        tap('.lok-cta')
+        run(() => snapshot.alt === 6, 30, 'Satyalok')
+        tap('.lok-cta')
+        run(() => box().innerHTML.includes(say('40,000 years', '૪૦,૦૦૦ વર્ષ')), 9, 'blink')
+        tap('.lok-cta')
+        run(() => snapshot.seasons > 1, 2, 'yugs begin')
+        tap('.lok-alt')
+        run(() => box().innerHTML.includes(say('4,320,000', '૪૩,૨૦,૦૦૦')), 10, 'four yugs')
+        for (let i = 0; i < 3; i++) {
+            tap('.lok-cta')
+            assert(box().innerHTML.includes(say('Kakudmi', 'કકુદ્મી')))
+        }
+        tap('.lok-cta')
+        run(() => snapshot.alt > 6, 5, 'coverings')
         from('Vasudev Mahatmya', 'વાસુદેવ માહાત્મ્ય')
-        climb(say('Golok', 'ગોલોક'))
+        run(() => snapshot.alt === 8, 15, 'Golok')
         from('Bhaktachintamani 159', 'ભક્તચિંતામણિ ૧૫૯')
         assert.equal(saved.get('loks').at, 8)
-        press('.lok-cta')
+        assert(!boxed())
+        assert.equal(card().querySelector('.lok-toggle'), wheel)
+        run(() => snapshot.zk > 0, 8, 'automatic transition')
         // Changing language during the zoom must not stop the journey.
         page.querySelector('.lok-lang').onclick()
         page.querySelector('.lok-lang').onclick()
-        run(() => text().includes('lok-hold'), 5, 'way in')
+        run(() => snapshot.zk === 1, 5, 'way in')
         assert(!seen.has('dham'))
-        hold(() => text().includes(say('Countless muktas', 'અનંત કોટિ મુક્ત')), 'sixteen gates')
+        assert(!text().includes('lok-hold'))
+        const info = () => page.querySelector('#lok-wp').textContent
+        page.querySelector('canvas').onclick()
+        run(() => snapshot.pz > 3.2, 6, 'single tap travels into Vrindavan')
+        assert(info().includes(say('Bhagwaan', 'ભગવાન')))
+        press('.lok-toggle')
+        const paused = snapshot.pz
+        key('keydown', 'ArrowLeft')
+        run(() => snapshot.look < -0.9, 1, 'look left while paused')
+        assert.equal(snapshot.pz, paused)
+        key('keyup', 'ArrowLeft')
+        run(() => snapshot.look === 0, 1, 'recenter after key release')
+        const right = card().querySelector('.lok-right')
+        right.onpointerdown({ button: 0, pointerId: 8 })
+        run(() => snapshot.look > 0.9, 1, 'look right')
+        right.onpointerup({ pointerId: 8 })
+        run(() => snapshot.look === 0, 1, 'recenter after lifting finger')
+        press('.lok-down')
+        run(() => snapshot.pz < 3 && Math.abs(snapshot.look) < 0.2, 2, 'reverse and recenter')
+        assert(page.querySelector('#lok-wn').textContent.includes(say('Shatashrung', 'શતશૃંગ')))
+        press('.lok-up')
+        const moving = snapshot.pz
+        right.onpointerdown({ button: 0, pointerId: 11 })
+        run(() => snapshot.look > 0.9 && snapshot.pz > moving, 1, 'peek without stopping')
+        right.onlostpointercapture({ pointerId: 11 })
+        run(() => snapshot.look === 0, 1, 'center while travelling')
+        run(() => snapshot.pz > 8, 9, 'city')
+        assert(info().includes(say('Bhagwaan', 'ભગવાન')))
+        page.querySelector('.lok-lang').onclick()
+        page.querySelector('.lok-lang').onclick()
+        run(() => snapshot.pz > 14, 10, 'travel through gates after language change')
+        assert(info().includes(say('Gate', 'દરવાજો')))
+        listeners.blur()
+        const stopped = snapshot.pz
+        const left = card().querySelector('.lok-left')
+        left.onpointerdown({ button: 0, pointerId: 9 })
+        run(() => snapshot.look < -0.9, 1, 'look at wall')
+        assert.equal(snapshot.pz, stopped)
+        left.onpointercancel({ pointerId: 9 })
+        press('.lok-toggle')
+        run(() => snapshot.look === 0 && snapshot.pz > stopped, 1, 'recenter while moving')
+        run(() => text().includes(say('Countless muktas', 'અનંત કોટિ મુક્ત')), 25, 'automatic arrival')
+        assert.equal(snapshot.look, 0)
+        assert(seen.has('revealing'))
         from('Loya 14', 'લોયા ૧૪')
         run(() => seen.has('dham'), 2, 'throne')
         assert.equal(saved.get('loks').at, 9)
+        assert(snapshot.welcoming)
         press('.lok-cta')
+        run(() => !snapshot.welcoming, 1, 'seated darshan after tapping closer')
         assert(text().includes(say('Harikrishna Maharaj sits', 'હરિકૃષ્ણ મહારાજ બિરાજે')))
         from('Bhaktachintamani 159', 'ભક્તચિંતામણિ ૧૫૯')
         const diyas = saved.get('loks').got
@@ -162,7 +252,9 @@ async function play() {
         assert.deepEqual([frames.length, Object.keys(listeners).length], [0, 0])
         await open()
         press('.lok-alt')
+        run(() => snapshot.welcoming, 1, 'welcome on resuming Akshardham')
         press('.lok-cta')
+        run(() => !snapshot.welcoming, 1, 'seated darshan on resume')
         assert(text().includes(say('Harikrishna Maharaj sits', 'હરિકૃષ્ણ મહારાજ બિરાજે')))
         assert.equal(saved.get('loks').got, diyas)
         press('.lok-cta')
@@ -171,6 +263,20 @@ async function play() {
             assert.equal((text().match(/✓/g) || []).length, i + 1)
             run(() => seen.has(['phool', 'thal', 'aarti'][i]), 1, 'seva')
         }
+        const host = page.querySelector('.lok-aarti')
+        const dialog = host.querySelector('.sh-aarti')
+        const audio = dialog.querySelector('audio')
+        assert(dialog.open && audio.playing && host.innerHTML.includes('games/lok-yatra/art/aarti.webp'))
+        assert(!host.innerHTML.includes('<canvas'))
+        const offer = dialog.querySelector('.aarti-hold')
+        offer.onclick({ detail: 1 })
+        assert.equal(offer.attrs['aria-pressed'], true)
+        offer.onclick({ detail: 1 })
+        assert.equal(offer.attrs['aria-pressed'], false)
+        const rested = clock + 2000
+        run(() => clock > rested, 3, 'thali comes to rest')
+        dialog.querySelector('.aarti-close').onclick()
+        assert(!audio.playing && !dialog.open)
         press('.lok-cta')
         from('Gadhada Pratham 12', 'ગઢડા પ્રથમ ૧૨')
         assert(text().includes(say('no clock here', 'ઘડિયાળ જ નથી')))
@@ -186,6 +292,40 @@ async function play() {
         game.unmount()
         game.unmount()
     }
+    // Golok's wheel can carry the ride back down.
+    ctx.lang = 0
+    saved.set('loks', { at: 8, got: 1, ride: 'garud' })
+    await open()
+    press('.lok-alt')
+    press('.lok-down')
+    run(() => snapshot.alt === 6 && snapshot.mode === 'stop', 15, 'Golok back to Satyalok')
+    assert(boxed())
+    game.unmount()
+    // Jump from the intro, mid-flight and from inside Golok.
+    ctx.lang = 0
+    saved.set('loks', { at: 2, got: 7, ride: 'rath' })
+    await open()
+    const dots = page.querySelector('.lok-rail').querySelectorAll('button')
+    assert.equal(dots.length, 8)
+    function jump(name) {
+        const dot = dots.find(b => b.attrs['aria-label'] === name)
+        dot.onclick()
+        assert.equal(dot.attrs['aria-current'], 'location')
+        assert((name === 'Golok' ? heading() : box().innerHTML).includes(name))
+    }
+    jump('Bhuvarlok')
+    assert.equal(saved.get('loks').got, 7)
+    assert.equal(saved.get('loks').ride, 'rath')
+    tap('.lok-cta')
+    run(() => snapshot.mode === 'climb' && snapshot.alt > 1, 7, 'leave Bhuvarlok')
+    jump('Maharlok')
+    key('keyup', ' ')
+    for (const name of ['Janlok', 'Taplok', 'Satyalok', 'Swarglok', 'Golok']) jump(name)
+    run(() => snapshot.zk === 1, 10, 'enter Golok after a jump')
+    jump('Mrutyulok')
+    run(() => snapshot.alt === 0 && snapshot.zk === 0 && snapshot.mode === 'stop', 2, 'back to Earth')
+    game.unmount()
+
     // An older saved journey without a ride asks for one before going on.
     ctx.lang = 0
     saved.set('loks', { at: 6, got: 5 })
@@ -194,7 +334,7 @@ async function play() {
     assert(text().includes('Choose your ride'))
     press('.lok-alt', 0)
     press('.lok-cta')
-    assert(text().includes('Satyalok') && saved.get('loks').ride === 'garud')
+    assert(box().innerHTML.includes('Satyalok') && saved.get('loks').ride === 'garud')
     game.unmount()
     ctx.lang = 1
     // A damaged saved place starts from the beginning.
@@ -215,8 +355,20 @@ async function play() {
     assert(text().includes('યાત્રા શરૂ થઈ શકી નહિ'))
     game.unmount()
 
+    assert.match(fs.readFileSync('games/lok-yatra/lok.css', 'utf8'), /\.sh-aarti::backdrop \{[^}]*[^-]backdrop-filter: none/, 'darshan stays clear during aarti')
     const offline = fs.readFileSync('sw.js', 'utf8'), shell = fs.readFileSync('index.html', 'utf8')
-    for (const f of ['lok.js', 'lok.css', 'world.js', 'kit.js', 'space.js', 'dham.js', 'earth.webp', 'cover.webp']) assert(offline.includes(`'games/lok-yatra/${f}'`) && fs.existsSync('games/lok-yatra/' + f))
+    for (const f of ['lok.js', 'lok.css', 'art.js', 'world.js', 'kit.js', 'space.js', 'dham.js', 'earth.webp', 'cover.webp']) assert(offline.includes(`'games/lok-yatra/${f}'`) && fs.existsSync('games/lok-yatra/' + f))
+    const artwork = fs.readdirSync('games/lok-yatra/art').filter(name => name.endsWith('.webp'))
+    for (const name of ['welcome', 'aarti', 'thaal', 'rose-red', 'rose-pink', 'rose-blush', 'mukta-front', 'mukta-turn', 'mukta-side', 'mukta', 'prayer', 'child', 'back', 'golok', 'carriage', 'spokes', 'horse', 'harikrishna', 'gold-wall', 'jewel-floor', 'gajra', 'sunburst', 'gopi-matki', 'gopi-kalash', 'gopi-manjira', 'gopi-phool']) assert(artwork.includes(name + '.webp'))
+    for (const name of artwork) {
+        const path = 'games/lok-yatra/art/' + name
+        assert(offline.includes("'" + path + "'"), path + ' missing from offline cache')
+        const file = fs.readFileSync(path)
+        assert.equal(file.toString('ascii', 8, 12), 'WEBP')
+        if (name === 'gold-wall.webp' || name === 'jewel-floor.webp') continue
+        assert.equal(file.toString('ascii', 12, 16), 'VP8X')
+        assert(file[20] & 16, path + ' needs transparency')
+    }
     assert(offline.includes("'lib/three.module.min.js'") && fs.existsSync('lib/three.module.min.js'))
     assert(offline.includes("'games/nitya-puja/japa-murti.webp'") && shell.includes('games/lok-yatra/lok.js') && shell.includes('games/lok-yatra/lok.css'))
     console.log('Passed Lok Yatra journey in both languages, murti, seva, saved place, leaving, no 3D and offline files')

@@ -27,11 +27,12 @@ import {
     lotus,
     devotee,
     muktas,
+    seated,
     cow,
     peacock,
     diya,
-} from './kit.js?v=161'
-import { sky } from './space.js?v=161'
+} from './kit.js?v=179'
+import { sky } from './space.js?v=179'
 
 export const STEP = 7 // world units for one step of the journey
 const FIRST_GATE = 12.6,
@@ -169,6 +170,55 @@ function toran(w, y, z = 0.55, count = 34) {
     return { flowers, leaves }
 }
 
+// Carved panels face the approach side of each wall. Keep the opening and
+// gold moulding in 3D, so the arch still has depth as the camera crosses it.
+function wallPanels(m, width, height, half) {
+    const group = new THREE.Group()
+    const map = m.art.maps['gold-wall']
+    if (!map) return group
+    map.wrapS = THREE.MirroredRepeatWrapping
+    const material = new THREE.MeshStandardMaterial({
+        map, metalness: 0.55, roughness: 0.42, emissiveMap: map, emissive: 0x9a8058,
+    })
+    for (const side of [-1, 1]) {
+        const inner = width + 1.05, span = half - inner
+        const geo = new THREE.PlaneGeometry(span, height - 0.56)
+        const uv = geo.attributes.uv
+        for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * span / height)
+        geo.translate(side * (inner + span / 2), (height - 0.56) / 2, 0.372)
+        const panel = new THREE.Mesh(geo, material)
+        panel.receiveShadow = true
+        group.add(panel)
+    }
+    return group
+}
+
+function courtyard(m) {
+    const map = m.art.maps['jewel-floor']
+    if (map) {
+        map.wrapS = map.wrapT = THREE.MirroredRepeatWrapping
+        map.repeat.set(5, 10)
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(27, 54),
+            new THREE.MeshStandardMaterial({
+                map, color: 0xcdc4b9, metalness: 0.46, roughness: 0.31, envMapIntensity: 0.48,
+                emissiveMap: map, emissive: 0x594f44,
+            }))
+        floor.rotation.x = -Math.PI / 2
+        floor.position.set(0, 0.065, at(21.63) - 27)
+        return floor
+    }
+    const tile = reshape(box(1.16, 0.12, 1.16), v => {
+        if (v.y > 0) {
+            v.x *= 0.94
+            v.z *= 0.94
+        }
+    })
+    const tiles = []
+    for (let x = -11; x <= 11; x++)
+        for (let z = 0; z < 44; z++) tiles.push([x * 1.2, 0, at(21.72) - z * 1.2, 1, GEMS[(((x + z * 2) % 5) + 5) % 5]])
+    return beads(tile, m.gem, tiles)
+}
+
 export function createWay(m, pics) {
     const scene = new THREE.Scene(),
         r = random(2024),
@@ -217,6 +267,7 @@ export function createWay(m, pics) {
     road.children.forEach(c => (c.castShadow = false))
     scene.add(road)
 
+    const { maps, model } = m.art
     // 1. Shatashrung: golden peaks with ras pavilions on top
     ;[
         [1.1, -11, 6.6, 13],
@@ -259,7 +310,32 @@ export function createWay(m, pics) {
                     0.95 + r() * 0.3,
                     r() * TAU,
                 ])
-    kinds.forEach((k, i) => scene.add(many(k, spots[i])))
+    // Keep depth in the outer forest. The inner trees face the approaching
+    // camera, with smaller banks of flowers along the road.
+    kinds.forEach((k, i) => {
+        const woods = [], grove = []
+        for (const spot of spots[i]) {
+            const [x, y, z, scale] = spot
+            if (maps.tree && Math.abs(x) < 9) grove.push([x, y, z, scale, -Math.sign(x) * 0.47])
+            else woods.push(spot)
+        }
+        if (woods.length) scene.add(many(k, woods))
+        if (grove.length) {
+            const crown = model('tree', 3.9 + i * 0.33, undefined, i === 1)
+            crown.children[0].material.color.set([0xfff3c9, 0xe1ffeb, 0xffddeb][i])
+            scene.add(many(crown, grove))
+        }
+    })
+    if (maps.flowers) {
+        const border = []
+        for (const side of [-1, 1]) {
+            for (let i = 0; i < 16; i++) {
+                const d = 3.6 + i * 0.31 + side * 0.06
+                border.push([side * (2.4 + 0.38 * Math.cos(i)), 0, at(d), 0.74 + 0.2 * Math.sin(i * 3 + side), -side * 0.48])
+            }
+        }
+        scene.add(many(model('flowers', 1.05), border))
+    }
     const blade = reshape(new THREE.PlaneGeometry(0.07, 0.34, 1, 3), v => {
         v.y += 0.17
         v.x *= 1 - v.y * 2.6
@@ -294,15 +370,15 @@ export function createWay(m, pics) {
         scene.add(thing)
         return thing
     }
-    const herd = cow(m),
+    const herd = maps.cow ? model('cow', 1.64) : cow(m),
         stag = cow(m, { deer: true, hide: '#b9743c' }),
-        bird = peacock(m)
+        bird = maps.viman ? model('viman', 1.4) : peacock(m)
     ;[
         [-3.6, 4.7, 1.25, -0.5],
         [3.9, 6.2, 1.25, 3.6],
         [-4.4, 7.6, 1.2, -0.3],
         [6.4, 7.3, 1.2, 2.6],
-    ].forEach(a => place(herd.clone(), ...a))
+    ].forEach(([x, d, size, turn]) => place(herd.clone(), x, d, size, maps.cow ? (x < 0 ? 0.48 : Math.PI - 0.48) : turn))
     ;[
         [3.5, 4.4, 1.05, 3.5],
         [-3.4, 5.9, 1.05, -0.6],
@@ -312,29 +388,36 @@ export function createWay(m, pics) {
     ;[
         [3.1, 5.4, 1.3, -0.35],
         [-3.2, 7, 1.3, 0.35],
-    ].forEach(a => place(bird.clone(), ...a))
+    ].forEach(([x, d, size, turn]) => place(bird.clone(), x, d, size, maps.viman && x > 0 ? Math.PI + turn : turn))
 
     // 3. Golok city: the great gate, golden homes, gopis with pots
     const great = gateModel(m, 2.5, 6.4, 60, '#ffc04a')
     great.g.position.z = at(8.7)
+    great.g.add(wallPanels(m, 2.5, great.top, 60))
     scene.add(great.g)
-    const homes = [palace(m, { stone: '#ffe2a8' }), palace(m, { stone: '#ffd1a0', towers: false })]
+    const entrance = m.art.model('arch', 7.6, 8.15)
+    entrance.position.set(0, 0, at(8.7) + 0.65)
+    scene.add(entrance)
+    const homes = maps.palace && maps.mandir
+        ? [model('palace', 5.4), model('mandir', 5.1)]
+        : [palace(m, { stone: '#ffe2a8' }), palace(m, { stone: '#ffd1a0', towers: false })]
     for (let i = 0; i < 8; i++)
         place(
-            homes[i % 2].clone(),
+            homes[Math.floor(i / 2) % 2].clone(),
             (i % 2 ? 1 : -1) * (6.6 + (i % 3) * 0.9),
             9.35 + Math.floor(i / 2) * 0.78,
             1.25,
-            (i % 2 ? -1 : 1) * 0.95,
+            (i % 2 ? -1 : 1) * 0.58,
         )
-    for (const [x, d, robe, veil] of [
-        [-2.7, 9.5, '#d8327c', '#ffcf3d'],
-        [2.7, 10, '#f08a1c', '#fff3dc'],
-        [-2.8, 10.8, '#2a7fd0', '#ffcf3d'],
-        [2.8, 11.5, '#a8328c', '#ffd9e8'],
-        [3.9, 9.3, '#1f9a6c', '#ffe7a0'],
-    ])
-        place(devotee(m, robe, veil, true), x, d, 1.3, x < 0 ? 0.7 : -0.7)
+    for (const [name, x, d, height] of [
+        ['gopi-matki', -2.85, 9.52, 2.65],
+        ['gopi-kalash', 2.95, 9.88, 2.95],
+        ['gopi-phool', -2.55, 10.91, 2.62],
+        ['gopi-manjira', 2.68, 11.34, 2.7],
+    ]) {
+        const person = maps[name] ? model(name, height) : devotee(m, '#d8327c', '#ffcf3d', true)
+        place(person, x, d, maps[name] ? 1 : 1.3, x < 0 ? 0.42 : -0.42)
+    }
 
     // 4. Sixteen golden walls, each with its moat
     const gate = gateModel(m, 2.1, 5.3, 34, '#ffbd45'),
@@ -353,7 +436,8 @@ export function createWay(m, pics) {
     }
     gemsOn(2.5, 6.4, great.top, 14).forEach(([a, b, c, s, q]) => gems.push([a, b, at(8.7) + c, s * 1.2, q]))
     toran(2.45, 5.1).flowers.forEach(([a, b, c, s, q]) => flowers.push([a, b, at(8.7) + c, s, q]))
-    scene.add(many(gate.g, gates), beads(ball(1, 12), m.gem, gems), beads(ball(1, 8), m.matte, flowers))
+    scene.add(many(gate.g, gates), beads(ball(1, 12), m.gem, gems))
+    if (!maps.gajra) scene.add(beads(ball(1, 8), m.matte, flowers))
     const leaf = new Kit()
         .add(
             m.leaf,
@@ -364,7 +448,9 @@ export function createWay(m, pics) {
             '#3f9436',
         )
         .build()
-    scene.add(many(leaf, leaves))
+    if (!maps.gajra) scene.add(many(leaf, leaves))
+    if (maps['gold-wall']) scene.add(many(wallPanels(m, 2.1, gate.top, 34), gates))
+    if (maps.arch) scene.add(many(model('arch', 6.35, 6.85), gates.map(([x, y, z]) => [x, y, z + 0.52])))
     const water = waterMaterial(),
         moat = new THREE.Mesh(new THREE.PlaneGeometry(68, 9.3 * STEP), water)
     moat.rotation.x = -Math.PI / 2
@@ -390,16 +476,7 @@ export function createWay(m, pics) {
     scene.add(many(flower, pads))
 
     // 5. Courtyard of five-coloured gems, gem pillars, and the light
-    const tile = reshape(box(1.16, 0.12, 1.16), v => {
-            if (v.y > 0) {
-                v.x *= 0.94
-                v.z *= 0.94
-            }
-        }),
-        tiles = []
-    for (let x = -11; x <= 11; x++)
-        for (let z = 0; z < 44; z++) tiles.push([x * 1.2, 0, at(21.72) - z * 1.2, 1, GEMS[(((x + z * 2) % 5) + 5) % 5]])
-    const floor = beads(tile, m.gem, tiles)
+    const floor = courtyard(m)
     floor.receiveShadow = true
     scene.add(floor)
     const pillar = goldPillar(m, 6.4),
@@ -407,7 +484,7 @@ export function createWay(m, pics) {
     for (let i = 0; i < 6; i++) for (const x of [-4.2, 4.2]) posts.push([x, 0.05, at(22 + i * 0.72)])
     scene.add(many(pillar, posts))
     const drapes = []
-    for (let i = 0; i < 6; i++)
+    for (let i = 0; !maps.gajra && i < 6; i++)
         for (let j = 0; j <= 40; j++)
             drapes.push([
                 mix(-4.2, 4.2, j / 40),
@@ -416,11 +493,26 @@ export function createWay(m, pics) {
                 0.085,
                 j % 2 ? '#ffffff' : '#ffeef4',
             ])
-    scene.add(beads(ball(1, 10), m.gem, drapes))
+    if (maps.gajra) {
+        const arches = Array.from({ length: 6 }, (_, i) => [0, 4.24, at(22 + i * 0.72)])
+        scene.add(many(model('gajra', 2.18, 8.52), arches))
+        scene.add(many(model('gajra', 1.1, 4.34), gates.map(([x, , z]) => [x, 3.78, z + 0.76])))
+        const flowers = model('gajra', 1.45, 5.35)
+        flowers.position.set(0, 4.35, at(8.7) + 0.81)
+        scene.add(flowers)
+    } else scene.add(beads(ball(1, 10), m.gem, drapes))
+    // Two flower bearers frame the threshold, beyond the last columns.
+    if (maps['gopi-phool']) {
+        for (const side of [-1, 1])
+            place(model('gopi-phool', 2.8, undefined, side > 0), side * 3, 25.96, 1, -side * 0.32)
+    }
     const light = new THREE.Group()
     light.position.set(0, 4.4, at(28.2))
     light.add(glow(m, '#ff8a2c', 110, 0.3), glow(m, '#ffc060', 58, 0.5), glow(m, '#fff0c8', 30, 0.95), glow(m, '#ffffff', 15, 1))
     scene.add(light)
+    const portal = model('sunburst', 15, 15)
+    portal.position.set(0, -3.1, at(27.9))
+    scene.add(portal)
     // petals in the air
     const air = beads(
         reshape(new THREE.CircleGeometry(0.075, 8), v => {
@@ -445,7 +537,7 @@ export function createWay(m, pics) {
                 portrait = clamp((1.25 - camera.aspect) / 0.8)
             camera.fov = mix(52, 80, portrait)
             camera.position.set(Math.sin(s.T * 0.35) * 0.12 * s.move, 3.05 + Math.sin(s.T * 0.8) * 0.05 * s.move, z + 0.2)
-            camera.rotation.set(-0.045, 0, 0)
+            camera.rotation.set(-0.045, -(s.look || 0) * 0.98, 0, 'YXZ')
             camera.updateProjectionMatrix()
             heaven.position.copy(camera.position)
             heaven.userData.stars.time.value = s.T
@@ -455,7 +547,10 @@ export function createWay(m, pics) {
             water.uniforms.time.value = s.T * s.move
             scene.fog.density = mix(0.0125, 0.009, clamp(s.pz / 20))
             const near = clamp((s.pz - 20) / 6)
-            light.scale.setScalar(0.85 + near * 0.5 + Math.sin(s.T * 1.4) * 0.02 * s.move)
+            const opening = ease(clamp((s.pz - 24.2) / 1.8))
+            light.scale.setScalar(0.58 + near * 0.34 + opening * 0.65 + Math.sin(s.T * 1.4) * 0.02 * s.move)
+            portal.scale.setScalar(0.82 + opening * 0.72)
+            portal.position.y = 4.4 - portal.scale.y * 7.5
             fly.forEach(([x, y, q, a], i) => {
                 const fall = s.T * s.move
                 o.position.set(x + Math.sin(fall * 0.7 + a) * 0.7, (((y - fall * 0.5) % 7) + 7) % 7, z - 2 - q)
@@ -478,22 +573,57 @@ const seatHeight = (x, z) => {
         back = clamp((0.35 - z / r) / 1.35)
     return -2.7 + Math.max(0, r - 9) * 0.4 * ease(back)
 }
-function assembly() {
-    const g = new THREE.Group(),
-        near = [],
-        far = [],
-        r = random(14)
-    for (let i = 0, R = 10; i < 20; i++, R += 2 + i * 0.09) {
-        const n = Math.floor((TAU * R) / (i < 5 ? 2.1 : 2.3 + i * 0.09))
-        for (let j = 0; j < n; j++) {
-            const a = ((j + (i % 2) / 2) / n) * TAU,
-                q = R + (r() - 0.5) * 0.3,
-                x = Math.sin(a) * q,
-                z = Math.cos(a) * q
-            ;(i < 5 ? near : far).push([x, seatHeight(x, z), z, R])
+function assembly(art) {
+    const g = new THREE.Group(), r = random(14)
+    // Eight sectors share five views. When a seat crosses a boundary, the
+    // adjacent sector picks it up at the same position with the next view.
+    const views = ['mukta', 'prayer', 'mukta-side', 'mukta-turn', 'mukta-front']
+    const illustrated = views.every(name => art.maps[name])
+    const arc = TAU / 8
+    const seats = []
+    for (let i = 0, radius = 10; i < 20; i++, radius += 2 + i * 0.09) {
+        const count = Math.round(arc * radius / (i < 5 ? 2.1 : 2.3 + i * 0.09))
+        // Stagger the rows so the illustrated poses change at different times.
+        const offset = (i * 0.618) % 1
+        for (let j = 0; j < count; j++)
+            seats.push([0, 0, 0, radius, (j + offset) / count])
+    }
+    const people = []
+    if (illustrated) {
+        for (let i = 0; i < 8; i++) {
+            const name = views[Math.min(i, 8 - i)]
+            const figure = art.model(name, 1.54, 1.54, i > 0 && i < 4).children[0]
+            const mesh = seated(seats, figure.geometry, figure.material)
+            mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+            people.push(mesh)
+        }
+    } else {
+        // Keep the complete assembly available if the art hasn't cached yet.
+        const near = [], far = []
+        for (let i = 0; i < 8; i++)
+            for (const [, , , radius, phase] of seats) {
+                const a = (i + phase - 0.5) * arc
+                const x = Math.sin(a) * radius, z = Math.cos(a) * radius
+                ;(radius < 21 ? near : far).push([x, seatHeight(x, z), z, radius])
+            }
+        people.push(muktas(near, true), muktas(far, false))
+    }
+    const seat = new THREE.Matrix4().makeScale(1.2, 1.2, 1.2)
+    let lastTime
+    function rotateRows(time) {
+        if (lastTime === time) return
+        lastTime = time
+        for (let i = 0; i < people.length; i++) {
+            const mesh = people[i]
+            for (let j = 0; j < seats.length; j++) {
+                const [, , , radius, phase] = seats[j]
+                const a = (i - 0.5 + (phase + time * 0.052) % 1) * arc
+                const x = Math.sin(a) * radius, z = Math.cos(a) * radius
+                mesh.setMatrixAt(j, seat.setPosition(x, seatHeight(x, z), z))
+            }
+            mesh.instanceMatrix.needsUpdate = true
         }
     }
-    const people = [muktas(near, true), muktas(far, false)]
     // floor of light with the same gentle waves
     const floor = new THREE.RingGeometry(6.4, 95, 96, 48),
         p = floor.attributes.position
@@ -540,6 +670,7 @@ function assembly() {
     return {
         group: g,
         update(s) {
+            if (illustrated) rotateRows(s.T * s.move)
             for (const m of people) {
                 m.userData.light.time.value = s.T * s.move
                 m.userData.light.gather.value = s.gather
@@ -549,62 +680,7 @@ function assembly() {
     }
 }
 
-export function createThrone(m, pics, photo) {
-    const scene = new THREE.Scene(),
-        heaven = sky(pics)
-    heaven.userData.dome.light.value = 0.9
-    heaven.userData.dome.toward.value.set(0, 0.1, -1)
-    scene.add(heaven)
-    const key = new THREE.DirectionalLight('#fff0d4', 2.5)
-    key.position.set(-5, 11, 12)
-    key.castShadow = true
-    key.shadow.mapSize.set(1024, 1024)
-    Object.assign(key.shadow.camera, { left: -9, right: 9, top: 10, bottom: -5, near: 1, far: 40 })
-    key.shadow.bias = -0.0008
-    key.shadow.normalBias = 0.04
-    const warm = new THREE.PointLight('#ffb65c', 60, 22, 1.7)
-    warm.position.set(0, 3, 5)
-    scene.add(key, warm, new THREE.HemisphereLight('#fff1d6', '#8a5a3c', 1))
-    const halo = new THREE.Group()
-    halo.position.set(0, 4.2, -5)
-    halo.add(glow(m, '#ff9a34', 42, 0.42), glow(m, '#ffd27a', 23, 0.55), glow(m, '#fff3d0', 13, 0.5))
-    scene.add(halo)
-    // slow rays of light behind the throne
-    const rays = new THREE.Mesh(
-        new THREE.CircleGeometry(30, 64),
-        new THREE.ShaderMaterial({
-            transparent: true,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending,
-            uniforms: { time: { value: 0 } },
-            vertexShader:
-                'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-            fragmentShader: `uniform float time;varying vec2 p;void main(){float a=atan(p.y,p.x),r=length(p)/30.;float k=.5+.5*sin(a*16.+time*.22);k*=.6+.4*sin(a*7.-time*.13);
-            gl_FragColor=vec4(vec3(1.,.77,.4)*pow(max(k,0.),2.2)*pow(1.-min(r,1.),2.2)*.36,1.);}`,
-        }),
-    )
-    rays.position.set(0, 4.2, -4.6)
-    scene.add(rays)
-
-    const k = new Kit(),
-        W = 2.62,
-        TOP = 7.55,
-        FOOT = 1.42
-    // round floor, steps and seat
-    ;[
-        [7.2, 0.3, '#fff0d8'],
-        [6.6, 0.28, '#ffe0b0'],
-    ].forEach(([r, h, c], i) => k.add(i ? m.gold : m.stone, rod(r, r + 0.12, h, 72), c, 0, -0.15 + i * 0.26, 0))
-    ;[
-        [8.4, 0.34, 4.6],
-        [7.2, 0.34, 3.7],
-        [6.4, 0.4, 2.9],
-    ].forEach(([w, h, d], i) => {
-        k.add(m.stone, box(w, h, d), '#fff3e2', 0, 0.42 + i * 0.35, -0.7)
-        k.add(m.gold, box(w + 0.1, 0.07, d + 0.1), '#ffc552', 0, 0.42 + i * 0.35 + h / 2, -0.7)
-        for (let x = -w / 2 + 0.35; x <= w / 2 - 0.3; x += 0.42)
-            k.add(m.gem, ball(0.085, 12), GEMS[Math.round(x * 10 + 100) % 5], x, 0.42 + i * 0.35, d / 2 - 0.68)
-    })
+function carvedBack(m, k, W, TOP, FOOT) {
     // arched back, carved in rings
     const arch = (w, top, base) => {
         const s = new THREE.Shape()
@@ -645,28 +721,14 @@ export function createThrone(m, pics, photo) {
     }
     edge(0.52, -0.74, 22, 0.115, GEMS)
     edge(0.13, -0.52, 46, 0.062, ['#ffffff', '#fff3f7'])
-    // flame-like crest around the arch
-    for (let i = 0; i <= 20; i++) {
-        const a = (i / 20) * Math.PI
-        k.add(
-            m.gold,
-            lathe(
-                [
-                    [0, 0],
-                    [0.17, 0.12],
-                    [0.2, 0.27],
-                    [0.09, 0.5],
-                    [0, 0.74],
-                ],
-                14,
-            ),
-            '#ffd36b',
-            Math.cos(a) * (W + 0.93),
-            TOP - W + Math.sin(a) * (W + 0.93),
-            -1.1,
-            { rz: a - Math.PI / 2, s: [1, 1, 0.5] },
-        )
-    }
+    // Keep the outline of the sinhasan softly rounded. Pearls sit inside the gold rim.
+    edge(0.81, -0.97, 60, 0.066, ['#fff7e1'])
+    return arch
+}
+
+// Keep the original photographic darshan available for incomplete offline caches.
+function photoThrone(scene, m, photo, k, W, TOP, FOOT) {
+    const arch = carvedBack(m, k, W, TOP, FOOT)
     // arm rests with lotus-bud knobs
     for (const x of [-1, 1]) {
         k.add(
@@ -796,11 +858,168 @@ export function createThrone(m, pics, photo) {
     murti.position.z = -0.53
     scene.add(murti)
 
+    // Set the carved surround behind the photographic niche. Leave the
+    // original murti, foreground cushion and interactive offerings in front.
+    const surround = m.art.model('throne', 8.9, 8.5)
+    surround.position.set(0, 0.36, -0.76)
+    scene.add(surround)
+}
+
+// One draw call for floating gold motes. Leave the center clear for darshan.
+function goldenLight(m) {
+    const r = random(108), vertices = []
+    for (let i = 0; i < 360; i++) {
+        const a = r() * TAU, radius = 5.8 + r() * 14
+        vertices.push(Math.cos(a) * radius, Math.sin(a) * radius, r() * 12 - 4)
+    }
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3))
+    const motes = new THREE.Points(geometry, new THREE.PointsMaterial({
+        color: '#ffe598', map: m.glowMap, size: 0.38, transparent: true,
+        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+    }))
+    motes.position.y = 5.4
+    return motes
+}
+
+export function createThrone(m, pics, photo) {
+    const scene = new THREE.Scene(),
+        heaven = sky(pics)
+    heaven.userData.dome.light.value = 0.9
+    heaven.userData.dome.toward.value.set(0, 0.1, -1)
+    scene.add(heaven)
+    const key = new THREE.DirectionalLight('#fff0d4', 2.5)
+    key.position.set(-5, 11, 12)
+    key.castShadow = true
+    key.shadow.mapSize.set(1024, 1024)
+    Object.assign(key.shadow.camera, { left: -9, right: 9, top: 10, bottom: -5, near: 1, far: 40 })
+    key.shadow.bias = -0.0008
+    key.shadow.normalBias = 0.04
+    const warm = new THREE.PointLight('#ffb65c', 60, 22, 1.7)
+    warm.position.set(0, 3, 5)
+    scene.add(key, warm, new THREE.HemisphereLight('#fff1d6', '#8a5a3c', 1))
+    const halo = new THREE.Group()
+    halo.position.set(0, 4.2, -5)
+    halo.add(glow(m, '#ff9a34', 42, 0.42), glow(m, '#ffd27a', 23, 0.55), glow(m, '#fff3d0', 13, 0.5))
+    scene.add(halo)
+    // slow rays of light behind the throne
+    const rays = new THREE.Mesh(
+        new THREE.CircleGeometry(30, 64),
+        new THREE.ShaderMaterial({
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            uniforms: { time: { value: 0 } },
+            vertexShader:
+                'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+            fragmentShader: `uniform float time;varying vec2 p;void main(){float a=atan(p.y,p.x),r=length(p)/30.;float k=.5+.5*sin(a*16.+time*.22);k*=.6+.4*sin(a*7.-time*.13);
+            gl_FragColor=vec4(vec3(1.,.77,.4)*pow(max(k,0.),2.2)*pow(1.-min(r,1.),2.2)*.36,1.);}`,
+        }),
+    )
+    rays.position.set(0, 4.2, -4.6)
+    scene.add(rays)
+
+    const k = new Kit(),
+        W = 2.62,
+        TOP = 7.55,
+        FOOT = 1.42
+    // round floor, steps and seat
+    ;[
+        [7.2, 0.3, '#fff0d8'],
+        [6.6, 0.28, '#ffe0b0'],
+    ].forEach(([r, h, c], i) => k.add(i ? m.gold : m.stone, rod(r, r + 0.12, h, 72), c, 0, -0.15 + i * 0.26, 0))
+    ;[
+        [8.4, 0.34, 4.6],
+        [7.2, 0.34, 3.7],
+        [6.4, 0.4, 2.9],
+    ].forEach(([w, h, d], i) => {
+        k.add(m.stone, box(w, h, d), '#fff3e2', 0, 0.42 + i * 0.35, -0.7)
+        k.add(m.gold, box(w + 0.1, 0.07, d + 0.1), '#ffc552', 0, 0.42 + i * 0.35 + h / 2, -0.7)
+        for (let x = -w / 2 + 0.35; x <= w / 2 - 0.3; x += 0.42)
+            k.add(m.gem, ball(0.085, 12), GEMS[Math.round(x * 10 + 100) % 5], x, 0.42 + i * 0.35, d / 2 - 0.68)
+    })
+    const welcome = new THREE.Group()
+    const seatedMaharaj = new THREE.Group()
+    scene.add(welcome, seatedMaharaj)
+    if (m.art.maps.harikrishna) {
+        carvedBack(m, k, 2.54, 8.47, FOOT)
+        // Build out the seat and rails around the original darshan. The
+        // velvet, gold lip and carved posts project in front of the back.
+        k.add(m.gold, box(6.04, 0.48, 2.46), '#d99025', 0, 1.66, -0.12)
+        k.add(m.matte, box(5.92, 0.19, 2.32), '#9e1239', 0, 1.99, -0.08)
+        for (const y of [1.43, 1.89, 2.09])
+            k.add(m.gold, rod(0.055, 0.055, 6.16, 12), '#ffe3a1', 0, y, 1.13, { rz: Math.PI / 2 })
+        for (let j = -12; j <= 12; j++) {
+            const x = j * 0.23
+            k.add(m.gold, ball(0.13, 10), '#ffe3a1', x, 1.67, 1.1)
+            k.add(m.gem, ball(0.084, 10), GEMS[Math.abs(j) % 5], x, 1.67, 1.19)
+        }
+        for (const side of [-1, 1]) {
+            const x = side * 2.99
+            k.add(m.gold, lathe([[0.32,0],[0.34,0.12],[0.21,0.32],[0.16,0.7],
+                [0.25,1.14],[0.16,1.35],[0.16,2.14],[0.31,2.36],[0.35,2.6]], 24),
+                '#efac3f', x, 1.33, 1)
+            k.add(m.gold, tube([[x,3.96,1],[x,4.22,0.6],[x,4.3,-0.2],[x,4.78,-0.94]], 0.22, 20), '#ffcc68')
+            k.add(m.gold, ball(0.39, 20), '#ffcd69', x, 4, 1)
+            k.add(m.gem, ball(0.18, 16), '#bd1744', x, 4, 1.36)
+            for (let j = 0; j < 12; j++) {
+                const a = TAU * j / 12
+                k.add(m.gem, ball(0.053, 8), '#fffbe0', x + 0.24 * Math.cos(a), 4 + 0.24 * Math.sin(a), 1.31)
+            }
+        }
+        scene.add(k.build())
+        const maharaj = m.art.model('harikrishna', 8.35)
+        maharaj.position.set(0, 1.29, 0)
+        seatedMaharaj.add(maharaj)
+        if (m.art.maps.welcome) {
+            const throne = m.art.model('throne', 8.35, 6.68)
+            throne.position.set(0, 1.29, 0)
+            const standing = m.art.model('welcome', 9.35)
+            standing.position.set(0, 0.22, 2.42)
+            // Keep the light parallel to the murti, just behind it. A camera-facing
+            // sprite could cross the face or palms during the descending approach.
+            const radiance = new THREE.Mesh(
+                new THREE.PlaneGeometry(19, 15),
+                new THREE.ShaderMaterial({
+                    transparent: true, depthWrite: false, toneMapped: false,
+                    vertexShader: `varying vec2 p;
+                        void main(){
+                            p = position.xy;
+                            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+                        }`,
+                    fragmentShader: `varying vec2 p;
+                        void main(){
+                            float head = length(p - vec2(0., 1.4));
+                            float halo = exp(-0.16 * head * head);
+                            vec2 spread = p / vec2(5.6, 2.9);
+                            float arms = exp(-dot(spread, spread));
+                            float edge = 1. - smoothstep(0.76, 1., length(p / vec2(9.5, 7.5)));
+                            vec3 gold = mix(vec3(1., .64, .09), vec3(1., .98, .78), halo);
+                            gl_FragColor = vec4(gold, edge * min(.97, .84 * halo + .78 * arms));
+                        }`,
+                }),
+            )
+            radiance.position.set(0, 6.32, 2.37)
+            welcome.add(throne, radiance, standing)
+        }
+    } else {
+        photoThrone(scene, m, photo, k, W, TOP, FOOT)
+    }
+    const motes = goldenLight(m)
+    scene.add(motes)
+
     const pillars = many(goldPillar(m, 7.6), [
         [-4.75, 0.2, -0.6],
         [4.75, 0.2, -0.6],
     ])
     scene.add(pillars)
+    if (m.art.maps.pillar) {
+        for (const side of [-1, 1]) {
+            const carving = m.art.model('pillar', 7.6, 1.55)
+            carving.position.set(side * 4.75, 0.2, 0.14)
+            scene.add(carving)
+        }
+    }
     const strands = []
     for (const [y, sag, color, alt] of [
         [7.5, 0.75, '#ffffff', '#fff0f5'],
@@ -820,18 +1039,20 @@ export function createThrone(m, pics, photo) {
             }
     for (const x of [-4.2, 4.2])
         for (let i = 0; i < 22; i++) strands.push([x, 6.9 - i * 0.17, -0.1, 0.088, i % 4 === 3 ? '#fff' : '#ff8a12'])
-    scene.add(beads(ball(1, 10), m.matte, strands))
-    ;[
-        [-5.1, 2.6, '#2a7fd0', '#ffcf3d', 0.7],
-        [4, 3.1, '#d8327c', '#ffcf3d', -0.6],
-        [5.4, 2.3, '#f08a1c', '#fff3dc', -0.75],
-    ].forEach(([x, z, a, b, turn]) => {
-        const d = devotee(m, a, b)
-        d.position.set(x, 0.25, z)
-        d.rotation.y = Math.PI + turn * 0.2 + (x < 0 ? -0.9 : 0.9)
-        d.scale.setScalar(1.12)
-        scene.add(d)
-    })
+    if (m.art.maps.gajra) {
+        for (const side of [-1, 1]) {
+            const garland = m.art.model('gajra', 1.87, 3.1)
+            garland.position.set(side * 4.52, 5.73, -0.22)
+            scene.add(garland)
+        }
+    } else scene.add(beads(ball(1, 10), m.matte, strands))
+    for (const side of [-1, 1]) {
+        const name = side < 0 ? 'gopi-phool' : 'gopi-manjira'
+        const attendant = m.art.maps[name] ? m.art.model(name, 2.65) : devotee(m, '#d8327c', '#ffcf3d')
+        attendant.position.set(side * 4.71, 0.25, 1.85)
+        attendant.rotation.y = -side * 0.23
+        scene.add(attendant)
+    }
     const lamp = diya(m)
     ;[-3.6, -2.5, 2.5, 3.6].forEach(x => {
         const d = lamp.clone()
@@ -842,116 +1063,35 @@ export function createThrone(m, pics, photo) {
 
     /* seva */
     const r = random(5)
-    const petals = beads(
-        reshape(new THREE.CircleGeometry(0.13, 10), v => {
-            v.y *= 0.65
-            v.z = v.x * v.x * 3
-        }),
-        m.leaf,
-        Array.from({ length: 150 }, (_, i) => [0, -50, 0, 1, ['#ff6aa2', '#ffffff', '#ffb021', '#ff3d6e'][i % 4]]),
-    )
-    petals.frustumCulled = false
-    const drops = Array.from({ length: 150 }, () => [(r() - 0.5) * 6.6, r() * 0.42, 0.1 + r() * 2.6, r() * TAU]),
-        o = new THREE.Object3D()
-    const dish = new Kit()
-    dish.add(
-        m.gold,
-        lathe(
-            [
-                [0, 0],
-                [1.15, 0.02],
-                [1.3, 0.14],
-                [1.24, 0.15],
-                [1.12, 0.06],
-                [0, 0.05],
-            ],
-            56,
-        ),
-        '#ffd070',
-    )
-    ;[
-        ['#fffaf0', 0],
-        ['#f0a51c', 1],
-        ['#5fa83c', 2],
-        ['#c9461c', 3],
-        ['#fff0c0', 4],
-    ].forEach(([c, i]) => {
-        const a = (i / 5) * TAU + 0.6,
-            x = Math.cos(a) * 0.76,
-            z = Math.sin(a) * 0.76
-        dish.add(
-            m.gold,
-            lathe(
-                [
-                    [0, 0],
-                    [0.17, 0.01],
-                    [0.25, 0.2],
-                    [0.22, 0.2],
-                    [0.15, 0.05],
-                    [0, 0.04],
-                ],
-                28,
-            ),
-            '#ffe08c',
-            x,
-            0.05,
-            z,
-        )
-        dish.add(
-            m.matte,
-            reshape(ball(0.21, 18), v => {
-                v.y = Math.max(v.y, 0) * 0.5 + noise(v.x * 24, 2, v.z * 24) * 0.03
-            }),
-            c,
-            x,
-            0.2,
-            z,
-        )
+    const petals = ['rose-red', 'rose-pink', 'rose-blush'].map((name, i) => {
+        const map = m.art.maps[name]
+        const geometry = reshape(new THREE.PlaneGeometry(0.38, 0.38, 5, 5), v => {
+            v.z = v.x * v.x * 1.5 + v.y * v.y * 0.65
+        })
+        const material = new THREE.MeshBasicMaterial({
+            map: map || null, color: map ? 0xffffff : [0xbf123d, 0xef385b, 0xff92ae][i],
+            side: THREE.DoubleSide, alphaTest: 0.42, toneMapped: false,
+        })
+        const mesh = new THREE.InstancedMesh(map ? geometry : new THREE.CircleGeometry(0.13, 10), material, 40)
+        mesh.frustumCulled = false
+        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+        return mesh
     })
-    for (let i = 0; i < 7; i++)
-        dish.add(
-            m.matte,
-            ball(0.12, 16),
-            '#f2a21a',
-            i < 6 ? Math.cos((i / 6) * TAU) * 0.2 : 0,
-            i < 6 ? 0.15 : 0.32,
-            i < 6 ? Math.sin((i / 6) * TAU) * 0.2 : 0,
-            { tint: (c, v) => c.multiplyScalar(0.8 + noise(v.x * 40, v.y * 40, v.z * 40) * 0.4) },
-        )
-    const thal = dish.build()
-    const tray = new THREE.Group()
-    tray.add(
-        new Kit()
-            .add(
-                m.gold,
-                lathe(
-                    [
-                        [0, 0],
-                        [0.7, 0.02],
-                        [0.84, 0.12],
-                        [0.78, 0.13],
-                        [0.66, 0.06],
-                        [0, 0.05],
-                    ],
-                    48,
-                ),
-                '#ffd070',
-            )
-            .build(),
-    )
-    for (let i = 0; i < 6; i++) {
-        const d = lamp.clone(),
-            a = (i / 5) * TAU
-        d.position.set(i < 5 ? Math.cos(a) * 0.5 : 0, 0.08, i < 5 ? Math.sin(a) * 0.5 : 0)
-        d.scale.setScalar(0.48)
-        tray.add(d)
+    const drops = Array.from({ length: 120 }, () => [
+        (r() - 0.5) * 7, r() * 0.4, 1.4 + r() * 1.6, r() * TAU, 0.75 + r() * 0.7,
+    ])
+    const o = new THREE.Object3D()
+    const thal = m.art.model('thaal', 2.1)
+    if (!m.art.maps.thaal) {
+        const dish = new Kit()
+        dish.add(m.gold, rod(1.25, 1.12, 0.15, 36), '#ffce60')
+        for (let i = 0; i < 6; i++)
+            dish.add(m.matte, ball(0.24, 12), '#ffab32', 0.6 * Math.cos(i), 0.2, 0.6 * Math.sin(i))
+        thal.add(dish.build())
     }
-    const fire = new THREE.PointLight('#ff9a3c', 26, 9, 1.6)
-    fire.position.y = 0.8
-    tray.add(fire)
-    scene.add(petals, thal, tray)
+    scene.add(...petals, thal)
 
-    const sabha = assembly()
+    const sabha = assembly(m.art)
     scene.add(sabha.group)
 
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 900)
@@ -960,42 +1100,55 @@ export function createThrone(m, pics, photo) {
         camera,
         rider: null,
         update(s) {
+            // Switch on the darshan tap, independently of camera easing and reduced motion.
+            welcome.visible = Boolean(s.welcoming && welcome.children.length)
+            seatedMaharaj.visible = !welcome.visible
             sabha.update(s)
-            const tan = Math.tan((camera.fov * Math.PI) / 360),
-                wide = ease(s.wide),
-                d = (1 + wide * 0.6) * Math.max(12.6 / (2 * tan * camera.aspect), (s.side ? 13.2 : 18.5) / (2 * tan))
-            const sway = Math.sin(s.T * 0.22) * s.move
-            camera.position.set(sway * d * 0.075, 5.4 + d * mix(0.035, 0.34, wide), d)
-            camera.lookAt(0, mix(5, 3.5, wide), 0)
+            const tan = Math.tan((camera.fov * Math.PI) / 360)
+            const arrival = ease(s.arrival ?? 1)
+            const wide = ease(s.wide)
+            const distance = Math.max(11.2 / (2 * tan * camera.aspect), (s.side ? 12.2 : 16.8) / (2 * tan))
+            const d = distance * (1 + wide * 0.38 + (1 - arrival) * 0.55)
+            const elevation = mix(0.025, 0.24, wide) + (1 - arrival) * 0.21
+            // A small arc on arrival reveals the side rails, settling head-on for seva.
+            const arc = s.move * (0.18 * (1 - arrival) + 0.062 * wide * Math.sin(s.T * 0.28))
+            camera.position.set(d * Math.sin(arc), 5.4 + d * elevation, d * Math.cos(arc))
+            camera.lookAt(0, 5.4, 0)
+            // Keep the halo aligned with the throne as the camera descends.
+            for (const light of [halo, rays]) {
+                const z = light.position.z
+                light.position.set(z * Math.tan(arc), 5.4 + z * elevation / Math.cos(arc), z)
+            }
+            motes.rotation.z = s.T * 0.023 * s.move
+            motes.scale.setScalar(0.8 + 0.2 * arrival)
+            motes.material.opacity = 0.92 - 0.25 * arrival
             heaven.position.copy(camera.position)
             heaven.userData.stars.time.value = s.T
             heaven.userData.stars.dim.value = 0.7
             rays.material.uniforms.time.value = s.T * s.move
-            halo.scale.setScalar(1 + Math.sin(s.T * 0.9) * 0.025 * s.move)
+            halo.scale.setScalar(1 + (1 - arrival) * 0.86 + Math.sin(s.T * 0.9) * 0.025 * s.move)
             const k = s.sevaT
-            petals.visible = s.seva === 'phool'
-            if (petals.visible) {
-                drops.forEach(([x, start, z, a], i) => {
-                    const f = clamp((k - start) / 0.5)
-                    o.position.set(
-                        x + Math.sin(f * 7 + a) * 0.5,
-                        f <= 0 ? -50 : mix(10.5, 0.4 + (z < 1.2 ? 0.95 : 0), ease(f) * 0.5 + f * 0.5),
-                        z,
-                    )
-                    o.rotation.set(f * 9 + a, a, f * 6)
+            for (const mesh of petals) mesh.visible = s.seva === 'phool'
+            if (s.seva === 'phool') {
+                drops.forEach(([x, start, z, a, scale], i) => {
+                    const f = s.move ? clamp((k - start) / 0.52) : 1
+                    const flutter = Math.sin(f * 10 + a) * (1 - ease(f))
+                    const landing = z < 1.65 ? 0.72 : 0.34
+                    o.position.set(x + flutter * 0.56, mix(11, landing, f * (0.6 + f * 0.4)), z)
+                    o.rotation.set(-1.18 + flutter * 1.7, flutter * 0.8, a + f * 5)
+                    o.scale.setScalar(scale * (f > 0 ? 1 - ease(clamp((k - 0.92) / 0.08)) : 0))
                     o.updateMatrix()
-                    petals.setMatrixAt(i, o.matrix)
+                    petals[i % 3].setMatrixAt(Math.floor(i / 3), o.matrix)
                 })
-                petals.instanceMatrix.needsUpdate = true
+                for (const mesh of petals) mesh.instanceMatrix.needsUpdate = true
             }
             thal.visible = s.seva === 'thal'
-            const e = ease(clamp(k * 2.2))
-            thal.position.set(0, mix(-1, 1.28, e), mix(7, 2.1, e))
-            thal.rotation.set(0.24, k * 0.6, 0)
-            tray.visible = s.seva === 'aarti'
-            const a = -Math.PI / 2 + k * TAU * 2
-            tray.position.set(Math.cos(a) * 1.55, 3.5 + Math.sin(a) * 1.35, 2.2)
-            this.rider.position.set(-2.9, 0.95 + Math.sin(s.T * 2) * 0.06 * s.move, 4.2)
+            const e = s.move ? ease(clamp(k * 2.2)) : 1
+            // Bring the thal in above the silver platform and in front of its rim, so nothing hides it.
+            thal.position.set(0, mix(2.9, 1.05, e), mix(9.4, 5.6, e))
+            thal.scale.setScalar(mix(0.3, 1, e))
+            thal.rotation.x = m.art.maps.thaal ? 0 : 0.24
+            this.rider.position.set(thal.visible || welcome.visible ? -3.8 : -2.9, 0.95 + Math.sin(s.T * 2) * 0.06 * s.move, 4.2)
             this.rider.rotation.y = 1.2
             this.rider.scale.setScalar(0.85)
         },
