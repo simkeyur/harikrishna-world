@@ -13,7 +13,7 @@ From this directory, run `python3 -m http.server 8000` and open <http://localhos
 - `shikshapatri.db` — SQLite database holding `topics`, `shlokas`, `quizzes`, `quiz_questions`, `quiz_options`, and `quiz_responses` schema.
 - `scenes/1.webp`–`scenes/212.webp` — illustrations for all 212 shlokas.
 - `scripts/build_db.py` & `scripts/import_quizzes.py` — database rebuild and quiz import helpers.
-- `sw.js` — offline service worker (bump `cacheName` when replacing assets or images).
+- `sw.js` — offline service worker. After changing any file, run `node scripts/update_offline.cjs` so phones download only what changed (the deploy also runs it).
 - `firebase.json` & `.firebaserc` — Firebase Hosting config for `harikrishna-world`.
 
 

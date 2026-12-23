@@ -23,6 +23,8 @@ jobs:
       - name: Sync the channel feed
         id: videos
         run: python3 scripts/watch_feed.py
+      - name: Refresh offline fingerprints
+        run: node scripts/update_offline.cjs
       - uses: FirebaseExtended/action-hosting-deploy@v0
         if: github.event_name != 'schedule' || steps.videos.outputs.changed == 'true'
         with:

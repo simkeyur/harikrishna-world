@@ -785,3 +785,4 @@ html[data-theme=dark] .compact-reader .shloka-sa{background:rgba(255,255,255,.05
 .game-strip a{flex-grow:1}
 .game-strip .study-icon{background:none;mix-blend-mode:normal;clip-path:none;height:auto}
 .game-strip a[href="#vach"]{background:#e0f3e8;color:#115a43}
+.book-wait{text-align:center;padding:40px 20px;font-weight:700}

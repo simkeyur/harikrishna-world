@@ -1,5 +1,6 @@
 const $ = s => document.querySelector(s), get = (k, d) => { try { return JSON.parse(localStorage.getItem('sp-' + k)) ?? d } catch { return d } }, save = (k, v) => { try { localStorage.setItem('sp-' + k, JSON.stringify(v)) } catch { } }
 let lang = get('lang', 0), last = get('last', 1), topics = [], data = [], quizzes = [], vachQuizzes = [], backRoute = '', activeQuiz = null
+let bookOpening = false, bookReady = false, bookFailed = false
 const t = (a, b) => lang ? b : a, n = i => lang ? String(i).replace(/\d/g, x => '૦૧૨૩૪૫૬૭૮૯'[x]) : i
 const art = i => '<div aria-hidden="true" class="art" style="--x:' + i % 3 * 50 + '%;--y:' + Math.floor(i / 3) * 50 + '%"></div>'
 const svg = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + p + '</svg>'
@@ -98,7 +99,7 @@ function worldPage() {
     ]
     return `
  <section class="world-hero">
-  <img src="story.webp" fetchpriority="high" alt="${t('Bhagwan Swaminarayan teaching two children under a tree', 'વૃક્ષ નીચે બે બાળકોને સમજાવતા ભગવાન સ્વામિનારાયણ')}">
+  <img src="story.webp" srcset="story-small.webp 828w, story.webp 1536w" sizes="(max-width:765px) 66vw, 62vw" width="1536" height="1024" fetchpriority="high" alt="${t('Bhagwan Swaminarayan teaching two children under a tree', 'વૃક્ષ નીચે બે બાળકોને સમજાવતા ભગવાન સ્વામિનારાયણ')}">
   <div class="world-intro">
    <h1>${t('Jay <span>Swaminarayan!</span>', 'જય <span>સ્વામિનારાયણ!</span>')}</h1>
    <p>${t('Hello, little bhakta! What shall we do today?', 'નાના ભક્તો, આજે શું કરીશું?')}</p>
@@ -107,9 +108,9 @@ function worldPage() {
   </div>
  </section>
  ${homeRow('nitya-kram', kramTitle(), sunrise, t('All niyam', 'બધા નિયમ'), gameCards(true, 'nitya-kram'))}
- ${homeRow('read', t('Study', 'અભ્યાસ'), sparkIcon, t('Read and quiz', 'વાંચન અને ક્વિઝ'), studyBooks().map(([key, icon]) =>
-        `<a href="#${key}"><img class="art study-icon" src="${icon}" width="320" height="320" alt=""><div><h3>${quizBook(key)}</h3></div></a>`).join(''))}
  ${homeRow('play', t('Let’s Play!', 'ચાલો રમીએ!'), sparkIcon, t('All games', 'બધી રમતો'), gameCards(true))}
+ ${homeRow('read', t('Study', 'અભ્યાસ'), sparkIcon, t('Read and quiz', 'વાંચન અને ક્વિઝ'), studyBooks().map(([key, icon]) =>
+        `<a href="#${key}"><img class="art study-icon" loading="lazy" src="${icon}" width="320" height="320" alt=""><div><h3>${quizBook(key)}</h3></div></a>`).join(''))}
  ${videoRow(playlists[0], true)}`
 }
 
@@ -217,7 +218,7 @@ function videoRow(list, featured = false) {
    ${stripControls()}
   </div>
   <div class="video-strip${list.shorts ? ' shorts' : ''}">${list.videos.map(([id, en, gu, short]) =>
-        `<button data-video="${id}" ${short ? 'data-short' : ''} title="${esc(t(en, gu))}"><span><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/${list.shorts ? 'oar2.jpg' : 'hqdefault.jpg'}"${list.shorts ? ` onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'}"` : ''}></span><b class="video-title">${esc(t(en, gu))}</b></button>`
+        `<button data-video="${id}" ${short ? 'data-short' : ''} title="${esc(t(en, gu))}"><span><img alt="" data-src="https://i.ytimg.com/vi/${id}/${list.shorts ? 'oar2.jpg' : 'hqdefault.jpg'}"${list.shorts ? ` onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'}"` : ''}></span><b class="video-title">${esc(t(en, gu))}</b></button>`
     ).join('')}</div>
  </section>`
 }
@@ -303,12 +304,21 @@ function mountCarousels(container = document) {
         strip.refreshControls = update
         stripObserver.observe(strip)
         strip.querySelectorAll('.video-title').forEach(title => stripObserver.observe(title))
+        strip.querySelectorAll('img[data-src]').forEach(img => thumbObserver.observe(img))
         update()
     })
 }
 function fadeTitle(title) {
     title.classList.toggle('overflowing', title.scrollWidth > title.clientWidth)
 }
+// YouTube's upright pictures are large, so fetch each one only as it comes near.
+const thumbObserver = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue
+        thumbObserver.unobserve(target)
+        target.src = target.dataset.src
+    }
+}, { rootMargin: '300px' })
 const stripObserver = new ResizeObserver(entries => {
     for (const { target } of entries) {
         if (target.matches('.video-title')) fadeTitle(target)
@@ -368,10 +378,12 @@ function render() {
     NityaPuja.unmount()
     LokYatra.unmount()
     stripObserver.disconnect()
+    thumbObserver.disconnect()
     closeVideo()
     let [view, id, sub] = location.hash.slice(1).split('/'), k = +id
     if (view === 'read' && !id) view = 'library'
     if (view === 'stars') { view = 'quiz'; id = undefined; k = 0 }
+    const waiting = !bookReady && needsBook(view)
     if (view === 'quiz' && k > 1000 && k < 2000 && !vachQuizzes.length) id = 'vach'
     const quiz = view === 'quiz' && allQuizzes().find(q => q.id === k)
     const reading = quiz && sub !== undefined ? +sub : null
@@ -380,7 +392,7 @@ function render() {
         location.replace(quizHubLink(quiz))
         return
     }
-    if (![...gameList().map(([id]) => id), 'library', 'quiz', 'home', 'nitya-kram', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read', 'gita', 'vach', 'bhag', 'settings'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && id !== 'vach' && id !== 'gita' && id !== 'bhag' && !quiz)) view = 'home'
+    if (!waiting && (![...gameList().map(([id]) => id), 'library', 'quiz', 'home', 'nitya-kram', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read', 'gita', 'vach', 'bhag', 'settings'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && id !== 'vach' && id !== 'gita' && id !== 'bhag' && !quiz))) view = 'home'
     const isQuizPlay = view === 'quiz' && !!quiz
     const gitaVerse = (view === 'gita' || view === 'vach' || view === 'bhag') && k > 0 && sub !== undefined ? +sub : undefined
     document.documentElement.lang = lang ? 'gu' : 'en'
@@ -393,7 +405,15 @@ function render() {
         document.body.style.removeProperty('--topic-bg')
     }
     setSubnav(null)
-    setupNav(view); renderSliderDock(view, k, gitaVerse); syncStickyOffset(); const main = $('main')
+    setupNav(view); renderSliderDock(waiting ? '' : view, k, gitaVerse); syncStickyOffset(); const main = $('main')
+    if (waiting) {
+        activeQuiz = null
+        main.innerHTML = `<p class="book-wait" role="status">${bookFailed ?
+            t('Could not load the Shikshapatri database. Please refresh and try again.', 'શિક્ષાપત્રી ડેટાબેઝ લોડ થઈ શક્યો નથી. કૃપા કરીને ફરીથી પ્રયાસ કરો.') :
+            t('Opening Shikshapatri…', 'શિક્ષાપત્રી ખોલીએ છીએ…')}</p>`
+        openBook()
+        return
+    }
     if (view === 'home' || view === 'play' || view === 'watch') {
         activeQuiz = null
         main.innerHTML = view === 'home' ? worldPage() : view === 'play' ? activityPage(false) : watchPage()
@@ -721,29 +741,36 @@ window.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight' && k < data.length) location.hash = '#read/' + (k + 1)
     else if (e.key === 'ArrowLeft' && k > 1) location.hash = '#read/' + (k - 1)
 })
-ShikshapatriDB.ready().then(db => {
-    topics = db.getTopics()
-    data = db.getShlokas()
-    quizzes = db.getQuizzes()
-    // Vachanamrut quizzes come from a JSON file; wait briefly so a #quiz/ link to one still opens.
-    const vachReady = VachReader.ready().catch(() => { })
-    let started = false
-    const start = () => { if (started) return; started = true; render(); window.onhashchange = () => { render(); scrollTo(0, 0) } }
-    vachReady.then(() => { if (started && location.hash.startsWith('#quiz') && !activeQuiz) render() })
-    Promise.race([vachReady, new Promise(r => setTimeout(r, 1500))]).then(start)
-}).catch(err => {
-    console.error('Failed to open Shikshapatri database:', err)
-    $('main').innerHTML = '<p style="text-align:center;padding:40px 20px">' + t('Could not load the Shikshapatri database. Please refresh and try again.', 'શિક્ષાપત્રી ડેટાબેઝ લોડ થઈ શક્યો નથી. કૃપા કરીને ફરીથી પ્રયાસ કરો.') + '</p>'
-})
-
+// Only Shikshapatri and the quizzes need the database. Every other page opens without it.
+function needsBook(view) {
+    return ['shikshapatri', 'all', 'topic', 'read', 'quiz'].includes(view)
+}
+function openBook() {
+    if (bookOpening) return
+    bookOpening = true
+    ShikshapatriDB.ready().then(async db => {
+        topics = db.getTopics()
+        data = db.getShlokas()
+        quizzes = db.getQuizzes()
+        // Vachanamrut quizzes come from a JSON file; wait briefly so a #quiz/ link to one still opens.
+        const vachReady = VachReader.ready().catch(() => { })
+        await Promise.race([vachReady, new Promise(r => setTimeout(r, 1500))])
+        bookReady = true
+        if ($('.book-wait')) render()
+        await vachReady
+        if (location.hash.startsWith('#quiz') && !activeQuiz) render()
+    }).catch(err => {
+        console.error('Failed to open Shikshapatri database:', err)
+        bookFailed = true
+        if ($('.book-wait')) render()
+    })
+}
 let installEvent
 window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault()
     installEvent = e
 })
 window.addEventListener('appinstalled', () => { $('#install')?.remove(); installEvent = null })
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(e => console.warn('Offline reading unavailable', e))
-
 function setupNav(view) {
     const nav = $('nav')
     const tabs = [
@@ -759,3 +786,13 @@ function setupNav(view) {
         return '<a href="#' + route + '" ' + (active ? 'class="active" aria-current="page"' : '') + '>' + icon + '<span>' + name + '</span></a>'
     }).join('')
 }
+
+render()
+window.onhashchange = () => { render(); scrollTo(0, 0) }
+// The page and its pictures come first. The database and offline copy follow.
+function afterLoad() {
+    openBook()
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(e => console.warn('Offline reading unavailable', e))
+}
+if (document.readyState === 'complete') afterLoad()
+else window.addEventListener('load', afterLoad, { once: true })
