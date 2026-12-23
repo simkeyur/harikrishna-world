@@ -1,4 +1,4 @@
-/* Lok Yatra: one full-screen canvas with a card of words over it. The scene keeps its own colours in dark mode. */
+/* Akshar Udaan: one full-screen canvas with a card of words over it. The scene keeps its own colours in dark mode. */
 .lok {
  position: fixed;
  inset: 0;
@@ -79,7 +79,7 @@ body[data-view="loks"] nav {
  display: grid;
  place-items: center;
  width: 40px;
- height: clamp(25px, calc((100dvh - 86px - env(safe-area-inset-top)) / 8), 36px);
+ height: clamp(22px, calc((100dvh - 86px - env(safe-area-inset-top)) / 10), 36px);
  border: 0;
  border-radius: 16px;
  padding: 0;
@@ -119,7 +119,7 @@ body[data-view="loks"] nav {
  pointer-events: none;
 }
 @media (min-height: 561px) {
- .lok .lok-jump { height: clamp(25px, calc(6dvh - 10px), 36px); }
+ .lok .lok-jump { height: clamp(25px, calc(5dvh - 8px), 36px); }
 }
 .lok-card {
  position: fixed;
@@ -157,6 +157,25 @@ body[data-view="loks"] nav {
  color: #b54410;
  font-weight: 800;
  font-size: 0.98rem;
+}
+.lok .lok-head {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+}
+/* A small label with a full-size touch area. */
+.lok .lok-skip {
+ border: 0;
+ background: none;
+ color: #4c6a5e;
+ font-weight: 700;
+ font-size: .92rem;
+ text-decoration: underline;
+ text-underline-offset: 3px;
+ min-height: 44px;
+ padding: 0 12px;
+ margin: -12px -12px -10px 0;
+ touch-action: manipulation;
 }
 .lok .lok-big {
  font:
@@ -336,15 +355,15 @@ body[data-view="loks"] nav {
  width: 22px;
  height: 22px;
 }
-.lok-diyas i {
- width: 13px;
- height: 18px;
- background: #f59a1c;
- border-radius: 50% 50% 50% 50%/65% 65% 35% 35%;
- box-shadow: inset 0 -5px 0 #ffd84a;
+.lok-gifts i {
+ width: 27px;
+ height: 21px;
+ background: url("art/lotus.webp") center/contain no-repeat;
 }
 .lok .lok-lang {
  margin-left: auto;
+ min-width: 44px;
+ justify-content: center;
 }
 .lok .lok-row.lok-three {
  flex-wrap: nowrap;
@@ -370,15 +389,23 @@ body[data-view="loks"] nav {
  border: 4px solid #e0a52c;
  flex: none;
 }
-.world-apps .lok-art,
-.game-strip .lok-art {
- background: radial-gradient(circle at 50% 45%, #fffbd1, #ffd77c 53%, #eb8c32 82%);
+/* Its own picture, so the shared icon sheet must not show behind it. */
+.world-apps.game-cards .art.lok-art {
+ background: none;
  object-fit: contain;
  aspect-ratio: 1;
  mix-blend-mode: normal;
  clip-path: none;
- border-radius: 50%;
  height: auto;
+}
+.lok .lok-logo {
+ display: block;
+ width: min(250px, 74%);
+ height: auto;
+ margin: 0 auto 6px;
+}
+@media (max-height: 560px) {
+ .lok .lok-logo { width: 150px; }
 }
 
 .lok canvas {
@@ -422,8 +449,31 @@ body[data-view="loks"] nav {
  font-weight: 800;
  text-shadow: 0 1px 6px #000;
 }
-.lok-earth[hidden] {
+.lok-earth[hidden],
+.lok-maya[hidden] {
  display: none;
+}
+/* The two sides of the line where maya ends. The line itself is drawn in the sky. */
+.lok-maya {
+ position: absolute;
+ left: 20px;
+ pointer-events: none;
+ font: 800 clamp(1.05rem, 4.4vw, 1.5rem)/1.2 'Baloo 2', 'Noto Sans Gujarati', Nunito, sans-serif;
+ white-space: nowrap;
+}
+.lok-maya :is(b, span) {
+ position: absolute;
+ left: 0;
+}
+.lok-maya b {
+ bottom: 12px;
+ color: #fff;
+ text-shadow: 0 1px 3px #06254f, 0 0 9px #06254f;
+}
+.lok-maya span {
+ top: 12px;
+ color: #ffd884;
+ text-shadow: 0 1px 4px #000;
 }
 .lok-ref {
  flex: 1;
@@ -431,18 +481,42 @@ body[data-view="loks"] nav {
  color: #fff;
  text-align: center;
  line-height: 1.25;
- font-size: clamp(0.66rem, 3vw, 0.9rem);
+ font-size: clamp(0.66rem, 2.85vw, 0.9rem);
  display: flex;
  justify-content: center;
 }
-/* No box behind the words, so a dark edge keeps them clear over golden light. */
+/* One color for each shastra, dark enough for the cream words. */
 .lok-ref div {
- text-shadow:
-  0 0 2px #1d0d02,
-  0 0 2px #1d0d02,
-  0 0 4px #1d0d02,
-  0 0 7px #1d0d02e6,
-  0 1px 12px #1d0d02b3;
+ --shade: #7d2a12;
+ --deep: #561606;
+ display: flex;
+ align-items: center;
+ gap: 7px;
+ max-width: 100%;
+ box-sizing: border-box;
+ min-height: 44px;
+ padding: 4px 16px 4px 11px;
+ border: 1.5px solid #f0c263;
+ border-radius: 40px;
+ background: linear-gradient(var(--shade), var(--deep));
+ box-shadow: 0 3px 12px #0b053066, inset 0 1px 0 #ffffff33;
+ color: #fff6df;
+}
+.lok-ref .bhagavatam { --shade: #234f94; --deep: #142f63; }
+.lok-ref .chintamani { --shade: #17684c; --deep: #0b4030; }
+.lok-ref .jivan { --shade: #6a3590; --deep: #431d62; }
+.lok-ref .mahatmya { --shade: #10656f; --deep: #083f47; }
+.lok-ref i {
+ width: 32px;
+ height: 29px;
+ flex: none;
+ background: url("art/shastra.webp") center/contain no-repeat;
+}
+.lok .lok-ref p {
+ margin: 0;
+ font-size: inherit;
+ line-height: inherit;
+ color: inherit;
 }
 .lok-ref b {
  display: block;
@@ -463,16 +537,16 @@ body[data-view="loks"] nav {
  .lok .lok-pill {
   padding-inline: 10px;
  }
- .lok .lok-lang {
-  font-size: 0.85rem;
+ .lok-ref div {
+  gap: 4px;
+  padding: 4px 10px 4px 7px;
+ }
+ .lok-ref i {
+  width: 26px;
+  height: 24px;
  }
 }
 @media (min-width: 700px) {
- .lok-sr {
-  position: static;
-  clip-path: none;
-  font-weight: 600;
- }
  .lok-ref b {
   display: inline;
  }
@@ -480,9 +554,38 @@ body[data-view="loks"] nav {
   content: '· ';
  }
 }
+@media (max-width: 380px) {
+ .lok-top {
+  gap: 5px;
+ }
+ .lok .lok-gifts {
+  gap: 4px;
+  padding-inline: 8px;
+ }
+ .lok-gifts i {
+  width: 21px;
+ }
+ .lok-ref {
+  font-size: 0.64rem;
+ }
+ .lok-ref div {
+  gap: 3px;
+  padding-inline: 5px 8px;
+ }
+ .lok-ref i {
+  width: 21px;
+  height: 19px;
+ }
+}
 @media (max-width: 350px) {
  .lok-ref {
   font-size: 0.55rem;
+ }
+ .lok-ref div {
+  padding-inline: 8px;
+ }
+ .lok-ref i {
+  display: none;
  }
 }
 

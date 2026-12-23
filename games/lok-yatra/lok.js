@@ -1,4 +1,4 @@
-/* Lok Yatra: a ride on Garud, a rath or a viman from Earth to Akshardham that lets children feel how time changes on the way.
+/* Akshar Udaan: a ride on Garud, a rath or a viman from Earth to Akshardham that lets children feel how time changes on the way.
    Sources and open questions are in context/brahma-time.md. */
 const LokYatra = (() => {
     let root,
@@ -28,7 +28,43 @@ const LokYatra = (() => {
         ['Viraja river', 'વિરજા નદી', 'The river of gems around Golok', 'ગોલોક ફરતી મણિઓની નદી'],
         ['Golok', 'ગોલોક'],
     ]
-    const name = i => t(LOKS[i][0], LOKS[i][1])
+    // Two darshans on the way from Satyalok to Golok, placed between the lok numbers.
+    const MAHA = 6.62,
+        BHUMA = 6.81
+    const DARSHANS = {
+        [MAHA]: ['Maha Vishnu', 'મહાવિષ્ણુ', 'He rests in the Causal Ocean. Countless universes come from Him, like tiny bubbles!', 'તેઓ કારણસમુદ્રમાં પોઢ્યા છે. તેમનામાંથી પરપોટા જેવાં અનંત બ્રહ્માંડ પ્રગટ થાય છે!'],
+        [BHUMA]: ['Bhuma Purush', 'ભૂમાપુરુષ', 'He lives in the light beyond maya. Shri Krishna once brought Arjun here in His chariot!', 'તેઓ માયાથી પર તેજમાં રહે છે. શ્રીકૃષ્ણ એક વાર અર્જુનને રથમાં અહીં લાવ્યા હતા!'],
+    }
+    const info = i => LOKS[i] || DARSHANS[i],
+        name = i => t(info(i)[0], info(i)[1]),
+        about = i => t(info(i)[2], info(i)[3])
+    // The realms between Satyalok and Golok need more sky than one lok. Heights are counted in loks:
+    // up to Satyalok they match the lok numbers, and Golok stands MORE above its own.
+    const MORE = 6
+    const high = a => a + MORE * clamp(a - 6)
+    const CLIMB = {
+        high,
+        covering: i => 6.6 + i * 0.28,
+        line: 9.25,
+        maha: high(MAHA),
+        bhuma: high(BHUMA),
+    }
+    const COVERINGS = [
+        ['Earth', 'પૃથ્વી'],
+        ['Water', 'જળ'],
+        ['Fire', 'તેજ'],
+        ['Air', 'વાયુ'],
+        ['Space', 'આકાશ'],
+        ['Ahankar', 'અહંકાર'],
+        ['Mahat-tattva', 'મહત્તત્ત્વ'],
+        ['Prakruti, or maya', 'પ્રકૃતિ, એટલે માયા'],
+    ]
+    // The ride slows for darshan and where maya ends.
+    const pace = h => {
+        if (h < 6.3 || h > 12.4) return 1
+        const near = (at, reach, much = 1) => clamp(clamp(1 - Math.abs(h - at) / reach) * much)
+        return mix(0.85, 0.3, ease(Math.max(near(CLIMB.line, 0.5), near(CLIMB.maha, 0.75, 1.4), near(CLIMB.bhuma, 0.75, 1.4))))
+    }
     let W,
         H,
         S,
@@ -87,15 +123,22 @@ const LokYatra = (() => {
     /* ---------- climbing ---------- */
     // How far the ride can slide on screen, matching the lane in world.js.
     const span = () => Math.min(W * 0.36, H * (side() ? 0.37 : 0.255))
+    // What floats along the way to collect: pictures in art/, in the order they come.
+    const GIFTS = ['lotus', 'feather', 'yellow-flower', 'hibiscus', 'feather']
     function plan(from, to) {
         items = []
-        const n = Math.round((to - from) * 3.6) + 2
+        const low = high(from),
+            top = high(to),
+            n = Math.round((top - low) * 3.6) + 2
+        // Leave the darshans and the line clear.
+        const open = l => [CLIMB.maha, CLIMB.bhuma].every(at => Math.abs(l + 0.17 - at) > 0.42) && Math.abs(l - CLIMB.line) > 0.16
         let x = 0
         for (let i = 0; i < n; i++) {
-            const l = mix(from + 0.42, to - 0.38, i / (n - 1))
+            const l = mix(low + 0.42, top - 0.38, i / (n - 1))
             x = clamp(x + (Math.random() - 0.5) * 1.1, -0.75, 0.75)
-            items.push({ l, x, k: 'd' })
-            if (i % 3 === 1) items.push({ l: l + 0.13, x: clamp(-x + (Math.random() - 0.5) * 0.4, -0.8, 0.8), k: 'c' })
+            if (!open(l)) continue
+            items.push({ l, x, k: 'gift', pic: GIFTS[i % GIFTS.length] })
+            if (i % 3 === 1 && l < 6) items.push({ l: l + 0.13, x: clamp(-x + (Math.random() - 0.5) * 0.4, -0.8, 0.8), k: 'c' })
         }
     }
     // auto: 1 flies up, -1 flies down and 0 waits. heading: the way to go on after a wait.
@@ -119,14 +162,15 @@ const LokYatra = (() => {
         slow = Math.max(0, slow - dt)
         if (auto) heading = auto
         const gap = heading > 0 ? target - alt : alt - start
-        vel = mix(vel, (auto ? 0.3 : 0) * (slow > 0 ? 0.3 : 1), 1 - Math.exp(-dt * 4))
-        if (auto && gap < 0.5) vel = Math.max(vel, 0.16)
-        alt = clamp(alt + heading * vel * dt, start, target)
+        vel = mix(vel, (auto ? 0.3 * (besideStem() ? 0.45 : pace(high(alt))) : 0) * (slow > 0 ? 0.3 : 1), 1 - Math.exp(-dt * 4))
+        const tall = alt < 7 && (alt > 6 || (alt === 6 && heading > 0))
+        if (auto && gap < 0.5 && !tall) vel = Math.max(vel, besideStem() ? 0.13 : 0.16)
+        alt = clamp(alt + (heading * vel * dt) / (tall ? 1 + MORE : 1), start, target)
         lx = mix(lx, tx, 1 - Math.exp(-dt * 7))
         for (const o of items) {
             if (o.hit || Math.hypot((o.x - lx) * 5, (o.l - riderL()) * 34) > 1.75) continue
             o.hit = 1
-            if (o.k === 'd') {
+            if (o.k === 'gift') {
                 got++
                 burst(9)
                 head()
@@ -136,13 +180,20 @@ const LokYatra = (() => {
         else if (heading < 0 && alt <= start) arrive(start, true)
     }
     // The child rides a little below the middle, so what comes next can be seen.
-    const riderL = () => alt - (side() ? 0.09 : 0.17) * clamp(Math.min((alt - start) * 3, (target - alt) * 3)) - 0.02
+    // At a darshan it waits lower still, so it never covers the murti.
+    const riderL = () => {
+        const left = clamp((high(alt) - high(start)) * 3),
+            ahead = clamp((high(target) - high(alt)) * 3)
+        return high(alt) - mix(DARSHANS[left < ahead ? start : target] ? low() : 0, side() ? 0.09 : 0.17, Math.min(left, ahead)) - 0.02
+    }
+    const low = () => (side() ? 0.128 : 0.172)
     let start = 0
     const burst = n => world?.sparkle(n, state())
     function head() {
-        $('.lok-diyas span').textContent = num(got)
+        $('.lok-gifts span').textContent = num(got)
     }
-    const destinations = [8, 6, 5, 4, 3, 2, 1, 0]
+    const destinations = [8, BHUMA, MAHA, 6, 5, 4, 3, 2, 1, 0]
+    const nearest = () => destinations.reduce((a, b) => (Math.abs(high(b) - high(alt)) < Math.abs(high(a) - high(alt)) ? b : a))
     function rail() {
         const nav = $('.lok-rail')
         nav.setAttribute('aria-label', t('Go to a lok', 'લોક પસંદ કરો'))
@@ -152,7 +203,7 @@ const LokYatra = (() => {
                 `<button type="button" class="lok-jump${i === 8 ? ' dham' : ''}"><i aria-hidden="true"></i></button>`
             ).join('')
         nav.querySelectorAll('button').forEach((button, index) => {
-            const i = destinations[index], current = Math.round(alt) === i
+            const i = destinations[index], current = nearest() === i
             button.title = name(i)
             button.setAttribute('aria-label', name(i))
             button.setAttribute('aria-current', current ? 'location' : 'false')
@@ -174,14 +225,18 @@ const LokYatra = (() => {
         })
     }
     /* ---------- where each part comes from ----------
-       Two short lines each, so they fit between the diyas and the language button.
+       Two short lines each, so they fit between the counter and the language button.
        Verses and open questions are in context/brahma-time.md. */
     const BHUGOL = () => [t('Khagol-Bhugol', 'ભૂગોળ-ખગોળનું'), t('Vachanamrut', 'વચનામૃત')]
     const CHINTAMANI = () => t('Bhaktachintamani 159', 'ભક્તચિંતામણિ ૧૫૯')
     const REFS = {
         ride: () => [t('Vachanamrut', 'વચનામૃત'), t('Gadhada Pratham 1', 'ગઢડા પ્રથમ ૧')],
         swarg: () => [t('Khagol-Bhugol', 'ભૂગોળ-ખગોળ'), t('Bhagavatam 3.11', 'ભાગવત ૩.૧૧')],
-        story: () => [t('Bhagavatam', 'શ્રીમદ્ ભાગવત'), t('9.3', '૯.૩')],
+        story: () => STORIES[tale].ref(),
+        stem: () => [t('Vachanamrut', 'વચનામૃત'), t('Gadhada Pratham 63', 'ગઢડા પ્રથમ ૬૩')],
+        line: () => [t('Vachanamrut Kariyani 8', 'વચનામૃત કારિયાણી ૮'), t('Gadhada Pratham 66', 'ગઢડા પ્રથમ ૬૬')],
+        maha: () => [t('Satsangi Jivan 5.53', 'સત્સંગિજીવન ૫.૫૩'), t('Gadhada Pratham 51', 'ગઢડા પ્રથમ ૫૧')],
+        bhuma: () => [t('Vachanamrut Kariyani 8', 'વચનામૃત કારિયાણી ૮'), t('Bhagavatam 10.89', 'ભાગવત ૧૦.૮૯')],
         coverings: () => [t('Vasudev Mahatmya', 'વાસુદેવ માહાત્મ્ય'), t('Chapter 16', 'અધ્યાય ૧૬')],
         golok: () => [CHINTAMANI(), t('Vartal 18 · Gita 15.6', 'વરતાલ ૧૮ · ગીતા ૧૫.૬')],
         path: () => [CHINTAMANI()],
@@ -190,11 +245,48 @@ const LokYatra = (() => {
         clock: () => [t('Gadhada Pratham 12', 'ગઢડા પ્રથમ ૧૨'), t('Bhagavatam 3.11', 'ભાગવત ૩.૧૧')],
         door: () => [CHINTAMANI()],
     }
+    // The last part of the way up to Satyalok follows the stem of Brahma's lotus.
+    const besideStem = () => mode === 'climb' && heading > 0 && target === 6 && alt > 5.3
     function source() {
-        if (mode === 'climb' && target === 8) return alt < 6.85 ? REFS.coverings() : REFS.path()
+        if (mode === 'climb' ? start >= 6 : DARSHANS[alt] && !screen) return REFS[realm()]()
+        if (besideStem()) return REFS.stem()
         if (mode !== 'stop') return BHUGOL()
         return (REFS[screen] || (alt === 8 && !screen ? REFS.golok : BHUGOL))()
     }
+    // The part of the sky between Satyalok and Golok the ride is in.
+    function realm() {
+        const h = high(alt)
+        if (h < CLIMB.covering(7) + 0.2) return 'coverings'
+        if (h < CLIMB.maha - 0.55) return 'line'
+        if (h < CLIMB.bhuma - 0.6) return 'maha'
+        return h < CLIMB.bhuma + 0.7 ? 'bhuma' : 'path'
+    }
+    function realmWords() {
+        const i = Math.min(7, Math.floor((high(alt) - CLIMB.covering(0)) / 0.28 + 0.5))
+        switch (realm()) {
+            case 'coverings':
+                if (i < 0) return [t('Beyond Satyalok', 'સત્યલોકથી આગળ'), t('We pass through the eight coverings of the universe.', 'આપણે બ્રહ્માંડનાં આઠ આવરણો પાર કરીએ છીએ.')]
+                return [t(...COVERINGS[i]), t(`Covering ${num(i + 1)} of ${num(8)} around the universe`, `બ્રહ્માંડનું આવરણ ${num(i + 1)} / ${num(8)}`)]
+            case 'line':
+                // The line is far behind the ride, so it is passed a little later on the screen.
+                return riderL() < CLIMB.line + 0.2
+                    ? [t('The darkness of maya', 'માયાનો અંધકાર'), t('Look! The Sudarshan Chakra cuts a path to the light, as it did for Shri Krishna and Arjun.', 'જુઓ! શ્રીકૃષ્ણ અને અર્જુન માટે કર્યો હતો તેમ, સુદર્શન ચક્ર તેજ સુધીનો માર્ગ કરે છે.')]
+                    : [t('We are beyond maya!', 'આપણે માયાથી પર છીએ!'), t('Maya stays below the line. It cannot come here.', 'માયા રેખાની નીચે જ રહે છે. તે અહીં આવી શકતી નથી.')]
+            case 'maha':
+                return [name(MAHA), about(MAHA)]
+            case 'bhuma':
+                return [name(BHUMA), about(BHUMA)]
+        }
+        return [name(7), about(7)]
+    }
+    // The bar takes the color of the shastra named first. Vachanamruts are also named by their village alone.
+    const SHASTRAS = [
+        ['bhagavatam', /Bhagavatam|ભાગવત/],
+        ['chintamani', /Bhaktachintamani|ભક્તચિંતામણિ/],
+        ['jivan', /Satsangi Jivan|સત્સંગિજીવન/],
+        ['mahatmya', /Mahatmya|માહાત્મ્ય/],
+    ]
+    const shastra = line => (SHASTRAS.find(([, words]) => words.test(line)) || ['vachanamrut'])[0]
     let shownRef = ''
     function reference() {
         const lines = source(),
@@ -202,7 +294,7 @@ const LokYatra = (() => {
         if (all === shownRef) return
         shownRef = all
         $('.lok-ref').innerHTML =
-            `<div><span class="lok-sr">${t('Source: ', 'સંદર્ભ: ')}</span>${lines.map(s => `<b>${s}</b>`).join(' ')}</div>`
+            `<div class="${shastra(lines[0])}"><i aria-hidden="true"></i><p><span class="lok-sr">${t('Source: ', 'સંદર્ભ: ')}</span>${lines.map(s => `<b>${s}</b>`).join(' ')}</p></div>`
     }
 
     /* ---------- main loop ---------- */
@@ -215,6 +307,7 @@ const LokYatra = (() => {
             visiting,
             welcoming: screen === 'sabha',
             choosing: screen === 'ride',
+            low: mode === 'stop' && DARSHANS[alt] ? low() : 0,
             T,
             W,
             H,
@@ -267,7 +360,7 @@ const LokYatra = (() => {
 
         reference()
         const s = state(),
-            whole = Math.round(alt)
+            place = nearest()
         // White light covers the change from Golok to the way in, and to the throne.
         const bright = inside === 'path' && zk >= 0.5 ? ease(clamp((pz - 24.75) / 1.25)) : 0
         const veil = 1 - ease(clamp(arrival / 0.53))
@@ -275,9 +368,13 @@ const LokYatra = (() => {
         $('.lok-earth').hidden = !s.window
         if (s.window)
             Object.assign($('.lok-earth').style, { left: s.window.x + 'px', top: s.window.y + s.window.r * 1.12 + 'px' })
-        world.draw(s, dt)
-        if (railAt !== whole) {
-            railAt = whole
+        const line = world.draw(s, dt),
+            border = $('.lok-maya')
+        // Name both sides of the line while it is on the screen.
+        border.hidden = !(mode === 'climb' && line > 0.12 && line < 0.94)
+        if (!border.hidden) border.style.top = line * H + 'px'
+        if (railAt !== place) {
+            railAt = place
             rail()
         }
     }
@@ -321,7 +418,7 @@ const LokYatra = (() => {
         seasons = blinkK = 0
         elapsed = backwards ? REST : 0
         if (i) keep(i)
-        boxStep = i < 8 ? { 0: earthBox, 2: swargBox, 6: satyaBox }[i] || lokBox : null
+        boxStep = i < 8 ? { 0: earthBox, 2: swargBox, 6: satyaBox, [MAHA]: darshanBox, [BHUMA]: darshanBox }[i] || lokBox : null
         if (pathControl) drawBox()
         else tourWheel()
         reference()
@@ -329,7 +426,7 @@ const LokYatra = (() => {
     function advance(dt) {
         elapsed += dt * travel
         if (elapsed < 0) {
-            climb(6, 8, -1)
+            climb(below(8), 8, -1)
         } else if (elapsed >= REST && travel > 0) {
             screen = 'path'
             pz = 0
@@ -341,7 +438,7 @@ const LokYatra = (() => {
     /* ---------- the box at each lok, from Earth to Satyalok ---------- */
     let boxStep = null,
         boxTick = null
-    const LANDINGS = [0, 2, 6, 8]
+    const LANDINGS = [0, 2, 6, MAHA, BHUMA, 8]
     const above = i => LANDINGS.find(l => l > i),
         below = i => LANDINGS.findLast(l => l < i)
     const off = to => climb(alt, to)
@@ -394,9 +491,19 @@ const LokYatra = (() => {
         const next = above(alt)
         boxShow(
             where(alt) +
-                `<p>${LOKS[alt][lang ? 3 : 2]}</p><div class="lok-row"><button class="lok-cta">${t('Fly up to ' + name(next), name(next) + ' તરફ ઊડીએ')}</button></div>`,
+                `<p>${about(alt)}</p><div class="lok-row"><button class="lok-cta">${t('Fly up to ' + name(next), name(next) + ' તરફ ઊડીએ')}</button></div>`,
         )
         boxGo('.lok-cta', () => off(next))
+    }
+    function darshanBox() {
+        const next = above(alt),
+            back = below(alt)
+        boxShow(
+            beyond(t('Beyond maya', 'માયાથી પર'), name(alt)) +
+                `<p>${about(alt)}</p><div class="lok-row"><button class="lok-cta">${t('Fly up', 'ઉપર ઊડીએ')}</button><button class="lok-alt">${t('Fly down', 'નીચે ઊડીએ')}</button></div>`,
+        )
+        boxGo('.lok-cta', () => off(next))
+        boxGo('.lok-alt', () => climb(back, alt, -1))
     }
     function earthBox() {
         screen = null
@@ -528,19 +635,29 @@ const LokYatra = (() => {
                             where(6) +
                                 `<div class="lok-big">${t('4,320,000 years', '૪૩,૨૦,૦૦૦ વર્ષ')}</div><p>${t('That was one turn of the four yugs. In one day of Brahma they turn 1,000 times!', 'આ ચાર યુગનો એક ફેરો થયો. બ્રહ્માના એક દિવસમાં આવા ૧,૦૦૦ ફેરા થાય!')}</p><div class="lok-row"><button class="lok-cta">${t('Hear a story', 'એક વાર્તા સાંભળીએ')}</button></div>`,
                         )
-                        boxGo('.lok-cta', () => storyBox(0))
+                        boxGo('.lok-cta', newStory)
                     })
                 }
             }
         })
     }
+    let tale = 0
+    function newStory() {
+        const next = get('lokStory', 0)
+        tale = Number.isInteger(next) && next >= 0 ? next % STORIES.length : 0
+        save('lokStory', (tale + 1) % STORIES.length)
+        storyBox(0)
+    }
     function storyBox(n) {
         screen = 'story'
         boxScene(() => {
+            const { name: title, parts } = STORIES[tale],
+                more = n < parts.length - 1
             boxShow(
-                `<div class="lok-where">${t('Story', 'વાર્તા')} ${num(n + 1)} / ${num(3)}</div><h2>${t('Kakudmi and Revati', 'કકુદ્મી અને રેવતી')}</h2><p>${story()[n]}</p><div class="lok-row"><button class="lok-cta">${n < 2 ? t('Next', 'આગળ') : t('Is there anything higher?', 'આનાથી ઉપર કંઈ છે?')}</button></div>`,
+                `<div class="lok-head"><div class="lok-where">${t('Story', 'વાર્તા')} ${num(n + 1)} / ${num(parts.length)}</div>${more ? `<button class="lok-skip">${t('Skip', 'વાર્તા છોડો')}</button>` : ''}</div><h2>${t(...title)}</h2><p>${t(...parts[n])}</p><div class="lok-row"><button class="lok-cta">${more ? t('Next', 'આગળ') : t('Is there anything higher?', 'આનાથી ઉપર કંઈ છે?')}</button></div>`,
             )
-            boxGo('.lok-cta', () => (n < 2 ? storyBox(n + 1) : off(8)))
+            boxGo('.lok-cta', () => (more ? storyBox(n + 1) : off(above(6))))
+            boxGo('.lok-skip', () => off(above(6)))
         })
     }
     function reset(l) {
@@ -579,7 +696,7 @@ const LokYatra = (() => {
             from = STOPS.includes(saved.at) ? saved.at : 0
         scene(() => {
             show(
-                `<h1>${t('Lok Yatra', 'લોક યાત્રા')}</h1><p>${t('Our scriptures describe six more worlds above ours, called loks. Choose your ride and fly all the way to the top!', 'આપણાં શાસ્ત્રોમાં આપણી ઉપર બીજા છ લોકનું વર્ણન છે. ચાલો, વાહન પસંદ કરીને સૌથી ઉપર જઈએ!')}</p><div class="lok-row"><button class="lok-cta">${from ? t('Start again', 'શરૂઆતથી જઈએ') : t('Start the yatra', 'યાત્રા શરૂ કરીએ')}</button>${from ? `<button class="lok-alt">${t('Go on from ', 'આગળ વધીએ: ')}${from === 9 ? t('Akshardham', 'અક્ષરધામ') : name(from)}</button>` : ''}</div>`,
+                `<h1><img class="lok-logo" src="games/lok-yatra/logo-${t('en', 'gu')}.webp" width="748" height="475" alt="${t('Akshar Udaan', 'અક્ષર ઉડાન')}"></h1><p>${t('Our scriptures describe six more worlds above ours, called loks. Choose your ride and fly all the way to the top!', 'આપણાં શાસ્ત્રોમાં આપણી ઉપર બીજા છ લોકનું વર્ણન છે. ચાલો, વાહન પસંદ કરીને સૌથી ઉપર જઈએ!')}</p><div class="lok-row"><button class="lok-cta">${from ? t('Start again', 'શરૂઆતથી જઈએ') : t('Start the yatra', 'યાત્રા શરૂ કરીએ')}</button>${from ? `<button class="lok-alt">${t('Go on from ', 'આગળ વધીએ: ')}${from === 9 ? t('Akshardham', 'અક્ષરધામ') : name(from)}</button>` : ''}</div>`,
             )
             go('.lok-cta', () => rideCard(false, () => arrive(0)))
             // A journey saved before rides existed gets to choose one now.
@@ -620,19 +737,53 @@ const LokYatra = (() => {
             if (chosen) card.querySelector('.lok-cta').onclick = next
         })
     }
-    const story = () => [
-        t(
-            'King Kakudmi brought his daughter Revati here. He wanted to ask Brahma who she should marry.',
-            'રાજા કકુદ્મી પોતાની દીકરી રેવતીને લઈને અહીં આવ્યા. તેમને બ્રહ્માને પૂછવું હતું કે રેવતીનાં લગ્ન કોની સાથે કરવાં.',
-        ),
-        t(
-            'Beautiful music was playing, so they waited politely for it to finish.',
-            'સુંદર સંગીત ચાલતું હતું, એટલે તેમણે તે પૂરું થાય ત્યાં સુધી શાંતિથી રાહ જોઈ.',
-        ),
-        t(
-            'Brahma laughed. “While you waited, the four yugs turned 27 times on Earth!” Revati went home and married Balaramji.',
-            'બ્રહ્મા હસ્યા. “તમે રાહ જોતા હતા ત્યાં પૃથ્વી પર ચાર યુગ ૨૭ વાર ફરી ગયા!” રેવતી પાછાં ગયાં અને બલરામજી સાથે લગ્ન થયાં.',
-        ),
+    // One story is told on each journey, and the next journey tells the next one. Verses are in context/brahma-time.md.
+    const STORIES = [
+        {
+            name: ['Brahma’s long walk', 'બ્રહ્માની લાંબી સફર'],
+            ref: () => [t('Gadhada Pratham 63', 'ગઢડા પ્રથમ ૬૩'), t('Bhagavatam 3.8', 'ભાગવત ૩.૮')],
+            parts: [
+                ['In the beginning, Brahma sat on a lotus with water all around. “Where does this lotus come from?” he wondered.', 'શરૂઆતમાં બ્રહ્મા કમળ પર બેઠા હતા અને ચારે બાજુ પાણી જ હતું. તેમને થયું, “આ કમળ ક્યાંથી આવ્યું હશે?”'],
+                ['He went down inside the stem to find out. He walked for 100 years, and still did not reach the end!', 'એ જાણવા તેઓ કમળની નાળમાં નીચે ગયા. ૧૦૦ વર્ષ સુધી ચાલ્યા, તોપણ છેડો ન આવ્યો!'],
+                ['So he came back, sat quietly and thought of Bhagwan. Then he saw Bhagwan in his own heart!', 'પછી તેઓ પાછા આવ્યા અને શાંતિથી બેસીને ભગવાનનું ધ્યાન કર્યું. ત્યારે તેમને પોતાના હૃદયમાં જ ભગવાનનાં દર્શન થયાં!'],
+            ],
+        },
+        {
+            name: ['Kakudmi and Revati', 'કકુદ્મી અને રેવતી'],
+            ref: () => [t('Bhagavatam', 'શ્રીમદ્ ભાગવત'), t('9.3', '૯.૩')],
+            parts: [
+                ['King Kakudmi brought his daughter Revati here. He wanted to ask Brahma who she should marry.', 'રાજા કકુદ્મી પોતાની દીકરી રેવતીને લઈને અહીં આવ્યા. તેમને બ્રહ્માને પૂછવું હતું કે રેવતીનાં લગ્ન કોની સાથે કરવાં.'],
+                ['Beautiful music was playing, so they waited politely for it to finish.', 'સુંદર સંગીત ચાલતું હતું, એટલે તેમણે તે પૂરું થાય ત્યાં સુધી શાંતિથી રાહ જોઈ.'],
+                ['Brahma laughed. “While you waited, the four yugs turned 27 times on Earth!” Revati went home and married Balaramji.', 'બ્રહ્મા હસ્યા. “તમે રાહ જોતા હતા ત્યાં પૃથ્વી પર ચાર યુગ ૨૭ વાર ફરી ગયા!” રેવતી પાછાં ગયાં અને બલરામજી સાથે લગ્ન થયાં.'],
+            ],
+        },
+        {
+            name: ['Brahma hides the calves', 'બ્રહ્માએ વાછરડાં સંતાડ્યાં'],
+            ref: () => [t('Bhagavatam', 'શ્રીમદ્ ભાગવત'), t('10.13 and 10.14', '૧૦.૧૩ અને ૧૦.૧૪')],
+            parts: [
+                ['Brahma wanted to see Shri Krishna’s power. So he hid all of His friends and their calves!', 'બ્રહ્માને શ્રીકૃષ્ણનો મહિમા જોવો હતો. એટલે તેમણે શ્રીકૃષ્ણના બધા મિત્રો અને વાછરડાંને સંતાડી દીધાં!'],
+                ['Shri Krishna smiled and became every boy and every calf Himself. Nobody at home even knew!', 'શ્રીકૃષ્ણ પોતે જ બધા ગોવાળિયા અને બધાં વાછરડાં બની ગયા. ઘરમાં કોઈને ખબર પણ ન પડી!'],
+                ['Brahma came back after just one moment of his time. On Earth, a whole year had passed! He bowed to Shri Krishna.', 'બ્રહ્મા પોતાની એક જ ક્ષણ પછી પાછા આવ્યા. પૃથ્વી પર તો આખું વર્ષ વીતી ગયું હતું! તેમણે શ્રીકૃષ્ણને વંદન કર્યાં.'],
+            ],
+        },
+        {
+            name: ['King Muchukund’s long sleep', 'રાજા મુચુકુંદની લાંબી ઊંઘ'],
+            ref: () => [t('Bhagavatam', 'શ્રીમદ્ ભાગવત'), t('10.51 and 10.52', '૧૦.૫૧ અને ૧૦.૫૨')],
+            parts: [
+                ['The devas needed help, so brave King Muchukund guarded them for a very long time.', 'દેવોને મદદની જરૂર હતી, એટલે બહાદુર રાજા મુચુકુંદે ઘણા લાંબા સમય સુધી તેમની રક્ષા કરી.'],
+                ['So much time had passed on Earth that nobody he knew was there any more. He was tired, and asked for a good long sleep.', 'પૃથ્વી પર એટલો સમય વીતી ગયો કે તેમના ઓળખીતા કોઈ રહ્યા ન હતા. તેઓ થાકી ગયા હતા, એટલે તેમણે લાંબી ઊંઘ માગી.'],
+                ['When he woke up in his cave, Shri Krishna Himself was there! Outside, even the people and trees had become smaller.', 'ગુફામાં જાગ્યા ત્યારે સામે સ્વયં શ્રીકૃષ્ણ હતા! બહાર જોયું તો માણસો અને ઝાડ પણ નાનાં થઈ ગયાં હતાં.'],
+            ],
+        },
+        {
+            name: ['King Khatvang’s last muhurt', 'રાજા ખટ્વાંગનું છેલ્લું મુહૂર્ત'],
+            ref: () => [t('Bhagavatam', 'શ્રીમદ્ ભાગવત'), t('9.9', '૯.૯')],
+            parts: [
+                ['King Khatvang helped the devas win a great battle. They were so happy that they offered him a gift.', 'રાજા ખટ્વાંગે દેવોને મોટું યુદ્ધ જીતવામાં મદદ કરી. દેવોએ રાજી થઈને તેમને વરદાન માગવા કહ્યું.'],
+                ['He asked, “How much of my life is left?” They said, “Only one muhurt.” That is about 48 minutes!', 'તેમણે પૂછ્યું, “મારું આયુષ્ય કેટલું બાકી છે?” દેવોએ કહ્યું, “એક જ મુહૂર્ત.” એટલે આશરે ૪૮ મિનિટ!'],
+                ['He hurried home and gave all of that time to Bhagwan. Even a little time is precious when we remember Him.', 'તેઓ તરત ઘરે આવ્યા અને એ બધો સમય ભગવાનમાં મન જોડ્યું. ભગવાનને યાદ કરીએ તો થોડો સમય પણ અમૂલ્ય છે.'],
+            ],
+        },
     ]
     const beyond = (a, b) => `<div class="lok-where">${a}</div><h2>${b}</h2>`
     const WAY = () => [
@@ -749,12 +900,15 @@ const LokYatra = (() => {
                 if (inLoks()) {
                     current = -1
                     if (!flying()) return
-                    if (target === 8 && alt >= 6.85) return caption(name(7), LOKS[7][lang ? 3 : 2])
-                    if (target === 8) return caption(t('Beyond Satyalok', 'સત્યલોકથી આગળ'), t('We pass through the eight coverings of the universe.', 'આપણે બ્રહ્માંડનાં આઠ આવરણો પાર કરીએ છીએ.'))
+                    if (start >= 6) {
+                        const [heading, body] = realmWords()
+                        return caption(heading, auto ? body : t('Tap to fly on.', 'આગળ ઊડવા અડો.'))
+                    }
+                    if (besideStem()) return caption(t('Brahma’s lotus stem', 'બ્રહ્માના કમળની નાળ'), auto ? t('Brahma walked down this stem for 100 years and never reached the end!', 'બ્રહ્મા આ નાળમાં ૧૦૦ વર્ષ ચાલ્યા, તોપણ છેડો ન આવ્યો!') : t('Tap to fly on.', 'આગળ ઊડવા અડો.'))
                     const near = Math.round(alt)
-                    if (near > start && near < target && Math.abs(alt - near) < 0.3) return caption(name(near), LOKS[near][lang ? 3 : 2])
+                    if (near > start && near < target && Math.abs(alt - near) < 0.3) return caption(name(near), about(near))
                     const next = heading > 0 ? target : start
-                    return caption(t('Flying to ' + name(next), name(next) + ' તરફ ઉડાન'), auto ? t('Tap where you want to fly. Collect the diyas!', 'જ્યાં જવું હોય ત્યાં અડો. દીવા ભેગા કરો!') : t('Tap to fly on.', 'આગળ ઊડવા અડો.'))
+                    return caption(t('Flying to ' + name(next), name(next) + ' તરફ ઉડાન'), auto ? t('Tap where you want to fly. Collect flowers and peacock feathers!', 'જ્યાં જવું હોય ત્યાં અડો. ફૂલ અને મોરપીંછ ભેગાં કરો!') : t('Tap to fly on.', 'આગળ ઊડવા અડો.'))
                 }
                 if (screen !== 'path') {
                     current = -1
@@ -1019,7 +1173,7 @@ const LokYatra = (() => {
                         t('Help someone at home', 'હું ઘરમાં મદદ કરીશ'),
                     ][o]
                     show(
-                        `<div class="lok-where">${t('My promise for today', 'આજનો મારો નિયમ')}</div><div class="lok-big">${a}</div><p>${t('Jay Swaminarayan! You collected', 'જય સ્વામિનારાયણ! તમે ભેગા કર્યા')} ${num(got)} ${t('diyas.', 'દીવા.')}</p><div class="lok-row"><button class="lok-alt">${t('Play again', 'ફરી રમીએ')}</button></div>`,
+                        `<div class="lok-where">${t('My promise for today', 'આજનો મારો નિયમ')}</div><div class="lok-big">${a}</div><p>${t('Jay Swaminarayan! You collected', 'જય સ્વામિનારાયણ! તમે મહારાજ માટે')} ${num(got)} ${t('flowers and feathers for Maharaj.', 'ફૂલ અને મોરપીંછ ભેગાં કર્યાં.')}</p><div class="lok-row"><button class="lok-alt">${t('Play again', 'ફરી રમીએ')}</button></div>`,
                     )
                     go('.lok-alt', intro)
                 })
@@ -1085,13 +1239,17 @@ const LokYatra = (() => {
     }
     function words() {
         document.documentElement.lang = lang ? 'gu' : 'en'
-        $('.lok-close').setAttribute('aria-label', t('Leave Lok Yatra', 'લોક યાત્રામાંથી બહાર જાઓ'))
-        $('.lok-diyas').setAttribute('aria-label', t('Diyas', 'દીવા'))
+        $('.lok-close').setAttribute('aria-label', t('Leave Akshar Udaan', 'અક્ષર ઉડાનમાંથી બહાર જાઓ'))
+        $('.lok-gifts').setAttribute('aria-label', t('Flowers and feathers', 'ફૂલ અને મોરપીંછ'))
         $('.lok-earth').textContent = t('Earth', 'પૃથ્વી')
+        $('.lok-maya b').textContent = t('Beyond maya', 'માયાથી પર')
+        $('.lok-maya span').textContent = t('Maya ends here', 'અહીં માયા પૂરી થાય છે')
         shownRef = ''
         reference()
         head()
-        $('.lok-lang').textContent = lang ? 'English' : 'ગુજરાતી'
+        // Short on screen, so the shastra bar gets the space. Screen readers hear the full name.
+        $('.lok-lang').textContent = lang ? 'Eng' : 'ગુજ'
+        $('.lok-lang').setAttribute('aria-label', lang ? 'English' : 'ગુજરાતી')
     }
     function switchWords() {
         lang = lang ? 0 : 1
@@ -1107,8 +1265,8 @@ const LokYatra = (() => {
 
     function mount(main) {
         gameMenu('loks')
-        main.innerHTML = `<section class="lok"><canvas tabindex="-1" aria-hidden="true"></canvas><div class="lok-veil"></div><div class="lok-earth" aria-hidden="true" hidden></div>
-    <div class="lok-top"><a class="lok-pill lok-close" href="#play">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</a><div class="lok-pill lok-diyas" role="img"><i aria-hidden="true"></i><span></span></div><div class="lok-ref"></div><button class="lok-pill lok-lang"></button></div>
+        main.innerHTML = `<section class="lok"><canvas tabindex="-1" aria-hidden="true"></canvas><div class="lok-veil"></div><div class="lok-earth" aria-hidden="true" hidden></div><div class="lok-maya" aria-hidden="true" hidden><b></b><span></span></div>
+    <div class="lok-top"><a class="lok-pill lok-close" href="#play">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</a><div class="lok-pill lok-gifts" role="img"><i aria-hidden="true"></i><span></span></div><div class="lok-ref"></div><button class="lok-pill lok-lang"></button></div>
     <div class="lok-rail" role="navigation"></div><div class="lok-card" aria-live="polite"></div><div class="lok-aarti"></div></section>`
         root = main.firstElementChild
         cv = $('canvas')
@@ -1128,8 +1286,8 @@ const LokYatra = (() => {
     // The 3D library is large, so it loads only when a child opens this game.
     async function start3D(here) {
         try {
-            const { createWorld } = await import('./world.js?v=179')
-            const made = await createWorld(cv, MURTI)
+            const { createWorld } = await import('./world.js?v=180')
+            const made = await createWorld(cv, MURTI, CLIMB)
             if (root !== here) return made.dispose()
             world = made
             size()
@@ -1142,7 +1300,7 @@ const LokYatra = (() => {
                 mount(main)
             })
         } catch (error) {
-            console.error('Lok Yatra could not start its 3D scene:', error)
+            console.error('Akshar Udaan could not start its 3D scene:', error)
             if (root !== here) return
             step = tick = null
             show(

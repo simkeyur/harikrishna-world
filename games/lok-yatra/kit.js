@@ -1,4 +1,4 @@
-// Shapes, materials and figures shared by the 3D scenes of Lok Yatra.
+// Shapes, materials and figures shared by the 3D scenes of Akshar Udaan.
 import * as THREE from '../../lib/three.module.min.js'
 
 export const TAU = Math.PI * 2

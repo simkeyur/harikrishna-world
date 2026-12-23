@@ -31,8 +31,8 @@ import {
     cow,
     peacock,
     diya,
-} from './kit.js?v=179'
-import { sky } from './space.js?v=179'
+} from './kit.js?v=180'
+import { sky } from './space.js?v=180'
 
 export const STEP = 7 // world units for one step of the journey
 const FIRST_GATE = 12.6,

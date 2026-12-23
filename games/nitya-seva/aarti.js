@@ -23,7 +23,7 @@ const SevaAarti=(()=>{
         const close=dialog.querySelector('.aarti-close')
         const status=dialog.querySelector('[role=status]')
         const restingTop=74
-        // Lok Yatra starts and stops with a tap. Nitya Seva keeps its own hold.
+        // Akshar Udaan starts and stops with a tap. Nitya Seva keeps its own hold.
         const tap=!paint
         let frame=0,source=null,last=0,angle=0,lift=0,session=0,active=false
         function move(time){

@@ -7,8 +7,8 @@ const names = [
     'gajra', 'gold-wall', 'jewel-floor', 'sunburst', 'harikrishna', 'welcome',
     'child', 'back', 'brahma', 'rishi', 'prayer', 'mukta', 'mukta-front', 'mukta-turn', 'mukta-side',
     'garud', 'wing', 'viman', 'neck', 'horse', 'canopy', 'feather',
-    'cow', 'airavat', 'tree', 'lotus', 'flowers', 'cloud',
-    'golok', 'carriage', 'spokes',
+    'cow', 'airavat', 'tree', 'lotus', 'hibiscus', 'yellow-flower', 'flowers', 'cloud',
+    'golok', 'carriage', 'spokes', 'maha-vishnu', 'bhuma-purush', 'sudarshan',
     'palace', 'hut', 'mandir', 'throne', 'pillar', 'arch',
 ]
 
@@ -22,14 +22,15 @@ export async function loadArt(loader) {
             maps[name] = map
         } catch {
             // A partial offline cache can still run the original models.
-            console.warn('Lok Yatra artwork unavailable:', name)
+            console.warn('Akshar Udaan artwork unavailable:', name)
         }
     }))
     function model(name, height, width, flip = false) {
         const map = maps[name]
         const group = new THREE.Group()
         if (!map) return group
-        const cloud = name === 'cloud'
+        // Soft-edged pictures melt into what is behind them.
+        const cloud = ['cloud', 'maha-vishnu', 'bhuma-purush'].includes(name)
         const w = width ?? height * map.image.width / map.image.height
         const geometry = new THREE.PlaneGeometry(w, height).translate(0, height / 2, 0)
         if (flip) geometry.scale(-1, 1, 1)

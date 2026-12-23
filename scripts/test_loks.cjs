@@ -1,4 +1,4 @@
-// Plays Lok Yatra from Earth to Akshardham and home on a simulated page, with a stand-in for the 3D world.
+// Plays Akshar Udaan from Earth to Akshardham and home on a simulated page, with a stand-in for the 3D world.
 const assert = require('node:assert/strict')
 const vm = require('node:vm')
 const fs = require('node:fs')
@@ -7,11 +7,16 @@ const saved = new Map()
 const seen = new Set()
 let snapshot
 let broken = false, disposed = 0, sparkles = 0, madeWith = []
+let line = null
 let frames = [], clock = 0, listeners = {}, page
 
 // Stands in for games/lok-yatra/world.js, which needs a real graphics card.
-async function createWorld(canvas, murti) {
+async function createWorld(canvas, murti, climb) {
     if (broken) throw Error('No WebGL')
+    // The realms above Satyalok come in this order: eight coverings, the line, Maha Vishnu, Bhuma Purush, Golok.
+    const stops = [climb.high(6), ...[0, 1, 2, 3, 4, 5, 6, 7].map(climb.covering), climb.line, climb.maha, climb.bhuma, climb.high(8)]
+    stops.forEach((v, i) => assert(!i || v > stops[i - 1] + 0.1, 'order ' + i))
+    assert.deepEqual([0, 2, 6].map(climb.high), [0, 2, 6])
     madeWith.push(murti)
     return {
         resize(w, h) { assert(w > 0 && h > 0) },
@@ -19,6 +24,7 @@ async function createWorld(canvas, murti) {
         dispose() { disposed++ },
         draw(s) {
             snapshot = s
+            snapshot.line = line
             assert(Math.abs(s.look) <= 1)
             for (const k of ['T', 'W', 'H', 'alt', 'lx', 'day', 'seasons', 'blinkK', 'arrival', 'zk', 'pz', 'sevaT', 'riderL', 'lean', 'cx', 'cy', 'move']) assert(Number.isFinite(s[k]), k + ' is ' + s[k])
             assert(['garud', 'rath', 'viman'].includes(s.ride))
@@ -33,6 +39,7 @@ async function createWorld(canvas, murti) {
             seen.add(s.zk < 0.5 ? s.mode : s.inside)
             if (s.seva) seen.add(s.seva)
             if (s.window) seen.add('window')
+            return line
         }
     }
 }
@@ -79,7 +86,7 @@ const ctx = vm.createContext({
     },
     requestAnimationFrame: fn => frames.push(fn), cancelAnimationFrame: () => { frames = [] }
 })
-const code = fs.readFileSync('games/lok-yatra/lok.js', 'utf8'), load = "import('./world.js?v=179')"
+const code = fs.readFileSync('games/lok-yatra/lok.js', 'utf8'), load = "import('./world.js?v=180')"
 assert(code.includes(load))
 vm.runInContext(fs.readFileSync('games/menu.js', 'utf8'), ctx)
 vm.runInContext(fs.readFileSync('games/nitya-seva/aarti.js', 'utf8'), ctx)
@@ -110,9 +117,11 @@ async function open() {
     await new Promise(setImmediate)
     run(() => clock > 0, 1, 'first frame')
 }
+const info = () => page.querySelector('#lok-wp').textContent
 const heading = () => page.querySelector('#lok-wn').textContent
 const from = (en, gu) => assert(page.querySelector('.lok-ref').innerHTML.includes(say(en, gu)), page.querySelector('.lok-ref').innerHTML)
 const say = (en, gu) => ctx.lang ? gu : en
+const shade = name => assert(page.querySelector('.lok-ref').innerHTML.includes(`<div class="${name}">`), page.querySelector('.lok-ref').innerHTML)
 
 async function play() {
     for (const lang of [0, 1]) {
@@ -147,7 +156,9 @@ async function play() {
         tap('.lok-cta')
         run(() => snapshot.mode === 'climb', 1, 'first flight')
         assert(!boxed())
-        assert.equal(snapshot.items.filter(o => o.k === 'd').length, 9)
+        assert.equal(snapshot.items.filter(o => o.k === 'gift').length, 9)
+        // Flowers and peacock feathers are mixed, and every picture is one the scene draws.
+        assert.deepEqual([...new Set(snapshot.items.filter(o => o.k === 'gift').map(o => o.pic))].sort(), ['feather', 'hibiscus', 'lotus', 'yellow-flower'])
         const sky = page.querySelector('canvas')
         for (const [x, reached] of [[300, () => snapshot.lx > 0.6], [90, () => snapshot.lx < -0.6]]) {
             sky.onpointerdown({ pointerId: 5, clientX: x })
@@ -169,6 +180,9 @@ async function play() {
         tap('.lok-cta')
         run(() => box().innerHTML.includes(say('1 year for us', 'આપણું ૧ વર્ષ')), 9, 'one Swarg day')
         tap('.lok-cta')
+        run(() => heading() === say('Brahma’s lotus stem', 'બ્રહ્માના કમળની નાળ'), 30, 'lotus stem')
+        from('Gadhada Pratham 63', 'ગઢડા પ્રથમ ૬૩')
+        shade('vachanamrut')
         run(() => snapshot.alt === 6, 30, 'Satyalok')
         tap('.lok-cta')
         run(() => box().innerHTML.includes(say('40,000 years', '૪૦,૦૦૦ વર્ષ')), 9, 'blink')
@@ -178,13 +192,56 @@ async function play() {
         run(() => box().innerHTML.includes(say('4,320,000', '૪૩,૨૦,૦૦૦')), 10, 'four yugs')
         for (let i = 0; i < 3; i++) {
             tap('.lok-cta')
-            assert(box().innerHTML.includes(say('Kakudmi', 'કકુદ્મી')))
+            assert(box().innerHTML.includes('<h2>' + say('Brahma’s long walk', 'બ્રહ્માની લાંબી સફર')))
+            from('Gadhada Pratham 63', 'ગઢડા પ્રથમ ૬૩')
+            // Skip is offered until the last part, which already leads on.
+            assert.equal(box().querySelectorAll('.lok-skip').length, i < 2 ? 1 : 0)
         }
         tap('.lok-cta')
         run(() => snapshot.alt > 6, 5, 'coverings')
         from('Vasudev Mahatmya', 'વાસુદેવ માહાત્મ્ય')
-        run(() => snapshot.alt === 8, 15, 'Golok')
+        shade('mahatmya')
+        run(() => info() === say('Covering 1 of 8 around the universe', 'બ્રહ્માંડનું આવરણ ૧ / ૮'), 8, 'first covering')
+        for (const [en, gu] of [['Water', 'જળ'], ['Fire', 'તેજ'], ['Air', 'વાયુ'], ['Space', 'આકાશ'], ['Ahankar', 'અહંકાર'], ['Mahat-tattva', 'મહત્તત્ત્વ'], ['Prakruti, or maya', 'પ્રકૃતિ, એટલે માયા']])
+            run(() => heading() === say(en, gu), 4, en)
+        run(() => heading() === say('The darkness of maya', 'માયાનો અંધકાર'), 4, 'darkness')
+        from('Kariyani 8', 'કારિયાણી ૮')
+        from('Gadhada Pratham 66', 'ગઢડા પ્રથમ ૬૬')
+        // Both sides of the line are named while it is on the screen.
+        const border = page.querySelector('.lok-maya')
+        assert(border.hidden)
+        line = 0.5
+        run(() => !border.hidden && border.style.top === '370px', 1, 'line where maya ends')
+        run(() => heading() === say('We are beyond maya!', 'આપણે માયાથી પર છીએ!'), 6, 'cross the line')
+        line = null
+        run(() => border.hidden, 1, 'line passes')
+        run(() => heading() === say('Maha Vishnu', 'મહાવિષ્ણુ'), 8, 'Maha Vishnu')
+        from('Satsangi Jivan 5.53', 'સત્સંગિજીવન ૫.૫૩')
+        shade('jivan')
+        // Both darshans are real stops: the ride waits there until the child flies on.
+        const stopAt = (en, gu, ...ref) => {
+            run(() => snapshot.mode === 'stop' && snapshot.alt > 6, 15, en + ' stop')
+            assert(boxed() && snapshot.low > 0)
+            assert(box().innerHTML.includes('<h2>' + say(en, gu)) && box().innerHTML.includes(say('Fly up', 'ઉપર ઊડીએ')))
+            from(...ref)
+            assert.equal(saved.get('loks').at, snapshot.alt)
+            const stay = clock + 9000, height = snapshot.alt
+            run(() => clock > stay, 10, 'wait')
+            assert.deepEqual([snapshot.alt, snapshot.mode], [height, 'stop'])
+        }
+        stopAt('Maha Vishnu', 'મહાવિષ્ણુ', 'Satsangi Jivan 5.53', 'સત્સંગિજીવન ૫.૫૩')
+        tap('.lok-cta')
+        // A paused flight says how to go on.
+        listeners.blur()
+        run(() => info().includes(say('Tap to fly on', 'આગળ ઊડવા અડો')), 1, 'paused note')
+        page.querySelector('canvas').onclick()
+        run(() => heading() === say('Bhuma Purush', 'ભૂમાપુરુષ'), 15, 'Bhuma Purush')
+        stopAt('Bhuma Purush', 'ભૂમાપુરુષ', 'Bhagavatam 10.89', 'ભાગવત ૧૦.૮૯')
+        tap('.lok-cta')
+        run(() => heading() === say('Viraja river', 'વિરજા નદી'), 15, 'Viraja')
+        run(() => snapshot.alt === 8, 10, 'Golok')
         from('Bhaktachintamani 159', 'ભક્તચિંતામણિ ૧૫૯')
+        shade('chintamani')
         assert.equal(saved.get('loks').at, 8)
         assert(!boxed())
         assert.equal(card().querySelector('.lok-toggle'), wheel)
@@ -195,7 +252,6 @@ async function play() {
         run(() => snapshot.zk === 1, 5, 'way in')
         assert(!seen.has('dham'))
         assert(!text().includes('lok-hold'))
-        const info = () => page.querySelector('#lok-wp').textContent
         page.querySelector('canvas').onclick()
         run(() => snapshot.pz > 3.2, 6, 'single tap travels into Vrindavan')
         assert(info().includes(say('Bhagwaan', 'ભગવાન')))
@@ -246,7 +302,7 @@ async function play() {
         run(() => !snapshot.welcoming, 1, 'seated darshan after tapping closer')
         assert(text().includes(say('Harikrishna Maharaj sits', 'હરિકૃષ્ણ મહારાજ બિરાજે')))
         from('Bhaktachintamani 159', 'ભક્તચિંતામણિ ૧૫૯')
-        const diyas = saved.get('loks').got
+        const gifts = saved.get('loks').got
         // Leave and come back: the child carries on from Akshardham.
         game.unmount()
         assert.deepEqual([frames.length, Object.keys(listeners).length], [0, 0])
@@ -256,7 +312,7 @@ async function play() {
         press('.lok-cta')
         run(() => !snapshot.welcoming, 1, 'seated darshan on resume')
         assert(text().includes(say('Harikrishna Maharaj sits', 'હરિકૃષ્ણ મહારાજ બિરાજે')))
-        assert.equal(saved.get('loks').got, diyas)
+        assert.equal(saved.get('loks').got, gifts)
         press('.lok-cta')
         for (let i = 0; i < 3; i++) {
             press('.lok-alt', i)
@@ -292,21 +348,61 @@ async function play() {
         game.unmount()
         game.unmount()
     }
-    // Golok's wheel can carry the ride back down.
+    // Golok's wheel can carry the ride back down, one stop at a time.
     ctx.lang = 0
     saved.set('loks', { at: 8, got: 1, ride: 'garud' })
     await open()
     press('.lok-alt')
     press('.lok-down')
-    run(() => snapshot.alt === 6 && snapshot.mode === 'stop', 15, 'Golok back to Satyalok')
+    for (const name of ['Bhuma Purush', 'Maha Vishnu']) {
+        run(() => snapshot.mode === 'stop' && box().innerHTML.includes('<h2>' + name), 30, 'down to ' + name)
+        tap('.lok-alt')
+        run(() => snapshot.mode === 'climb', 1, 'leave ' + name)
+    }
+    run(() => snapshot.alt === 6 && snapshot.mode === 'stop', 60, 'Golok back to Satyalok')
     assert(boxed())
     game.unmount()
+    // The child can come back to a darshan another day.
+    saved.set('loks', { at: 6.62, got: 1, ride: 'garud' })
+    await open()
+    assert(text().includes('Go on from Maha Vishnu'))
+    press('.lok-alt')
+    assert(box().innerHTML.includes('<h2>Maha Vishnu'))
+    game.unmount()
+    // Each journey tells the next story, then they start again. Skip flies straight on.
+    for (const lang of [0, 1]) {
+        ctx.lang = lang
+        saved.set('lokStory', 0)
+        const told = []
+        for (let i = 0; i < 6; i++) {
+            saved.set('loks', { at: 6, got: 1, ride: 'garud' })
+            await open()
+            press('.lok-alt')
+            tap('.lok-cta')
+            run(() => box().innerHTML.includes(say('Now watch', 'હવે ચાર યુગ')), 9, 'blink')
+            tap('.lok-cta')
+            tap('.lok-alt')
+            run(() => box().innerHTML.includes(say('Hear a story', 'વાર્તા સાંભળીએ')), 10, 'yugs')
+            tap('.lok-cta')
+            told.push(box().innerHTML.match(/<h2>(.*?)<\/h2>/)[1])
+            from('Bhagavatam', 'ભાગવત')
+            // Changing language keeps the same story.
+            page.querySelector('.lok-lang').onclick()
+            page.querySelector('.lok-lang').onclick()
+            assert(box().innerHTML.includes(told[i]))
+            tap('.lok-skip')
+            run(() => snapshot.mode === 'climb' && snapshot.alt > 6, 3, 'skip')
+            game.unmount()
+        }
+        assert.equal(new Set(told).size, 5)
+        assert.equal(told[5], told[0])
+    }
     // Jump from the intro, mid-flight and from inside Golok.
     ctx.lang = 0
     saved.set('loks', { at: 2, got: 7, ride: 'rath' })
     await open()
     const dots = page.querySelector('.lok-rail').querySelectorAll('button')
-    assert.equal(dots.length, 8)
+    assert.deepEqual(dots.map(b => b.attrs['aria-label']), ['Golok', 'Bhuma Purush', 'Maha Vishnu', 'Satyalok', 'Taplok', 'Janlok', 'Maharlok', 'Swarglok', 'Bhuvarlok', 'Mrutyulok'])
     function jump(name) {
         const dot = dots.find(b => b.attrs['aria-label'] === name)
         dot.onclick()
@@ -320,7 +416,7 @@ async function play() {
     run(() => snapshot.mode === 'climb' && snapshot.alt > 1, 7, 'leave Bhuvarlok')
     jump('Maharlok')
     key('keyup', ' ')
-    for (const name of ['Janlok', 'Taplok', 'Satyalok', 'Swarglok', 'Golok']) jump(name)
+    for (const name of ['Janlok', 'Taplok', 'Satyalok', 'Maha Vishnu', 'Swarglok', 'Bhuma Purush', 'Golok']) jump(name)
     run(() => snapshot.zk === 1, 10, 'enter Golok after a jump')
     jump('Mrutyulok')
     run(() => snapshot.alt === 0 && snapshot.zk === 0 && snapshot.mode === 'stop', 2, 'back to Earth')
@@ -357,9 +453,9 @@ async function play() {
 
     assert.match(fs.readFileSync('games/lok-yatra/lok.css', 'utf8'), /\.sh-aarti::backdrop \{[^}]*[^-]backdrop-filter: none/, 'darshan stays clear during aarti')
     const offline = fs.readFileSync('sw.js', 'utf8'), shell = fs.readFileSync('index.html', 'utf8')
-    for (const f of ['lok.js', 'lok.css', 'art.js', 'world.js', 'kit.js', 'space.js', 'dham.js', 'earth.webp', 'cover.webp']) assert(offline.includes(`'games/lok-yatra/${f}'`) && fs.existsSync('games/lok-yatra/' + f))
+    for (const f of ['lok.js', 'lok.css', 'art.js', 'world.js', 'kit.js', 'space.js', 'dham.js', 'beyond.js', 'earth.webp', 'cover.webp']) assert(offline.includes(`'games/lok-yatra/${f}'`) && fs.existsSync('games/lok-yatra/' + f))
     const artwork = fs.readdirSync('games/lok-yatra/art').filter(name => name.endsWith('.webp'))
-    for (const name of ['welcome', 'aarti', 'thaal', 'rose-red', 'rose-pink', 'rose-blush', 'mukta-front', 'mukta-turn', 'mukta-side', 'mukta', 'prayer', 'child', 'back', 'golok', 'carriage', 'spokes', 'horse', 'harikrishna', 'gold-wall', 'jewel-floor', 'gajra', 'sunburst', 'gopi-matki', 'gopi-kalash', 'gopi-manjira', 'gopi-phool']) assert(artwork.includes(name + '.webp'))
+    for (const name of ['welcome', 'aarti', 'thaal', 'rose-red', 'rose-pink', 'rose-blush', 'mukta-front', 'mukta-turn', 'mukta-side', 'mukta', 'prayer', 'child', 'back', 'golok', 'carriage', 'spokes', 'maha-vishnu', 'bhuma-purush', 'sudarshan', 'horse', 'harikrishna', 'gold-wall', 'jewel-floor', 'gajra', 'sunburst', 'gopi-matki', 'gopi-kalash', 'gopi-manjira', 'gopi-phool']) assert(artwork.includes(name + '.webp'))
     for (const name of artwork) {
         const path = 'games/lok-yatra/art/' + name
         assert(offline.includes("'" + path + "'"), path + ' missing from offline cache')
@@ -371,7 +467,7 @@ async function play() {
     }
     assert(offline.includes("'lib/three.module.min.js'") && fs.existsSync('lib/three.module.min.js'))
     assert(offline.includes("'games/nitya-puja/japa-murti.webp'") && shell.includes('games/lok-yatra/lok.js') && shell.includes('games/lok-yatra/lok.css'))
-    console.log('Passed Lok Yatra journey in both languages, murti, seva, saved place, leaving, no 3D and offline files')
+    console.log('Passed Akshar Udaan journey in both languages, murti, seva, saved place, leaving, no 3D and offline files')
 }
 play().catch(error => {
     console.error(error)

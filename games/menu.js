@@ -2,7 +2,7 @@ function gameList() {
     return [
         ['shangar', null, t('Nitya Seva', 'નિત્ય સેવા'), t('Bathe Maharaj, apply chandan and choose His shangaar.', 'મહારાજનો અભિષેક કરી ચંદન લગાવીએ અને શણગાર કરીએ.')],
         ['puja', null, t('Nitya Puja', 'નિત્ય પૂજા'), t('Open your puja and follow each morning step.', 'પૂજા ખોલીએ અને રોજની પૂજા શીખીએ.')],
-        ['loks', null, t('Lok Yatra', 'લોક યાત્રા'), t('Fly from Earth to Akshardham.', 'પૃથ્વીથી અક્ષરધામ જઈએ.')],
+        ['loks', null, t('Akshar Udaan', 'અક્ષર ઉડાન'), t('Fly from Earth to Akshardham.', 'પૃથ્વીથી અક્ષરધામ જઈએ.')],
         ['gems', 0, t('Harikrishna Gems', 'હરિકૃષ્ણ જેમ્સ'), t('Match little gems. Discover joyful moments.', 'રત્નો જોડીએ અને આનંદ માણીએ.')],
         ['words', 4, t('Word Hunt', 'શબ્દ શોધીએ'), t('Find hidden satsang words.', 'સત્સંગના છુપાયેલા શબ્દો શોધીએ.')],
         ['memory', 2, t('Smruti Jodi', 'સ્મૃતિ જોડી'), t('Flip the cards and find matching pairs.', 'કાર્ડ ફેરવીને સરખી જોડી શોધીએ.')],
@@ -20,7 +20,7 @@ function gameCards(carousel = false, section = 'play') {
         const featured = section === 'nitya-kram'
         const picture = id === 'puja' ? '<div class="np-portrait" aria-hidden="true"></div>' :
             id === 'shangar' ? '<img loading="lazy" src="games/shangar/preview.webp" width="360" height="440" alt="">' :
-            id === 'loks' ? '<img loading="lazy" class="art lok-art" src="games/lok-yatra/art/child.webp" width="470" height="596" alt="">' : art(icon)
+            id === 'loks' ? `<img loading="lazy" class="art lok-art" src="games/lok-yatra/logo-${t('en', 'gu')}.webp" width="748" height="475" alt="">` : art(icon)
         const action = featured ? `<span class="play-now">${play}${id === 'puja' ? t('Start puja','પૂજા કરીએ') : t('Start seva','સેવા કરીએ')}</span>` : ''
         return `<a class="game-${id}${featured ? ' kram-card' : ''}" href="#${id==='shangar'?'shangar/abhishek':id}">${picture}
             <div><h3>${title}</h3>${featured || !carousel ? '<p>'+desc+'</p>' : ''}${action}</div>
