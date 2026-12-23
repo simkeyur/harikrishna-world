@@ -109,8 +109,9 @@ function worldPage() {
  </section>
  ${homeRow('nitya-kram', kramTitle(), sunrise, t('All niyam', 'બધા નિયમ'), gameCards(true, 'nitya-kram'))}
  ${homeRow('play', t('Let’s Play!', 'ચાલો રમીએ!'), sparkIcon, t('All games', 'બધી રમતો'), gameCards(true))}
- ${homeRow('read', t('Study', 'અભ્યાસ'), sparkIcon, t('Read and quiz', 'વાંચન અને ક્વિઝ'), studyBooks().map(([key, icon]) =>
-        `<a href="#${key}"><img class="art study-icon" loading="lazy" src="${icon}" width="320" height="320" alt=""><div><h3>${quizBook(key)}</h3></div></a>`).join(''))}
+ ${homeRow('read', t('Study', 'અભ્યાસ'), sparkIcon, t('Books & Kirtans', 'પુસ્તકો અને કીર્તન'), studyBooks().map(([key, icon]) =>
+        `<a href="#${key}"><img class="art study-icon" loading="lazy" src="${icon}" width="320" height="320" alt=""><div><h3>${quizBook(key)}</h3></div></a>`).join('') +
+        `<a href="#kirtans" class="home-kirtan-card"><span class="art study-icon kn-home-emoji" aria-hidden="true">🎶</span><div><h3>${t('Kirtans', 'કીર્તન')}</h3></div></a>`)}
  ${videoRow(playlists[0], true)}`
 }
 
@@ -377,6 +378,7 @@ function render() {
     NityaSeva.unmount()
     NityaPuja.unmount()
     LokYatra.unmount()
+    KirtanReader.unmount()
     stripObserver.disconnect()
     thumbObserver.disconnect()
     closeVideo()
@@ -392,15 +394,16 @@ function render() {
         location.replace(quizHubLink(quiz))
         return
     }
-    if (!waiting && (![...gameList().map(([id]) => id), 'library', 'quiz', 'home', 'nitya-kram', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read', 'gita', 'vach', 'bhag', 'settings'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && id !== 'vach' && id !== 'gita' && id !== 'bhag' && !quiz))) view = 'home'
+    if (!waiting && (![...gameList().map(([id]) => id), 'library', 'quiz', 'home', 'nitya-kram', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read', 'gita', 'vach', 'bhag', 'kirtans', 'settings'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && id !== 'vach' && id !== 'gita' && id !== 'bhag' && !quiz))) view = 'home'
     const isQuizPlay = view === 'quiz' && !!quiz
+    const kirtanRead = view === 'kirtans' && id && sub && id !== 'favorites'
     const gitaVerse = (view === 'gita' || view === 'vach' || view === 'bhag') && k > 0 && sub !== undefined ? +sub : undefined
     document.documentElement.lang = lang ? 'gu' : 'en'
     if (view === 'home' && document.body.dataset.view !== 'home') trackHomeVisit()
-    document.body.dataset.view = isQuizPlay ? 'quiz-play' : gitaVerse !== undefined ? 'read' : view
+    document.body.dataset.view = isQuizPlay ? 'quiz-play' : (gitaVerse !== undefined || kirtanRead) ? 'read' : view
     renderHeader(view)
     $('footer').innerHTML = ''
-    if (view !== 'read' && gitaVerse === undefined) {
+    if (view !== 'read' && gitaVerse === undefined && !kirtanRead) {
         if (!reading) backRoute = view === 'topic' ? '#topic/' + k : isQuizPlay ? '#quiz' : view === 'library' ? '#read' : '#' + view
         document.body.style.removeProperty('--topic-bg')
     }
@@ -452,6 +455,9 @@ function render() {
     } else if (view === 'gems') {
         activeQuiz = null
         HarikrishaGems.mount(main)
+    } else if (view === 'kirtans') {
+        activeQuiz = null
+        KirtanReader.mount(main, id, sub)
     } else if (view === 'bhag') {
         activeQuiz = null
         BhagReader.mount(main, k, gitaVerse)
@@ -773,10 +779,12 @@ window.addEventListener('beforeinstallprompt', e => {
 window.addEventListener('appinstalled', () => { $('#install')?.remove(); installEvent = null })
 function setupNav(view) {
     const nav = $('nav')
+    const musicIcon = svg('<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>')
     const tabs = [
         ['home', home, t('Home', 'હોમ')],
         ['nitya-kram', sunrise, kramTitle()],
         ['read', book, t('Study', 'અભ્યાસ')],
+        ['kirtans', musicIcon, t('Kirtans', 'કીર્તન')],
         ['play', gamepadIcon, playTitle()],
         ['watch', mediaIcon, t('Watch', 'નિહાળીએ')]
     ]

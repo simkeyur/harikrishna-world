@@ -161,8 +161,8 @@ nav a,.lang button,.brand,.minor,.cta{touch-action:manipulation}
  .brand{width:min(46vw,174px)}
  body[data-view="read"] nav{display:none}
 
- nav{position:fixed;z-index:30;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(96vw,500px);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;border:1px solid rgba(255,255,255,.88);border-radius:36px;box-shadow:0 10px 32px rgba(24,55,47,.18),0 2px 6px rgba(25,62,53,.10),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35)}
- nav a{flex-direction:column;justify-content:center;gap:2px;padding:7px 0;min-height:56px;font-size:.86rem;line-height:1.2;white-space:nowrap;border-radius:30px;color:#214a3e;transition:background .18s,color .18s,transform .12s}
+ nav{position:fixed;z-index:30;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(96vw,520px);display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:6px;border:1px solid rgba(255,255,255,.88);border-radius:36px;box-shadow:0 10px 32px rgba(24,55,47,.18),0 2px 6px rgba(25,62,53,.10),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35)}
+ nav a{flex-direction:column;justify-content:center;gap:2px;padding:7px 0;min-height:56px;font-size:.78rem;line-height:1.2;white-space:nowrap;border-radius:30px;color:#214a3e;transition:background .18s,color .18s,transform .12s}
  nav a:active{transform:scale(.95)}
  nav svg{display:block;width:22px;height:22px}
  nav a.active{color:#fff;background:linear-gradient(165deg,#248a66,#0f5c41);box-shadow:0 3px 10px rgba(17,78,56,.34),inset 0 1px 1px rgba(255,255,255,.55)}
@@ -566,7 +566,7 @@ body.has-subnav main{padding-top:10px}
 .seg.on{background:#17634a;color:#fff;box-shadow:0 2px 6px #17634a40}
 .set-card .minor{display:inline-flex;align-items:center;gap:8px}
 @media(max-width:1060px){nav a{font-size:.8rem}nav svg{width:21px;height:21px}}
-@media(max-width:380px){nav a{font-size:.72rem}}
+@media(max-width:380px){nav a{font-size:.66rem}}
 
 /* ======================= Dark mode ======================= */
 html[data-theme=dark]{color-scheme:dark;--nav-bg:#101815;--dk:rgba(14,21,18,.80);--ink:#e4ede7;--muted:#a8bbb1;--link:#8fd8b5;--surface:#18221e;--surface2:#1f2b26;--line:#2c3a34}
@@ -743,7 +743,7 @@ html[data-theme=dark] .compact-reader .shloka-sa{background:rgba(255,255,255,.05
  nav a{padding:10px 8px;font-size:.94rem}
 }
 @media(max-width:1060px){
- nav{grid-template-columns:repeat(5,1fr)}
+ nav{grid-template-columns:repeat(6,1fr)}
  nav a{white-space:normal;text-align:center;min-width:0}
  nav a span{line-height:1.25}
 }
