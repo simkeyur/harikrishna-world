@@ -1,7 +1,7 @@
 // Between Satyalok and Golok: the eight coverings, the line where maya ends, Maha Vishnu and Bhuma Purush.
 // Heights are counted in loks, like the ride's own height. Sources are in context/brahma-time.md.
 import * as THREE from '../../lib/three.module.min.js'
-import { TAU, GEMS, Kit, beads, random, clamp, ease, box, glow, lotus } from './kit.js?v=180'
+import { TAU, GEMS, Kit, beads, random, clamp, ease, box, glow, lotus } from './kit.js?v=181'
 
 const NOISE = `float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float soft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);

@@ -303,6 +303,7 @@ const LokYatra = (() => {
     function state() {
         const r = (side() ? 40 : 50) * S
         return {
+            lang,
             ride,
             visiting,
             welcoming: screen === 'sabha',
@@ -1286,7 +1287,7 @@ const LokYatra = (() => {
     // The 3D library is large, so it loads only when a child opens this game.
     async function start3D(here) {
         try {
-            const { createWorld } = await import('./world.js?v=180')
+            const { createWorld } = await import('./world.js?v=181')
             const made = await createWorld(cv, MURTI, CLIMB)
             if (root !== here) return made.dispose()
             world = made

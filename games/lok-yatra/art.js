@@ -4,6 +4,7 @@ import * as THREE from '../../lib/three.module.min.js'
 const names = [
     'thaal', 'rose-red', 'rose-pink', 'rose-blush',
     'gopi-matki', 'gopi-kalash', 'gopi-phool', 'gopi-manjira',
+    'jay', 'vijay', 'lakshmiji', 'radhikaji',
     'gajra', 'gold-wall', 'jewel-floor', 'sunburst', 'harikrishna', 'welcome',
     'child', 'back', 'brahma', 'rishi', 'prayer', 'mukta', 'mukta-front', 'mukta-turn', 'mukta-side',
     'garud', 'wing', 'viman', 'neck', 'horse', 'canopy', 'feather',

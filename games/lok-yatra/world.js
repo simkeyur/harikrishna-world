@@ -1,5 +1,5 @@
 // The 3D world of Akshar Udaan. lok.js decides what happens; this file only draws it.
-import { loadArt, brahmaPortrait } from './art.js?v=180'
+import { loadArt, brahmaPortrait } from './art.js?v=181'
 import * as THREE from '../../lib/three.module.min.js'
 import {
     TAU,
@@ -34,10 +34,10 @@ import {
     garud,
     rath,
     reshape,
-} from './kit.js?v=180'
-import { pictures, sky, sun, dust, earthMaps, earth } from './space.js?v=180'
-import { createWay, createThrone } from './dham.js?v=180'
-import { createBeyond } from './beyond.js?v=180'
+} from './kit.js?v=181'
+import { pictures, sky, sun, dust, earthMaps, earth } from './space.js?v=181'
+import { createWay, createThrone } from './dham.js?v=181'
+import { createBeyond } from './beyond.js?v=181'
 
 const GAP = 34 // height between two loks
 
@@ -318,13 +318,40 @@ export async function createWorld(canvas, murti, climb) {
         uniforms: { time: { value: 0 } },
         vertexShader:
             'varying vec2 p;varying vec3 w;void main(){p=position.xy;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
+        // The current runs around the ring. q.x counts turns and every noise repeats after a whole turn, so no seam shows.
         fragmentShader: `uniform float time;varying vec2 p;varying vec3 w;
-            float wave(vec2 q){return sin(q.x*9.+time*1.6)+sin(q.y*2.6-time)+sin(q.x*17.-q.y*4.+time*2.3)*.6+sin(q.y*7.+q.x*5.-time*1.9)*.5;}
-            void main(){float r=length(p),a=atan(p.y,p.x)*r;vec2 q=vec2(a*.22,r*1.4);float e=.05;
-             vec3 N=normalize(vec3(wave(q+vec2(e,0.))-wave(q-vec2(e,0.)),6.,wave(q+vec2(0.,e))-wave(q-vec2(0.,e))));
-             vec3 V=normalize(cameraPosition-w);float f=pow(1.-abs(dot(N,V)),2.);float s=pow(max(dot(reflect(-V,N),normalize(vec3(-.3,.5,-.7))),0.),20.);
-             vec3 c=mix(vec3(.02,.2,.42),vec3(.35,.75,1.),f)+vec3(1.,.9,.7)*s*1.6+vec3(.1,.3,.45)*smoothstep(1.2,2.6,wave(q*.7))*.5;
-             gl_FragColor=vec4(pow(c,vec3(1./2.2)),1.);}`,
+            float hash(vec2 i){return fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);}
+            float noise(float x,float y,float n){
+                vec2 i=floor(vec2(x,y)),f=fract(vec2(x,y));f=f*f*(3.-2.*f);
+                float a=mod(i.x,n),b=mod(i.x+1.,n);
+                return mix(mix(hash(vec2(a,i.y)),hash(vec2(b,i.y)),f.x),mix(hash(vec2(a,i.y+1.)),hash(vec2(b,i.y+1.)),f.x),f.y);}
+            float height(vec2 q){
+                float bend=sin(q.x*37.699+time*.35)*.45;
+                return noise(q.x*48.-time*.5,q.y*1.5+bend,48.)+noise(q.x*110.-time*1.7,q.y*3.1-bend,110.)*.42+noise(q.x*210.-time*3.7,q.y*5.6,210.)*.17;}
+            void main(){
+                float r=length(p);vec2 q=vec2(atan(p.y,p.x)/6.2831853,r);
+                float h=height(q),e=.05;
+                float along=(height(q+vec2(e/(6.2831853*r),0.))-h)/e,across=(height(q+vec2(0.,e))-h)/e;
+                vec3 out_=vec3(p.x,0.,-p.y)/r,run=vec3(-p.y,0.,-p.x)/r;
+                vec3 N=normalize(vec3(0.,1.,0.)-(run*along*1.3+out_*across*.8)*.17),V=normalize(cameraPosition-w);
+                float glance=pow(1.-max(dot(N,V),0.),3.);
+                vec3 R=reflect(-V,N);
+                // Deep blue in the middle, turquoise in the shallows by the banks.
+                float edge=min(r-8.6,13.4-r),shallow=1.-smoothstep(0.,1.5,edge);
+                vec3 c=mix(vec3(.004,.07,.24),vec3(.01,.3,.42),shallow*.75+h*.22);
+                c+=mix(vec3(.03,.3,.62),vec3(.95,.62,.34),smoothstep(.55,1.05,R.y*.5-R.z*.6)*.6)*(glance*.62+.04);
+                // Long silk threads of light carried by the current.
+                float silk=noise(q.x*20.-time*.42,q.y*3.2+h*.9,20.);
+                silk=pow(1.-abs(silk*2.-1.),7.);
+                c+=vec3(.22,.78,.95)*silk*.5;
+                // Sunlight and small stars on the crests.
+                c+=vec3(1.,.86,.6)*pow(max(dot(R,normalize(vec3(-.25,.55,-.7))),0.),70.)*.8;
+                float star=noise(q.x*420.-time*3.2,r*9.,420.);
+                c+=vec3(1.,.96,.85)*smoothstep(.93,1.,star)*(.5+.5*sin(time*4.+hash(floor(vec2(q.x*420.,r*9.)))*40.))*.8;
+                // Foam breathes against the gem banks.
+                float lap=.2+.13*sin(time*1.1+q.x*113.097)+h*.18;
+                c+=vec3(.75,.95,1.)*(1.-smoothstep(lap*.4,lap+.12,edge))*(.3+.5*noise(q.x*190.-time*1.4,r*8.,190.));
+                gl_FragColor=vec4(pow(c/(c*.35+.82),vec3(1./2.2)),1.);}`,
     })
     const stream = new THREE.Mesh(new THREE.RingGeometry(8.6, 13.4, 128, 4), flow)
     stream.rotation.x = -Math.PI / 2
@@ -349,17 +376,19 @@ export async function createWorld(canvas, murti, climb) {
             ])
     river.add(
         beads(new THREE.OctahedronGeometry(1), m.gem, stones),
-        many(
-            lotus(m, 0.8),
-            Array.from({ length: 16 }, (_, i) => [
-                Math.cos(i * 0.39 + 0.2) * (9.6 + (i % 3) * 1.3),
-                0.02,
-                Math.sin(i * 0.39 + 0.2) * (9.6 + (i % 3) * 1.3),
-                0.7 + (i % 3) * 0.2,
-                i,
-            ]),
-        ),
     )
+    // Lotuses drift around Golok at the speed of the current.
+    const drift = many(
+        lotus(m, 0.8),
+        Array.from({ length: 16 }, (_, i) => [
+            Math.cos(i * 0.39 + 0.2) * (9.6 + (i % 3) * 1.3),
+            0.02,
+            Math.sin(i * 0.39 + 0.2) * (9.6 + (i % 3) * 1.3),
+            0.7 + (i % 3) * 0.2,
+            i,
+        ]),
+    )
+    river.add(drift)
     for (const side of [-1, 1]) put(river, model('lotus', 1.05), side * 3.8, 0.08, 8.4)
     const herd = textures.cow ? model('cow', 2.2) : cow(m)
     ;[
@@ -678,6 +707,8 @@ export async function createWorld(canvas, murti, climb) {
         }
         body.scale.y = 2.05 * (1 + Math.sin(s.T * 1.3) * 0.004 * s.move)
         flow.uniforms.time.value = stem.uniforms.time.value = s.T * s.move
+        drift.rotation.y = s.T * s.move * 0.065
+        drift.position.y = Math.sin(s.T * 0.9) * 0.03 * s.move
         for (let i = 0; i < 9; i++)
             for (const g of [bhuvar, swarg, ...upper, satya])
                 if (Math.round(g.position.y / GAP) === i) g.visible = Math.abs(i - h) < 0.95
@@ -702,7 +733,7 @@ export async function createWorld(canvas, murti, climb) {
         const width = mix(lane(), 3, crossing)
         drawItems(s, flightY - riderY, flightZ - riderZ, width)
         scene.add(rider)
-        aura.visible = true
+        rider.visible = aura.visible = true
         lampR.intensity = 7
         rider.scale.setScalar(0.92 - 0.19 * approach)
         if (s.mode === 'climb') {
@@ -764,6 +795,7 @@ export async function createWorld(canvas, murti, climb) {
             aura.visible = s.inside !== 'path'
             lampR.intensity = 3
             rider.rotation.set(0, 0, 0)
+            rider.visible = true
             place.update(s)
             fly(s, s.inside === 'path', s.inside === 'path' ? 0 : -0.35)
             drawSparks(dt, place.scene)

@@ -100,6 +100,13 @@ The chapter calls the centre Aksharbrahma, Haridham and Krishna's dham; the name
 - **Picture (decided 22 Dec 2026):** the game shows Harikrishna Maharaj's Vadtal murti on the throne in Akshardham, not Radha-Krishna. This differs from verses 45-65 of the chapter, which describe Shri Krishna with Radha and Rama. `lok-yatra-preview.html` is the earlier draft and still shows Radha-Krishna.
 - "Above" is a kid-friendly picture. Sarangpur 10 says these abodes are not even an atom's distance away from the atma's view.
 
+### Figures at the gate and the throne (feedback of 23 December 2026)
+
+- **Lakshmiji and Radhikaji** stand on both sides of Maharaj's throne. Bhaktachintamani 159.65: "રાધા રમા રહે દોય પાસે" (Radha and Rama stay on both sides). Rama is Lakshmiji.
+- **Jay and Vijay** guard the last threshold, as asked. Vasudev Mahatmya 27.45-48 names them among Vasudev's attendants: four arms with conch, disc, mace and lotus, blue crown, yellow clothes, ornaments.
+- **Open question:** the Vachanamrut and Bhaktachintamani 110.16 place Jay and Vijay at Vaikunth. For Golok, Bhaktachintamani 159.73 and Vasudev Mahatmya 16 name other attendants, starting with Virbhanu and Chandrabhanu. No passage read so far puts Jay and Vijay at the gate of Akshardham.
+- The pictures come from `Jay.png`, `Vijay.png`, `Lakshmiji.png` and `Radhikaji.png` in this folder. Each stands on a pedestal with the name in the chosen language. If a picture cannot load, a gopi stands there without a name.
+
 ## 4c. Between Satyalok and Golok (added 22 December 2026)
 
 The flight passes, from bottom to top:

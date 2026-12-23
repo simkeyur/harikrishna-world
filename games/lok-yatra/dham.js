@@ -31,8 +31,8 @@ import {
     cow,
     peacock,
     diya,
-} from './kit.js?v=180'
-import { sky } from './space.js?v=180'
+} from './kit.js?v=181'
+import { sky } from './space.js?v=181'
 
 export const STEP = 7 // world units for one step of the journey
 const FIRST_GATE = 12.6,
@@ -63,6 +63,61 @@ function waterMaterial() {
              #include <fog_fragment>
             }`,
     })
+}
+// A name in both languages on a maroon plate. Only the chosen language shows.
+function namePlate(en, gu, width, height) {
+    const plate = new THREE.Group()
+    plate.userData.names = [en, gu].map(words => {
+        const c = document.createElement('canvas'),
+            g = c.getContext('2d')
+        c.width = 512
+        c.height = Math.round((512 * height) / width)
+        const map = new THREE.CanvasTexture(c)
+        map.colorSpace = THREE.SRGBColorSpace
+        map.anisotropy = 4
+        const draw = () => {
+            g.fillStyle = '#6d1c12'
+            g.fillRect(0, 0, c.width, c.height)
+            g.strokeStyle = '#ffd877'
+            g.lineWidth = 10
+            g.strokeRect(9, 9, c.width - 18, c.height - 18)
+            let size = c.height * 0.62
+            const font = () => (g.font = `800 ${size}px "Baloo 2", "Noto Sans Gujarati", "Gujarati Sangam MN", sans-serif`)
+            font()
+            size *= Math.min(1, (c.width - 60) / g.measureText(words).width)
+            font()
+            g.fillStyle = '#fff6df'
+            g.textAlign = 'center'
+            g.textBaseline = 'middle'
+            g.fillText(words, c.width / 2, c.height * 0.54)
+            map.needsUpdate = true
+        }
+        draw()
+        // The site's lettering can arrive after the scene is built.
+        document.fonts?.load('800 40px "Baloo 2"', words).then(draw, () => {})
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map, toneMapped: false }))
+        plate.add(mesh)
+        return mesh
+    })
+    return plate
+}
+// A figure on a golden pedestal with the name underneath.
+function namedFigure(m, name, height, en, gu, width = 1.9) {
+    const group = new THREE.Group(),
+        k = new Kit()
+    k.add(m.gold, box(width, 0.62, 0.8), '#e8a93a', 0, 0.31, 0)
+    k.add(m.gold, box(width + 0.16, 0.08, 0.96), '#ffd877', 0, 0.62, 0)
+    k.add(m.gold, box(width + 0.16, 0.08, 0.96), '#ffd877', 0, 0.04, 0)
+    const figure = m.art.model(name, height)
+    figure.position.y = 0.66
+    const plate = namePlate(en, gu, width - 0.14, 0.46)
+    plate.position.set(0, 0.33, 0.42)
+    group.add(k.build(), figure, plate)
+    group.userData.names = plate.userData.names
+    return group
+}
+const speak = (figures, lang) => {
+    for (const figure of figures) figure.userData.names.forEach((mesh, i) => (mesh.visible = i === (lang ? 1 : 0)))
 }
 function archShape(w, h, half, top) {
     // outer wall with an arched doorway cut from below
@@ -501,8 +556,12 @@ export function createWay(m, pics) {
         flowers.position.set(0, 4.35, at(8.7) + 0.81)
         scene.add(flowers)
     } else scene.add(beads(ball(1, 10), m.gem, drapes))
-    // Two flower bearers frame the threshold, beyond the last columns.
-    if (maps['gopi-phool']) {
+    // Jay and Vijay guard the threshold, beyond the last columns.
+    const guards = []
+    if (maps.jay && maps.vijay) {
+        for (const [side, name, en, gu] of [[-1, 'jay', 'Jay', 'જય'], [1, 'vijay', 'Vijay', 'વિજય']])
+            guards.push(place(namedFigure(m, name, 3, en, gu), side * 3, 25.96, 1, -side * 0.32))
+    } else if (maps['gopi-phool']) {
         for (const side of [-1, 1])
             place(model('gopi-phool', 2.8, undefined, side > 0), side * 3, 25.96, 1, -side * 0.32)
     }
@@ -545,6 +604,7 @@ export function createWay(m, pics) {
             key.position.set(-11, 19, z + 5)
             key.target.position.set(0, 0, z - 11)
             water.uniforms.time.value = s.T * s.move
+            speak(guards, s.lang)
             scene.fog.density = mix(0.0125, 0.009, clamp(s.pz / 20))
             const near = clamp((s.pz - 20) / 6)
             const opening = ease(clamp((s.pz - 24.2) / 1.8))
@@ -1046,7 +1106,17 @@ export function createThrone(m, pics, photo) {
             scene.add(garland)
         }
     } else scene.add(beads(ball(1, 10), m.matte, strands))
-    for (const side of [-1, 1]) {
+    // Radhikaji and Lakshmiji stand on both sides of the throne: Bhaktachintamani 159.65.
+    const devis = []
+    for (const [side, art, en, gu] of [[-1, 'lakshmiji', 'Lakshmiji', 'લક્ષ્મીજી'], [1, 'radhikaji', 'Radhikaji', 'રાધિકાજી']]) {
+        if (m.art.maps[art]) {
+            const devi = namedFigure(m, art, 3.9, en, gu, 1.6)
+            devi.position.set(side * 4.2, 0.25, 1.85)
+            devi.rotation.y = -side * 0.16
+            scene.add(devi)
+            devis.push(devi)
+            continue
+        }
         const name = side < 0 ? 'gopi-phool' : 'gopi-manjira'
         const attendant = m.art.maps[name] ? m.art.model(name, 2.65) : devotee(m, '#d8327c', '#ffcf3d')
         attendant.position.set(side * 4.71, 0.25, 1.85)
@@ -1104,6 +1174,7 @@ export function createThrone(m, pics, photo) {
             welcome.visible = Boolean(s.welcoming && welcome.children.length)
             seatedMaharaj.visible = !welcome.visible
             sabha.update(s)
+            speak(devis, s.lang)
             const tan = Math.tan((camera.fov * Math.PI) / 360)
             const arrival = ease(s.arrival ?? 1)
             const wide = ease(s.wide)
@@ -1148,7 +1219,11 @@ export function createThrone(m, pics, photo) {
             thal.position.set(0, mix(2.9, 1.05, e), mix(9.4, 5.6, e))
             thal.scale.setScalar(mix(0.3, 1, e))
             thal.rotation.x = m.art.maps.thaal ? 0 : 0.24
-            this.rider.position.set(thal.visible || welcome.visible ? -3.8 : -2.9, 0.95 + Math.sin(s.T * 2) * 0.06 * s.move, 4.2)
+            // Low and a little inside, so the ride never hides a name beside the throne.
+            const tuck = devis.length && !thal.visible
+            // The thal fills the middle, so the ride steps away while it is offered.
+            this.rider.visible = !(devis.length && thal.visible)
+            this.rider.position.set(tuck ? -1.9 : thal.visible || welcome.visible ? -3.8 : -2.9, (tuck ? 0.4 : 0.95) + Math.sin(s.T * 2) * 0.06 * s.move, 4.2)
             this.rider.rotation.y = 1.2
             this.rider.scale.setScalar(0.85)
         },

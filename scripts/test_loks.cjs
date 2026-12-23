@@ -86,7 +86,7 @@ const ctx = vm.createContext({
     },
     requestAnimationFrame: fn => frames.push(fn), cancelAnimationFrame: () => { frames = [] }
 })
-const code = fs.readFileSync('games/lok-yatra/lok.js', 'utf8'), load = "import('./world.js?v=180')"
+const code = fs.readFileSync('games/lok-yatra/lok.js', 'utf8'), load = "import('./world.js?v=181')"
 assert(code.includes(load))
 vm.runInContext(fs.readFileSync('games/menu.js', 'utf8'), ctx)
 vm.runInContext(fs.readFileSync('games/nitya-seva/aarti.js', 'utf8'), ctx)
@@ -455,7 +455,7 @@ async function play() {
     const offline = fs.readFileSync('sw.js', 'utf8'), shell = fs.readFileSync('index.html', 'utf8')
     for (const f of ['lok.js', 'lok.css', 'art.js', 'world.js', 'kit.js', 'space.js', 'dham.js', 'beyond.js', 'earth.webp', 'cover.webp']) assert(offline.includes(`'games/lok-yatra/${f}'`) && fs.existsSync('games/lok-yatra/' + f))
     const artwork = fs.readdirSync('games/lok-yatra/art').filter(name => name.endsWith('.webp'))
-    for (const name of ['welcome', 'aarti', 'thaal', 'rose-red', 'rose-pink', 'rose-blush', 'mukta-front', 'mukta-turn', 'mukta-side', 'mukta', 'prayer', 'child', 'back', 'golok', 'carriage', 'spokes', 'maha-vishnu', 'bhuma-purush', 'sudarshan', 'horse', 'harikrishna', 'gold-wall', 'jewel-floor', 'gajra', 'sunburst', 'gopi-matki', 'gopi-kalash', 'gopi-manjira', 'gopi-phool']) assert(artwork.includes(name + '.webp'))
+    for (const name of ['welcome', 'aarti', 'thaal', 'rose-red', 'rose-pink', 'rose-blush', 'mukta-front', 'mukta-turn', 'mukta-side', 'mukta', 'prayer', 'child', 'back', 'golok', 'carriage', 'spokes', 'maha-vishnu', 'bhuma-purush', 'sudarshan', 'horse', 'harikrishna', 'gold-wall', 'jewel-floor', 'gajra', 'sunburst', 'gopi-matki', 'gopi-kalash', 'gopi-manjira', 'gopi-phool', 'jay', 'vijay', 'lakshmiji', 'radhikaji']) assert(artwork.includes(name + '.webp'))
     for (const name of artwork) {
         const path = 'games/lok-yatra/art/' + name
         assert(offline.includes("'" + path + "'"), path + ' missing from offline cache')

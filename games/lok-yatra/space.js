@@ -1,6 +1,6 @@
 // Deep space for Akshar Udaan: Milky Way, stars, sun and a photographic Earth.
 import * as THREE from '../../lib/three.module.min.js'
-import { TAU, random, glow } from './kit.js?v=180'
+import { TAU, random, glow } from './kit.js?v=181'
 
 const NOISE = `
 float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
