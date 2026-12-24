@@ -22,7 +22,8 @@ const AdminDashboard = (() => {
         gita: 'Bhagavad Gita',
         vachanamrut: 'Vachanamrut',
         bhagavatam: 'Bhagavatam',
-        settings: 'Settings'
+        settings: 'Settings',
+        buddy: 'Satsang Buddy'
     }
 
     let range = 7 // 1 | 7 | 30

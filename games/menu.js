@@ -16,7 +16,7 @@ function activitySection(id) {
 
 function gameCards(carousel = false, section = 'play') {
     const play = svg('<path fill="currentColor" d="M7 4l12 8-12 8z"/>')
-    return gameList().filter(([id]) => activitySection(id) === section).map(([id, icon, title, desc]) => {
+    const cards = gameList().filter(([id]) => activitySection(id) === section).map(([id, icon, title, desc]) => {
         const featured = section === 'nitya-kram'
         const picture = id === 'puja' ? '<div class="np-portrait" aria-hidden="true"></div>' :
             id === 'shangar' ? '<img loading="lazy" src="games/shangar/preview.webp" width="360" height="440" alt="">' :
@@ -26,6 +26,9 @@ function gameCards(carousel = false, section = 'play') {
             <div><h3>${title}</h3>${featured || !carousel ? '<p>'+desc+'</p>' : ''}${action}</div>
             ${featured ? '' : carousel ? play : nextIcon}</a>`
     }).join('')
+    if (section !== 'nitya-kram') return cards
+    return cards + `<a class="game-kirtans kram-card kram-kirtan" href="#kirtans"><img class="kram-sticker" loading="lazy" src="study/kirtans.webp" width="320" height="320" alt="">
+        <div><h3>${t('Kirtans', 'કીર્તન')}</h3><p>${t('Sing daily aarti, chesta, shayan & nitya padas.', 'રોજની આરતી, ચેષ્ટા, શયન અને નિત્ય પદ ગાઈએ.')}</p><span class="play-now">${play}${t('Sing kirtan', 'કીર્તન ગાઈએ')}</span></div></a>`
 }
 
 function gameMenu(game) {

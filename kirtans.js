@@ -1,6 +1,7 @@
 /* Kirtans for Kids reader. Data comes from Katha-Mantavya (kirtans/*.json). */
 const KirtanReader = (() => {
     const files = {}
+    const explains = {}
     let searchTimer = null
     const FAV_KEY = 'kirtan-favs'
     const LAST_KEY = 'kirtan-last'
@@ -38,6 +39,35 @@ const KirtanReader = (() => {
     const itemWriter = it => (lang ? (it.writer_gu || it.writer_en) : (it.writer_en || it.writer_gu)) || ''
     const itemRaag = it => (lang ? (it.raag_gu || it.raag_en) : (it.raag_en || it.raag_gu)) || ''
     const itemCat = it => (lang ? (it.category_gu || it.category_en) : (it.category_en || it.category_gu)) || ''
+
+    const DAILY_IDS = new Set(DAILY.map(d => d.id))
+    function loadExplain(colId) {
+        const key = DAILY_IDS.has(colId) ? 'daily' : colId
+        return explains[key] ??= fetch('kirtans/explain/' + key + '.json').then(r => {
+            if (!r.ok) return {}
+            return r.json()
+        }).catch(() => ({}))
+    }
+    function renderExplainCard(ex, exLang) {
+        const isGu = exLang === 'gu'
+        const meaning = isGu ? (ex.m_gu || ex.m_en) : (ex.m_en || ex.m_gu)
+        const verses = isGu ? (ex.v_gu || ex.v_en || []) : (ex.v_en || ex.v_gu || [])
+        const lesson = isGu ? (ex.l_gu || ex.l_en) : (ex.l_en || ex.l_gu)
+        const words = isGu ? (ex.w_gu || ex.w_en || []) : (ex.w_en || ex.w_gu || [])
+        return `<div class="kn-explain-box">
+            <div class="kn-explain-head">
+                <div class="kn-explain-title">${sparkIcon}<strong>${isGu ? 'સરળ સમજૂતી' : 'Simple Meaning'}</strong></div>
+                <div class="kn-explain-lang" role="group" aria-label="${t('Explanation language', 'સમજૂતીની ભાષા')}">
+                    <button type="button" data-ex-lang="en" class="${!isGu ? 'on' : ''}">En</button>
+                    <button type="button" data-ex-lang="gu" class="${isGu ? 'on' : ''}">ગુજ</button>
+                </div>
+            </div>
+            <p class="kn-explain-text">${esc(meaning)}</p>
+            ${verses.length ? `<div class="kn-explain-verses"><small>${isGu ? 'પંક્તિ મુજબ સમજ' : 'Verse by verse'}</small><ul>${verses.map(v => `<li>${esc(v)}</li>`).join('')}</ul></div>` : ''}
+            ${lesson ? `<div class="kn-explain-lesson"><small>${isGu ? 'આજની શીખ' : 'For me today'}</small><p>${esc(lesson)}</p></div>` : ''}
+            ${words.length ? `<div class="kn-explain-words">${words.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}
+        </div>`
+    }
 
     const loadJson = file => files[file] ??= fetch('kirtans/' + file).then(r => {
         if (!r.ok) throw new Error(file + ' ' + r.status)
@@ -462,6 +492,12 @@ const KirtanReader = (() => {
                         <button type="button" class="kn-tool-btn kn-fav-read" id="kn-fav-read" aria-label="${fav ? t('Remove favorite', 'મનપસંદમાંથી કાઢો') : t('Save favorite', 'મનપસંદમાં ઉમેરો')}" aria-pressed="${fav}">${starSvg(fav)}</button>
                     </div>
                 </div>
+                <div class="kn-explain-wrap" id="kn-explain-wrap" hidden>
+                    <button type="button" class="kn-explain-btn" id="kn-explain-btn" aria-expanded="false">
+                        ${sparkIcon}<span>${t('Explain simply', 'સરળ સમજૂતી')}</span>
+                    </button>
+                    <div id="kn-explain-panel" hidden></div>
+                </div>
                 <div class="kn-lyrics" id="kn-lyrics">${renderLyrics(it, script)}</div>
                 <div class="kn-pager">
                     ${prev ? `<a class="nav-pill" href="#kirtans/${esc(col.id)}/${esc(prev.id)}">${prevIcon}<span>${t('Previous', 'પાછળ')}</span></a>` : '<span></span>'}
@@ -492,6 +528,38 @@ const KirtanReader = (() => {
             favBtn.setAttribute('aria-pressed', now)
             favBtn.innerHTML = starSvg(now)
         }
+        const explainWrap = $('#kn-explain-wrap')
+        const explainBtn = $('#kn-explain-btn')
+        const explainPanel = $('#kn-explain-panel')
+        let exLang = script === 'gu' ? 'gu' : script === 'en' ? 'en' : (lang ? 'gu' : 'en')
+        let currentEx = null
+        function drawExplain() {
+            if (!currentEx) return
+            explainPanel.innerHTML = renderExplainCard(currentEx, exLang)
+            explainPanel.querySelectorAll('[data-ex-lang]').forEach(b => {
+                b.onclick = () => { exLang = b.dataset.exLang; drawExplain() }
+            })
+        }
+        main.querySelectorAll('[data-script]').forEach(btn => {
+            const orig = btn.onclick
+            btn.onclick = () => {
+                orig()
+                if (script === 'gu' || script === 'en') { exLang = script; drawExplain() }
+            }
+        })
+        loadExplain(col.id).then(map => {
+            const ex = map && map[it.id]
+            if (!ex || !document.body.contains(explainWrap)) return
+            currentEx = ex
+            explainWrap.hidden = false
+            drawExplain()
+            explainBtn.onclick = () => {
+                const open = explainPanel.hidden
+                explainPanel.hidden = !open
+                explainBtn.setAttribute('aria-expanded', String(open))
+                explainBtn.classList.toggle('on', open)
+            }
+        })
 
         bindSwipe(dir => {
             const target = dir > 0 ? next : prev

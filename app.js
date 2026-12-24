@@ -561,6 +561,11 @@ function render() {
         location.replace(quizHubLink(quiz))
         return
     }
+    if (view === 'buddy') {
+        location.replace('#home')
+        setTimeout(() => SatsangBuddy.open(), 0)
+        return
+    }
     if (!waiting && (![...gameList().map(([id]) => id), 'library', 'quiz', 'home', 'nitya-kram', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read', 'gita', 'vach', 'bhag', 'kirtans', 'settings', 'admin'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && id !== 'vach' && id !== 'gita' && id !== 'bhag' && !quiz))) view = 'home'
     const isQuizPlay = view === 'quiz' && !!quiz
     const kirtanRead = view === 'kirtans' && id && sub && id !== 'favorites'
@@ -579,7 +584,7 @@ function render() {
         document.body.style.removeProperty('--topic-bg')
     }
     setSubnav(null)
-    setupNav(view); renderSliderDock(waiting ? '' : view, k, gitaVerse); syncStickyOffset(); const main = $('main')
+    setupNav(view); if (typeof SatsangBuddy !== 'undefined') SatsangBuddy.ensureFab(); renderSliderDock(waiting ? '' : view, k, gitaVerse); syncStickyOffset(); const main = $('main')
     if (waiting) {
         activeQuiz = null
         main.innerHTML = `<p class="book-wait" role="status">${bookFailed ?
@@ -953,22 +958,76 @@ window.addEventListener('beforeinstallprompt', e => {
     installEvent = e
 })
 window.addEventListener('appinstalled', () => { $('#install')?.remove(); installEvent = null })
-function setupNav(view) {
-    const nav = $('nav')
+function closeNavPopover() {
+    $('#nav-popover')?.remove()
+    document.querySelectorAll('.nav-more-btn').forEach(b => b.setAttribute('aria-expanded', 'false'))
+}
+function toggleNavPopover(trigger, kind) {
+    const existing = $('#nav-popover')
+    if (existing) {
+        const same = existing.dataset.kind === kind
+        closeNavPopover()
+        if (same) return
+    }
     const musicIcon = svg('<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>')
-    const tabs = [
-        ['home', home, t('Home', 'હોમ')],
-        ['nitya-kram', sunrise, kramTitle()],
-        ['read', book, t('Study', 'અભ્યાસ')],
-        ['kirtans', musicIcon, t('Kirtans', 'કીર્તન')],
-        ['play', gamepadIcon, playTitle()],
-        ['watch', mediaIcon, t('Watch', 'નિહાળીએ')]
-    ]
+    const items = kind === 'niyam'
+        ? [
+            ['#shangar/abhishek', sparkIcon, t('Shangar', 'શણગાર')],
+            ['#puja', sunrise, t('Puja', 'પૂજા')],
+            ['#kirtans', musicIcon, t('Kirtans', 'કીર્તન')]
+        ]
+        : [
+            ['#play', gamepadIcon, t('Games', 'રમતો')],
+            ['#watch', mediaIcon, t('Watch', 'નિહાળીએ')]
+        ]
+    const pop = document.createElement('div')
+    pop.id = 'nav-popover'
+    pop.dataset.kind = kind
+    pop.className = 'nav-popover'
+    pop.innerHTML = `<div class="nav-pop-backdrop"></div><div class="nav-pop-menu pop-count-${items.length}" role="menu">${items.map(([href, icon, label], idx) =>
+        `<a role="menuitem" class="nav-pop-item nav-pop-${idx}" href="${href}"><span class="nav-pop-circle">${icon}</span><b>${label}</b></a>`
+    ).join('')}</div>`
+    pop.querySelector('.nav-pop-backdrop').onclick = closeNavPopover
+    pop.querySelectorAll('a').forEach(a => a.onclick = closeNavPopover)
+    document.body.append(pop)
+    trigger.setAttribute('aria-expanded', 'true')
+    const r = trigger.getBoundingClientRect()
+    const menu = pop.querySelector('.nav-pop-menu')
+    if (matchMedia('(min-width:1061px)').matches) {
+        menu.style.left = Math.max(12, Math.min(window.innerWidth - 220, r.left)) + 'px'
+        menu.style.top = (r.bottom + 8) + 'px'
+    } else if (kind === 'play') {
+        const cx = r.left + r.width / 2
+        const clamped = Math.max(96, Math.min(window.innerWidth - 96, cx))
+        menu.style.left = clamped + 'px'
+    }
+}
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('#nav-popover')) closeNavPopover()
+})
+function setupNav(view) {
+    closeNavPopover()
+    const nav = $('nav')
     const section = gameList().some(([id]) => id === view) ? activitySection(view) : ['library', 'quiz', 'shikshapatri', 'topic', 'all', 'gita', 'vach', 'bhag'].includes(view) ? 'read' : view
-    nav.innerHTML = tabs.map(([route, icon, name]) => {
+    const niyamActive = ['nitya-kram', 'shangar', 'puja', 'kirtans'].includes(view)
+    const playActive = ['play', 'watch'].includes(section)
+    const link = (route, icon, name) => {
         const active = section === route
         return '<a href="#' + route + '" ' + (active ? 'class="active" aria-current="page"' : '') + '>' + icon + '<span>' + name + '</span></a>'
-    }).join('')
+    }
+    nav.innerHTML =
+        link('home', home, t('Home', 'હોમ')) +
+        '<button type="button" class="nav-more-btn' + (playActive ? ' active' : '') + '" data-pop="play" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-popover">' +
+        gamepadIcon + '<span>' + playTitle() + '</span></button>' +
+        '<button type="button" class="nav-more-btn' + (niyamActive ? ' active' : '') + '" data-pop="niyam" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-popover">' +
+        sunrise + '<span>' + kramTitle() + '</span></button>' +
+        link('read', book, t('Study', 'અભ્યાસ'))
+    nav.querySelectorAll('.nav-more-btn').forEach(btn => {
+        btn.onclick = e => {
+            e.stopPropagation()
+            toggleNavPopover(e.currentTarget, btn.dataset.pop)
+        }
+    })
 }
 
 if (typeof CloudSync !== 'undefined') {

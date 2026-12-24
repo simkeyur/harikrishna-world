@@ -643,7 +643,7 @@ const AppAnalytics = (() => {
         home: 'home', 'nitya-kram': 'nitya_kram', library: 'study', play: 'play', watch: 'watch',
         kirtans: 'kirtans', quiz: 'quiz', shikshapatri: 'shikshapatri', all: 'shikshapatri',
         topic: 'shikshapatri', read: 'shikshapatri', gita: 'gita', vach: 'vachanamrut',
-        bhag: 'bhagavatam', settings: 'settings'
+        bhag: 'bhagavatam', settings: 'settings', buddy: 'buddy'
     }
     const COOLDOWN_MS = 5 * 60 * 1000
     const FLUSH_MS = 30000
