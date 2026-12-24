@@ -1,7 +1,10 @@
 /* Akshar Udaan: one full-screen canvas with a card of words over it. The scene keeps its own colours in dark mode. */
 .lok {
+ --top: #04050d;
  position: fixed;
  inset: 0;
+ height: 100vh;
+ height: 100dvh; /* behind the clock, inset alone stops short on iPhone */
  z-index: 100;
  overflow: hidden;
  background: #04050d;
@@ -13,6 +16,15 @@
   ui-rounded,
   system-ui,
   sans-serif;
+}
+/* Keeps the phone's clock readable when the sun is behind it */
+.lok::after {
+ content: "";
+ position: absolute;
+ inset: 0 0 auto;
+ height: calc(env(safe-area-inset-top) * 1.3);
+ background: linear-gradient(#04050dd9 45%, transparent);
+ pointer-events: none;
 }
 body[data-view="loks"] {
  overflow: hidden;

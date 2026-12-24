@@ -1,4 +1,5 @@
-/* Bhagavad Gita reader. Data comes from gitagyan.in (gita/chapters.json and gita/N.json). */
+/* Bhagavad Gita reader. Data comes from gitagyan.in (gita/chapters.json and gita/N.json).
+ * Our own simple retelling of each verse (kids_en, kids_gu) comes first; see scripts/gita_kids/. */
 const GitaReader = (() => {
     const colors = ['#fff1d6', '#e8f4ea', '#e9f0fc', '#f4ebfc', '#ffe8ee', '#e3f5f1']
     const files = {}
@@ -70,7 +71,7 @@ const GitaReader = (() => {
             (lang ? '' : '<p class="gita-sa" lang="sa">' + esc(ch.sa) + '</p>') +
             '</div></div><p class="gita-summary">' + esc(lang ? ch.sum_gu || ch.sum_hi : ch.sum_en).replace(/\n+/g, '<br><br>') + '</p>' +
             '<div class="gita-actions"><a class="cta" href="#gita/' + c + '/' + (resume ? l[1] : 1) + '">' + book + (resume ? t('Continue at ', 'આગળ વાંચો ') + verseLabel(c, l[1]) : t('Start Reading', 'વાંચવાનું શરૂ કરીએ')) + '</a>' + chapterQuiz(c) + '</div></section>' +
-            '<div class="rows gita-rows">' + rows.map(r => '<a class="row" href="#gita/' + c + '/' + r.v + '"><span class="gita-badge">' + n(r.v) + '</span><div><b>' + verseLabel(c, r.v) + '</b><span class="gita-line">' + esc(lang ? r.gu : r.en) + '</span></div></a>').join('') + '</div>'
+            '<div class="rows gita-rows">' + rows.map(r => '<a class="row" href="#gita/' + c + '/' + r.v + '"><span class="gita-badge">' + n(r.v) + '</span><div><b>' + verseLabel(c, r.v) + '</b><span class="gita-line">' + esc(lang ? r.kids_gu : r.kids_en) + '</span></div></a>').join('') + '</div>'
     }
 
     function versePage(main, c, v, r) {
@@ -83,6 +84,7 @@ const GitaReader = (() => {
             '<article class="page gita-page">' + chapterArt(c, 'reader-backdrop') +
             '<div class="shloka-sa"><pre lang="sa"></pre></div>' +
             '<p class="gita-trans"></p>' +
+            '<div class="orig-trans"><small>' + t('Original translation', 'મૂળ ભાષાંતર') + '</small><p class="gita-orig"></p></div>' +
             '<div class="orig-trans"><small>' + t('Explanation', 'સમજૂતી') + '</small><p class="gita-meaning"></p></div>' +
             (details ? '<div class="reader-extras">' +
                 (r.tr ? '<details class="gita-words"><summary>' + t('Pronunciation (transliteration)', 'ઉચ્ચારણ') + '</summary><p class="gita-translit" lang="sa-Latn"></p></details>' : '') +
@@ -90,7 +92,8 @@ const GitaReader = (() => {
             '</div>' : '') +
             '<div class="reader-foot">' + chapterQuiz(c) + '</div></article></div>'
         $('pre').textContent = r.sa
-        $('.gita-trans').textContent = lang ? r.gu : r.en
+        $('.gita-trans').textContent = lang ? r.kids_gu : r.kids_en
+        $('.gita-orig').textContent = lang ? r.gu : r.en
         $('.gita-meaning').textContent = lang ? r.gu_m : r.en_m
         if ($('.gita-translit')) $('.gita-translit').textContent = r.tr
         if ($('.gita-word-text')) $('.gita-word-text').textContent = r.w

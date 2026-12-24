@@ -1,5 +1,30 @@
 // The thali moves independently of the still portrait, keeping the deep upright.
 const SevaAarti=(()=>{
+    // Tall phones have room above and below the 9:16 picture. Carry its edge colours on to fill that, whichever background
+    // was chosen. The canvas is tiny on purpose: scaled up it is already soft, and iOS darkens the edges of a CSS blur.
+    // Wide screens keep the plain dark surround.
+    function melt(dialog,picture){
+        let back=dialog.querySelector('.sh-melt')
+        if(innerHeight/innerWidth<=16/9){
+            back?.remove()
+            dialog.style.removeProperty('--top')
+            return
+        }
+        if(!back){
+            back=document.createElement('canvas')
+            back.className='sh-melt'
+            back.ariaHidden='true'
+            dialog.append(back)
+        }
+        const W=picture.width,H=picture.height,w=back.width=27,h=back.height=Math.round(w*innerHeight/innerWidth)
+        const ctx=back.getContext('2d')
+        ctx.imageSmoothingQuality='high'
+        ctx.drawImage(picture,0,0,W,H*.025,0,0,w,h/2)
+        ctx.drawImage(picture,0,H*.975,W,H*.025,0,h/2,w,h/2)
+        ctx.drawImage(picture,0,(h-48)/2,w,48)
+        const [r,g,b]=ctx.getImageData(w>>1,0,1,1).data
+        dialog.style.setProperty('--top',`rgb(${r},${g},${b})`)
+    }
     function markup(live=false){
         return `<dialog class="sh-aarti" aria-label="${t('Aarti','આરતી')}">
           <div class="aarti-stage">
@@ -97,7 +122,11 @@ const SevaAarti=(()=>{
         close.onclick=()=>dialog.close()
         function open(){
             const token=++session
-            paint?.(dialog.querySelector('canvas'))
+            if(paint){
+                const picture=dialog.querySelector('canvas')
+                paint(picture)
+                melt(dialog,picture)
+            }
             status.textContent=''
             dialog.showModal()
             active=true
@@ -118,5 +147,5 @@ const SevaAarti=(()=>{
             stop()
         }
     }
-    return {markup,bind}
+    return {markup,bind,melt}
 })()

@@ -22,7 +22,7 @@ button.japa-open:hover img{filter:brightness(1.08)}
  .header-tools .lang button{font-size:.84rem;padding-inline:6px}
 }
 body:has(.japa[open]){overflow:hidden}
-dialog.japa{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0}
+dialog.japa{--top:#3f0a10;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0}
 
 /* Maharaj above, melting into the mala that hangs below within reach of a thumb */
 .japa-screen{
@@ -39,12 +39,17 @@ html[data-theme=dark] .japa-screen{--base:#2b140c}
 .japa-murti{grid-area:1/1/3/2;position:relative;z-index:-1;margin:-6px -14px clamp(-96px,-10dvh,-56px);animation:japa-arrive .5s ease-out both}
 .japa-murti:before{
  content:"";position:absolute;inset:-40px -40px 0;background:url(japa-murti.webp) 50% 20%/cover;
- filter:blur(34px);opacity:.75;mask:linear-gradient(#000 45%,transparent 92%) no-repeat
+ filter:blur(34px);opacity:.75;mask:linear-gradient(#000 45%,transparent 92%) no-repeat;z-index:-2
+}
+/* The picture's own maroon, carried up behind the phone's clock. The picture stays lower so nothing covers the turban. */
+.japa-murti:after{
+ content:"";position:absolute;z-index:-1;inset:calc(-6px - env(safe-area-inset-top)) 0 auto;height:calc(96px + env(safe-area-inset-top));
+ background:linear-gradient(#3f0a10 calc(100% - 84px),transparent)
 }
 .japa-murti img{
  position:absolute;inset:0;margin:auto;height:100%;width:auto;max-width:none;aspect-ratio:735/1020;object-fit:cover;object-position:center top;
  left:50%;right:auto;transform:translateX(-50%);
- mask-image:linear-gradient(#000 75%,transparent 100%),linear-gradient(90deg,transparent,#000 13% 87%,transparent);
+ mask-image:linear-gradient(transparent,#000 7% 75%,transparent 100%),linear-gradient(90deg,transparent,#000 13% 87%,transparent);
  mask-repeat:no-repeat;mask-composite:intersect;-webkit-mask-composite:source-in
 }
 html[data-theme=dark] .japa-murti:before{opacity:.4}
@@ -118,6 +123,7 @@ html[data-theme=dark] .japa-murti:before{opacity:.4}
  .japa-screen{grid-template:auto minmax(0,1fr) auto/44% minmax(0,1fr)}
  .japa .np-bar{grid-area:1/1/2/3}
  .japa-murti{grid-area:1/1/4/2;margin:-6px 0 -14px -14px}
+ .japa-murti:after{display:none}
  .japa-murti:before{right:-12%;mask-image:linear-gradient(90deg,#000 55%,transparent 97%)}
  .japa-murti img{mask-image:linear-gradient(#000 80%,transparent 100%),linear-gradient(90deg,transparent,#000 13% 87%,transparent)}
  .japa .japa-mala{grid-area:1/2/3/3;width:100%;margin:0}

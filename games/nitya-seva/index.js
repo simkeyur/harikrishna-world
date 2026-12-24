@@ -159,6 +159,7 @@ const NityaSeva = (() => {
         const controls=dialog.querySelector('div')
         const openDarshan=()=>{
             compose(portrait,look)
+            SevaAarti.melt(dialog,portrait)
             controls.hidden=false
             dialog.showModal()
         }

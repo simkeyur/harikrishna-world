@@ -1,7 +1,7 @@
 /* Optional Google Sign-In & Cloud Sync (Firebase Auth + Firestore).
  * Offline-first: Firebase SDK is only loaded when the user signs in or has an active session. */
 
-// Combines two copies of the Bal Ghanshyam chat (see buddy.js): every question from both, oldest first,
+// Combines two copies of the Saarthi AI chat (see saarthiAI.js): every question from both, oldest first,
 // without anything asked before the chat was last cleared on either device.
 function mergeBuddyChat(a, b) {
     const time = v => Number.isFinite(v) && v > 0 ? v : 0
@@ -36,7 +36,7 @@ const CloudSync = (() => {
     const META_DIRTY_PREFS = 'sp-sync-dirty-prefs'
     const META_DIRTY_QUIZ = 'sp-sync-dirty-quiz'
     const META_REDIRECT = 'sp-sync-redirect'
-    // The Bal Ghanshyam chat leaves this device only after someone turns it on in Settings. Each device and
+    // The Saarthi AI chat leaves this device only after someone turns it on in Settings. Each device and
     // each account is asked separately, so both of these hold the uid of the account that chose.
     const META_CHAT = 'sp-sync-chat'
     const META_CHAT_DROP = 'sp-sync-chat-drop' // turned off again: the cloud copy still has to be deleted
@@ -150,7 +150,7 @@ const CloudSync = (() => {
         if (localVal === undefined) return { val: remoteVal, ts: remoteTs }
         if (remoteVal === undefined) return { val: localVal, ts: localTs }
 
-        // Bal Ghanshyam chat: questions from both devices
+        // Saarthi AI chat: questions from both devices
         if (k === 'buddy-chat') {
             return { val: mergeBuddyChat(localVal, remoteVal), ts: Math.max(localTs, remoteTs) }
         }

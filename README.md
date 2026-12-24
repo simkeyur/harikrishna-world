@@ -59,7 +59,7 @@ Artwork stays in `games/shangar/`. In `games/nitya-seva/`, `catalog.js` defines 
 
 Open Read > Bhagavad Gita (`#gita`). Every chapter has a page at `#gita/N` and every shloka at `#gita/N/V`. Each shloka shows the Sanskrit text, the transliteration and word meanings in English, plus the translation and explanation in English or Gujarati. Gujarati chapter summaries live in `scripts/gita_summaries_gu.json`. The slider dock, swipe and arrow keys move between shlokas, continuing into the next or previous chapter. The last shloka read is saved locally.
 
-The content is from gitagyan.in. `gita/chapters.json` and `gita/1.json`–`gita/18.json` are built by `scripts/build_gita.py` from the gitagyan site repo's `www/assets` folder. The service worker caches the Gita data for offline reading.
+The content is from gitagyan.in. `gita/chapters.json` and `gita/1.json`–`gita/18.json` are built by `scripts/build_gita.py` from the gitagyan site repo's `www/assets` folder. The simple retelling of every verse is ours: it lives in `scripts/gita_kids/`, is checked by `scripts/check_gita_kids.py`, and `scripts/add_gita_kids.py` puts it into `gita/N.json`. The service worker caches the Gita data for offline reading.
 
 ## Vachanamrut for Kids
 

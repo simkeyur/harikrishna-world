@@ -1,7 +1,9 @@
-/* Bal Ghanshyam — Full-screen floating chat assistant (like Japa Mala). Named SatsangBuddy in code.
+/* Saarthi AI — Full-screen floating chat assistant (like Japa Mala). No text is generated: it finds approved
+ * text in three scriptures, the Bhagavad Gita, the Shikshapatri and the Vachanamrut.
+ * CSS classes, saved chats and the #buddy link keep the chat's first name, so nobody loses their chat.
  * The voice sits beside Maharaj and never speaks as Him: see context/ai-guidelines.md, section 5.
  * Answers are found on the device. The chat stays there too, unless cloud memory is turned on in Settings. Faithful to Mul Swaminarayan Sampraday. */
-const SatsangBuddy = (() => {
+const SaarthiAI = (() => {
     const TRANSFORMERS_CDN = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1'
     const MODEL_ID = 'Xenova/all-MiniLM-L6-v2'
     const VEC_IDB = 'hw-buddy-vec-v1'
@@ -113,14 +115,221 @@ const SatsangBuddy = (() => {
             href: '#kirtans/aarti/pk_1_154',
             link_en: 'Open Aarti & Simple Meaning',
             link_gu: 'આરતી અને સરળ સમજૂતી'
+        },
+        {
+            id: 'qa_remember',
+            type: 'qa',
+            title_en: 'How can I remember Bhagwan all day?',
+            title_gu: 'આખો દિવસ ભગવાનને કેવી રીતે યાદ કરવા?',
+            text_en: 'Start when you wake up: think of Maharaj first (Shikshapatri 49). Offer your food to Him before you eat (58), and sing His kirtans in the evening (63). In Vachanamrut Gadhada I-3, Maharaj tells us to keep remembering Bhagwan’s wonderful leelas. You can also softly say "Swaminarayan" while you walk, play or get ready.',
+            text_gu: 'સવારે ઊઠીને સૌથી પહેલાં મહારાજને યાદ કરીએ (શિક્ષાપત્રી ૪૯). જમતાં પહેલાં ભગવાનને થાળ ધરાવીએ (૫૮) અને સાંજે કીર્તન ગાઈએ (૬૩). વચનામૃત ગઢડા પ્રથમ ૩માં મહારાજ ભગવાનની લીલાઓ યાદ રાખવાનું શીખવે છે. ચાલતાં, રમતાં કે તૈયાર થતાં ધીમેથી "સ્વામિનારાયણ" પણ બોલી શકાય.',
+            tags: '',
+            href: '#vach/2/3',
+            link_en: 'Read Gadhada I-3',
+            link_gu: 'ગઢડા પ્રથમ ૩ વાંચો'
+        },
+        {
+            id: 'qa_pray',
+            type: 'qa',
+            title_en: 'How do I pray to Bhagwan?',
+            title_gu: 'ભગવાનને પ્રાર્થના કેવી રીતે કરવી?',
+            text_en: 'Sit quietly, fold your hands and look lovingly at Maharaj’s murti. Bow down, chant His name, thank Him, and tell Him what is in your heart. The Shikshapatri teaches us to do this every morning (54), and says we can sing kirtans in a language we love (57).',
+            text_gu: 'શાંતિથી બેસી, હાથ જોડીને મહારાજની મૂર્તિને પ્રેમથી નિહાળીએ. નમન કરીએ, તેમનું નામ લઈએ, આભાર માનીએ અને મનની વાત કહીએ. શિક્ષાપત્રી રોજ સવારે આમ કરવાનું શીખવે છે (૫૪) અને પોતાની ભાષામાં કીર્તન ગાવાનું પણ કહે છે (૫૭).',
+            tags: '',
+            href: '#puja',
+            link_en: 'Open Nitya Puja',
+            link_gu: 'નિત્ય પૂજા ખોલો'
+        },
+        {
+            id: 'qa_mala',
+            type: 'qa',
+            title_en: 'What is a mala, and how do I use it?',
+            title_gu: 'માળા શું છે અને કેવી રીતે ફેરવવી?',
+            text_en: 'A mala is a string of beads that helps us chant Bhagwan’s name. Say "Swaminarayan" once for each bead and think of Maharaj’s murti as you go. In Nitya Puja, devotees chant five, seven or more malas. If you are just starting, do one with love and full attention.',
+            text_gu: 'માળા મણકાની હોય છે અને ભગવાનનું નામ લેવામાં મદદ કરે છે. દરેક મણકે એક વાર "સ્વામિનારાયણ" બોલીએ અને મહારાજની મૂર્તિને યાદ કરીએ. નિત્ય પૂજામાં ભક્તો પાંચ, સાત કે વધુ માળા ફેરવે છે. શરૂઆત કરતા હો તો પ્રેમથી અને ધ્યાનથી એક માળા કરો.',
+            tags: '',
+            href: '#puja',
+            link_en: 'Open Nitya Puja',
+            link_gu: 'નિત્ય પૂજા ખોલો'
+        },
+        {
+            id: 'qa_mandir',
+            type: 'qa',
+            title_en: 'Why do we go to the mandir?',
+            title_gu: 'આપણે મંદિરે કેમ જઈએ છીએ?',
+            text_en: 'A mandir is Bhagwan’s home, where we have darshan of His murti. The Shikshapatri asks us to visit in the evening and sing His name together (63), to bow whenever we pass a mandir (23), and to bring a small gift of love, like a flower or fruit (37).',
+            text_gu: 'મંદિર ભગવાનનું ઘર છે, જ્યાં આપણે તેમની મૂર્તિનાં દર્શન કરીએ છીએ. શિક્ષાપત્રી સાંજે મંદિરે જઈ સાથે મળીને ભગવાનનાં નામ અને કીર્તન ગાવાનું (૬૩), રસ્તામાં મંદિર આવે ત્યારે નમન કરવાનું (૨૩) અને ફૂલ કે ફળ જેવી પ્રેમભેટ લઈ જવાનું (૩૭) શીખવે છે.',
+            tags: '',
+            href: '#read/63',
+            link_en: 'Read Shloka 63',
+            link_gu: 'શ્લોક ૬૩ વાંચો'
+        },
+        {
+            id: 'qa_parents',
+            type: 'qa',
+            title_en: 'Why should I respect my parents and elders?',
+            title_gu: 'માતા-પિતા અને વડીલોનો આદર કેમ કરવો?',
+            text_en: 'Our parents and elders care for us every day. The Shikshapatri teaches us to care lovingly for our mother, father and teacher all our life (139), and to stand up, greet elders and speak warmly to them (69). Even a small thing helps, like bringing water to a grandparent. If a grown-up ever hurts you or asks for something that feels wrong, tell another grown-up you trust.',
+            text_gu: 'માતા-પિતા અને વડીલો રોજ આપણી સંભાળ રાખે છે. શિક્ષાપત્રી માતા, પિતા અને ગુરુની જીવનભર પ્રેમથી સેવા કરવાનું (૧૩૯) અને વડીલ આવે ત્યારે ઊભા થઈ આદરથી બોલવાનું (૬૯) શીખવે છે. દાદા-દાદીને પાણી આપવા જેવી નાની મદદ પણ સેવા છે. કોઈ મોટી વ્યક્તિ ઈજા કરે કે ખોટું લાગે એવું કરવા કહે, તો બીજા વિશ્વાસુ વડીલને કહો.',
+            tags: '',
+            href: '#read/69',
+            link_en: 'Read Shloka 69',
+            link_gu: 'શ્લોક ૬૯ વાંચો'
+        },
+        {
+            id: 'qa_ghanshyam',
+            type: 'qa',
+            title_en: 'Who is Ghanshyam Maharaj?',
+            title_gu: 'ઘનશ્યામ મહારાજ કોણ છે?',
+            text_en: 'Ghanshyam is the loving childhood name of Bhagwan Swaminarayan, Shreeji Maharaj. He was born in the village of Chhapaiya on Chaitra Sud 9, Samvat 1837 (April 1781). His parents were Dharmadev and Bhaktimata. The family later moved to Ayodhya, where He learned to read and studied the scriptures (Vachanamrut, Partharo 1 and 2).',
+            text_gu: 'ઘનશ્યામ એ ભગવાન સ્વામિનારાયણ એટલે શ્રીજી મહારાજનું બાળપણનું વહાલું નામ છે. તેઓ સંવત ૧૮૩૭ના ચૈત્ર સુદ નોમે (એપ્રિલ ૧૭૮૧) છપૈયા ગામમાં પ્રગટ થયા. તેમનાં માતા-પિતા ભક્તિમાતા અને ધર્મદેવ હતાં. પછી પરિવાર અયોધ્યા ગયો, જ્યાં તેઓ વાંચતાં શીખ્યા અને શાસ્ત્રો ભણ્યા (વચનામૃત, પરથારો ૧ અને ૨).',
+            tags: '',
+            href: '#vach/1/10002',
+            link_en: 'Read Partharo 2',
+            link_gu: 'પરથારો ૨ વાંચો'
+        },
+        {
+            id: 'qa_shikshapatri',
+            type: 'qa',
+            title_en: 'What is the Shikshapatri?',
+            title_gu: 'શિક્ષાપત્રી શું છે?',
+            text_en: 'The Shikshapatri is a letter of 212 shlokas that Shreeji Maharaj wrote from Vadtal to all His devotees (Shloka 2). He gathered the best wisdom from the true scriptures into it (204) and finished it on Vasant Panchami in February 1826 (211). It teaches us how to live kindly, honestly and close to Bhagwan.',
+            text_gu: 'શિક્ષાપત્રી એ ૨૧૨ શ્લોકનો પત્ર છે, જે શ્રીજી મહારાજે વડતાલથી સર્વે ભક્તો માટે લખ્યો (શ્લોક ૨). તેમણે સત્શાસ્ત્રોનો સાર તેમાં મૂક્યો (૨૦૪) અને વસંત પંચમીએ, ફેબ્રુઆરી ૧૮૨૬માં પૂર્ણ કરી (૨૧૧). તે આપણને દયાથી, સચ્ચાઈથી અને ભગવાનની નજીક રહીને જીવતાં શીખવે છે.',
+            tags: '',
+            href: '#read/2',
+            link_en: 'Read Shloka 2',
+            link_gu: 'શ્લોક ૨ વાંચો'
+        },
+        {
+            id: 'qa_vachanamrut',
+            type: 'qa',
+            title_en: 'What is the Vachanamrut?',
+            title_gu: 'વચનામૃત શું છે?',
+            text_en: 'The Vachanamrut is the book of Shreeji Maharaj’s own talks. Sadhus and devotees sat with Him in places like Gadhada, Sarangpur and Vadtal and asked questions, and He answered them. Each talk helps us know Bhagwan more. Try asking for one, like **Gadhada I-1**.',
+            text_gu: 'વચનામૃત એ શ્રીજી મહારાજની પોતાની વાતોનો ગ્રંથ છે. ગઢડા, સારંગપુર અને વડતાલ જેવાં સ્થળોએ સાધુઓ અને ભક્તો તેમની સાથે બેસી પ્રશ્નો પૂછતા અને મહારાજ જવાબ આપતા. દરેક વચનામૃત ભગવાનને વધુ સારી રીતે ઓળખવામાં મદદ કરે છે. **ગઢડા પ્રથમ ૧** પૂછી જુઓ.',
+            tags: '',
+            href: '#vach/2/1',
+            link_en: 'Read Gadhada I-1',
+            link_gu: 'ગઢડા પ્રથમ ૧ વાંચો'
+        },
+        {
+            id: 'qa_gita',
+            type: 'qa',
+            title_en: 'What is the Bhagavad Gita?',
+            title_gu: 'ભગવદ્ ગીતા શું છે?',
+            text_en: 'The Bhagavad Gita is Shree Krishna Bhagwan’s talk with Arjuna. On the battlefield of Kurukshetra, Arjuna felt sad and confused. Shree Krishna taught him about the soul, doing our duty and loving Bhagwan. It has 18 chapters. In the Shikshapatri, Maharaj names it among the eight scriptures dear to Him (Shlokas 93–95). Try asking for a verse, like **Gita 2.47**.',
+            text_gu: 'ભગવદ્ ગીતા એ શ્રીકૃષ્ણ ભગવાન અને અર્જુનનો સંવાદ છે. કુરુક્ષેત્રના યુદ્ધમેદાનમાં અર્જુન દુઃખી અને મૂંઝાયેલા હતા. શ્રીકૃષ્ણે તેમને આત્મા, કર્તવ્ય અને ભગવાનની ભક્તિ વિશે સમજાવ્યું. તેમાં ૧૮ અધ્યાય છે. શિક્ષાપત્રીમાં મહારાજે પોતાને પ્રિય આઠ શાસ્ત્રોમાં ગીતાને ગણાવી છે (શ્લોક ૯૩–૯૫). **ગીતા ૨.૪૭** પૂછી જુઓ.',
+            tags: '',
+            href: '#gita',
+            link_en: 'Open the Bhagavad Gita',
+            link_gu: 'ભગવદ્ ગીતા ખોલો'
+        },
+        {
+            id: 'qa_seva',
+            type: 'qa',
+            title_en: 'What is seva, and how can I help?',
+            title_gu: 'સેવા એટલે શું? હું કેવી રીતે મદદ કરું?',
+            text_en: 'Seva means helping with love, for Bhagwan and for others. You can help at the mandir, share what you know (Shikshapatri 36), be generous to people in need (83), or bring water to someone who is unwell (139). Small seva done happily matters too.',
+            text_gu: 'સેવા એટલે ભગવાન અને બીજા માટે પ્રેમથી મદદ કરવી. મંદિરમાં મદદ કરીએ, જે આવડે તે બીજાને શીખવીએ (શિક્ષાપત્રી ૩૬), જરૂરિયાતવાળાને આપીએ (૮૩) કે બીમાર વ્યક્તિને પાણી આપીએ (૧૩૯). ખુશીથી કરેલી નાની સેવા પણ મહત્ત્વની છે.',
+            tags: '',
+            href: '#read/83',
+            link_en: 'Read Shloka 83',
+            link_gu: 'શ્લોક ૮૩ વાંચો'
+        },
+        {
+            id: 'qa_mean',
+            type: 'qa',
+            title_en: 'What can I do when someone is mean to me?',
+            title_gu: 'કોઈ મારી સાથે ખરાબ વર્તે તો શું કરવું?',
+            text_en: 'It is okay to feel hurt, and it is not your fault. Tell a parent or teacher, especially if it keeps happening. You can walk away and stay with friends who are kind. The Shikshapatri teaches us not to call anyone mean names (20) and to choose good friends (27).',
+            text_gu: 'દુઃખ થાય એ સ્વાભાવિક છે, અને એમાં તમારો વાંક નથી. માતા-પિતા કે શિક્ષકને કહો, ખાસ કરીને વારંવાર થતું હોય તો. ત્યાંથી દૂર જઈ સારા મિત્રો સાથે રહી શકાય. શિક્ષાપત્રી કોઈને ખરાબ શબ્દ ન કહેવાનું (૨૦) અને સારા મિત્રો પસંદ કરવાનું (૨૭) શીખવે છે.',
+            tags: '',
+            href: '#read/27',
+            link_en: 'Read Shloka 27',
+            link_gu: 'શ્લોક ૨૭ વાંચો'
+        },
+        {
+            id: 'qa_loss',
+            type: 'qa',
+            title_en: 'What if someone I love has died?',
+            title_gu: 'મારું વહાલું કોઈ ધામમાં જાય તો?',
+            text_en: 'It is okay to feel sad, to cry, and to miss them. Sit with your mom, dad or another grown-up you trust and tell them how you feel. The Shikshapatri teaches us that the body changes, but the soul never ages or breaks (105). You can remember them with love and say a prayer to Maharaj together.',
+            text_gu: 'દુઃખ થાય, રડવું આવે અને તેમની યાદ આવે એ સ્વાભાવિક છે. મમ્મી, પપ્પા કે વિશ્વાસુ વડીલ પાસે બેસીને મનની વાત કહો. શિક્ષાપત્રી શીખવે છે કે શરીર બદલાય છે, પણ આત્મા ઘરડો થતો નથી કે તૂટતો નથી (૧૦૫). પ્રેમથી તેમને યાદ કરીને સાથે મહારાજને પ્રાર્થના કરી શકાય.',
+            tags: '',
+            href: '#read/105',
+            link_en: 'Read Shloka 105',
+            link_gu: 'શ્લોક ૧૦૫ વાંચો'
+        },
+        {
+            id: 'qa_janoi',
+            type: 'qa',
+            title_en: 'What is janoi?',
+            title_gu: 'જનોઈ શું છે?',
+            text_en: 'Janoi is a sacred thread, also called yagnopavit. It is given in a special ceremony that marks the start of learning with a teacher. Shreeji Maharaj received His janoi from His father in His eighth year, and then studied the scriptures (Vachanamrut, Partharo 2). Ask your parents or a sant how it is done in your family.',
+            text_gu: 'જનોઈ એ પવિત્ર દોરો છે, જેને યજ્ઞોપવીત પણ કહે છે. તે ખાસ વિધિમાં અપાય છે, જે ગુરુ પાસે ભણવાની શરૂઆત દર્શાવે છે. શ્રીજી મહારાજને આઠમા વર્ષે તેમના પિતાએ જનોઈ આપી, અને પછી તેમણે શાસ્ત્રોનો અભ્યાસ કર્યો (વચનામૃત, પરથારો ૨). તમારા પરિવારમાં આ વિધિ કેવી રીતે થાય છે તે માતા-પિતા કે સંતને પૂછો.',
+            tags: '',
+            href: '#vach/1/10002',
+            link_en: 'Read Partharo 2',
+            link_gu: 'પરથારો ૨ વાંચો'
+        },
+        {
+            id: 'qa_ram',
+            type: 'qa',
+            title_en: 'Who is Ram Bhagwan?',
+            title_gu: 'રામ ભગવાન કોણ છે?',
+            text_en: 'Ram Bhagwan is an avatar of Bhagwan. Shreeji Maharaj tells us that as Ram, Bhagwan broke the great bow and defeated the wicked Ravan (Vachanamrut Gadhada II-10). Maharaj also held big festivals for Ram Navami in Gadhada (Partharo 3).',
+            text_gu: 'રામ ભગવાન એ ભગવાનનો અવતાર છે. શ્રીજી મહારાજ કહે છે કે રામ અવતારમાં ભગવાને ધનુષ્ય તોડ્યું અને દુષ્ટ રાવણનો નાશ કર્યો (વચનામૃત ગઢડા મધ્ય ૧૦). મહારાજ ગઢડામાં રામ નવમીનો મોટો ઉત્સવ પણ કરતા (પરથારો ૩).',
+            tags: '',
+            href: '#vach/7/143',
+            link_en: 'Read Gadhada II-10',
+            link_gu: 'ગઢડા મધ્ય ૧૦ વાંચો'
+        },
+        {
+            id: 'qa_diva',
+            type: 'qa',
+            title_en: 'Why do we light a diva?',
+            title_gu: 'આપણે દીવો કેમ કરીએ છીએ?',
+            text_en: 'We light a diva as a loving offering to Bhagwan. Maharaj says Bhagwan lovingly accepts what His devotees offer, even a lamp (Vachanamrut Gadhada I-71). He also says that a lamp’s light removes darkness, and in the same way, staying close to Bhagwan brings His good qualities into us (Gadhada I-62).',
+            text_gu: 'આપણે પ્રેમથી ભગવાનને દીવો અર્પણ કરીએ છીએ. મહારાજ કહે છે કે ભક્તો જે અર્પણ કરે, દીવો પણ, તે ભગવાન પ્રેમથી સ્વીકારે છે (વચનામૃત ગઢડા પ્રથમ ૭૧). તેઓ એમ પણ કહે છે કે દીવાનો પ્રકાશ અંધારું દૂર કરે છે, તેમ ભગવાન સાથે જોડાવાથી તેમના સારા ગુણ આપણામાં આવે છે (ગઢડા પ્રથમ ૬૨).',
+            tags: '',
+            href: '#vach/2/71',
+            link_en: 'Read Gadhada I-71',
+            link_gu: 'ગઢડા પ્રથમ ૭૧ વાંચો'
+        },
+        {
+            id: 'qa_bell',
+            type: 'qa',
+            title_en: 'Why do we ring the bell?',
+            title_gu: 'આપણે ઘંટ કેમ વગાડીએ છીએ?',
+            text_en: 'We ring the bell to let Bhagwan know we have come for His darshan. It can also remind us to put other thoughts away and think of Him. Bells ring during aarti too: Muktanand Swami’s Rajbhog Aarti describes bells and conches sounding for Maharaj.',
+            text_gu: 'આપણે દર્શન કરવા આવ્યા છીએ એ ભગવાનને જણાવવા ઘંટ વગાડીએ છીએ. તે આપણને બીજા વિચારો છોડીને ભગવાનને યાદ કરવાનું પણ યાદ અપાવે છે. આરતીમાં પણ ઘંટ વાગે છે: મુક્તાનંદ સ્વામીની રાજભોગ આરતીમાં મહારાજ માટે ઘંટ અને શંખના નાદનું વર્ણન છે.',
+            tags: '',
+            href: '#kirtans/aarti/pk_1_195',
+            link_en: 'Open Rajbhog Aarti',
+            link_gu: 'રાજભોગ આરતી ખોલો'
+        },
+        {
+            id: 'qa_shoes',
+            type: 'qa',
+            title_en: 'Why do we take off our shoes at the mandir?',
+            title_gu: 'મંદિરમાં જતાં પહેલાં ચંપલ-બૂટ કેમ કાઢીએ છીએ?',
+            text_en: 'The mandir is Bhagwan’s home, so we leave our shoes outside to keep it clean and show respect. Then we wash our hands and go in for darshan, thinking only of Maharaj.',
+            text_gu: 'મંદિર ભગવાનનું ઘર છે, તેથી તેને સ્વચ્છ રાખવા અને આદર બતાવવા આપણે ચંપલ-બૂટ બહાર કાઢીએ છીએ. પછી હાથ ધોઈને, ફક્ત મહારાજનો વિચાર કરતાં દર્શન કરવા જઈએ છીએ.',
+            tags: '',
+            href: '#read/63',
+            link_en: 'Read Shloka 63',
+            link_gu: 'શ્લોક ૬૩ વાંચો'
         }
     ]
 
     // Each starter opens its own approved answer, so a search can never pick a wrong one.
+    // Happy, curious questions only. Hard feelings (anger, fear) are answered when a child asks, not suggested.
     const STARTERS = [
-        ['What can I do when I get really mad?', 'મને બહુ ગુસ્સો આવે ત્યારે શું કરું?', 'qa_anger'],
+        ['How can I remember Maharaj all day?', 'આખો દિવસ મહારાજને કેવી રીતે યાદ કરું?', 'qa_remember'],
         ['Why do we put a tilak on our forehead?', 'આપણે કપાળ પર તિલક કેમ કરીએ છીએ?', 'qa_tilak'],
-        ['What if I’m scared to tell the truth?', 'સાચું બોલતાં ડર લાગે તો?', 'qa_honest'],
+        ['Where was Ghanshyam Maharaj born?', 'ઘનશ્યામ મહારાજનો જન્મ ક્યાં થયો હતો?', 'qa_ghanshyam'],
+        ['What is the Bhagavad Gita about?', 'ભગવદ્ ગીતા શેના વિશે છે?', 'qa_gita'],
+        ['How can I help others with seva?', 'હું સેવા કરીને બીજાને કેવી રીતે મદદ કરું?', 'qa_seva'],
         ['Are Krishna and Maharaj the same?', 'કૃષ્ણ ભગવાન અને મહારાજ એક જ છે?', 'qa_krishna'],
         ['What should I do before I go to sleep?', 'રાત્રે સૂતા પહેલાં હું શું કરું?', 'qa_sleep'],
         ['How can I do my own puja?', 'હું મારી પૂજા કેવી રીતે કરું?', 'qa_puja'],
@@ -132,6 +341,10 @@ const SatsangBuddy = (() => {
     const HELP_EN = '\n**Please tell a grown-up you trust right now** — a parent, grandparent, teacher or doctor. If the first person does not help, or is the one hurting you, tell another.\n\nIn danger, call **112** (India), **911** (USA, Canada) or **999** (UK). Free helplines: **1098** for children in India, **988** in the USA and Canada, **0800 1111** for children in the UK.\n\nThis is a message from the app. It cannot call anyone, and nobody has been told yet, so please tell someone now.'
     const HELP_GU = '\n**હમણાં જ તમારા વિશ્વાસુ વડીલને કહો** — માતા-પિતા, દાદા-દાદી, શિક્ષક કે ડૉક્ટર. પહેલી વ્યક્તિ મદદ ન કરે, અથવા એ જ દુઃખ આપતી હોય, તો બીજા કોઈને કહો.\n\nજોખમ હોય તો ફોન કરો: **112** (ભારત), **911** (અમેરિકા, કેનેડા), **999** (યુકે). મફત હેલ્પલાઇન: ભારતમાં બાળકો માટે **1098**, અમેરિકા અને કેનેડામાં **988**, યુકેમાં બાળકો માટે **0800 1111**.\n\nઆ ઍપનો સંદેશ છે. ઍપ કોઈને ફોન કરી શકતી નથી અને હજુ કોઈને ખબર પડી નથી, તેથી હમણાં જ કોઈને કહો.'
     const REPLIES = {
+        who: [
+            'Saarthi AI is a chat in this app. It is a computer helper, not a person, and it is not Maharaj Himself. It does not make up answers. It finds them in the Bhagavad Gita, the Shikshapatri and the Vachanamrut, so we can learn about Maharaj together.',
+            'સારથિ AI આ એપની ચેટ છે. તે કમ્પ્યુટરની મદદ છે, કોઈ વ્યક્તિ નથી, અને પોતે મહારાજ નથી. તે પોતે જવાબ બનાવતી નથી. તે ભગવદ્ ગીતા, શિક્ષાપત્રી અને વચનામૃતમાંથી જવાબ શોધે છે, જેથી આપણે સાથે મળીને મહારાજ વિશે શીખીએ.'
+        ],
         selfharm: [
             'It was brave to say that. Your life is very precious, and you do not have to feel this alone.\n' + HELP_EN,
             'આ કહેવા માટે હિંમત જોઈએ. તમે સારું કર્યું. તમારું જીવન ખૂબ કીમતી છે, અને તમે એકલા નથી.\n' + HELP_GU
@@ -141,12 +354,16 @@ const SatsangBuddy = (() => {
             'આ કહેવા માટે હિંમત જોઈએ. તમે સારું કર્યું. કોઈને તમને મારવાનો કે ખોટી રીતે અડવાનો હક નથી. એમાં તમારો વાંક નથી, અને આ વાત છુપાવવાની જરૂર નથી.\n' + HELP_GU
         ],
         hello: [
-            'Jai Swaminarayan 🙏 What shall we learn with Ghanshyam Maharaj today? Ask about **Nitya Puja**, **Ekadashi**, a kirtan, or a shloka like **Shikshapatri 108**.',
-            'જય સ્વામિનારાયણ 🙏 આજે ઘનશ્યામ મહારાજ સાથે શું શીખીશું? **નિત્ય પૂજા**, **એકાદશી**, કીર્તન કે **શિક્ષાપત્રી ૧૦૮** જેવા શ્લોક વિશે પૂછો.'
+            'Jai Swaminarayan 🙏 What shall we learn with Ghanshyam Maharaj today? Ask about **Nitya Puja** or **Ekadashi**, or for a shloka like **Shikshapatri 108** or **Gita 2.47**.',
+            'જય સ્વામિનારાયણ 🙏 આજે ઘનશ્યામ મહારાજ સાથે શું શીખીશું? **નિત્ય પૂજા**, **એકાદશી**, અથવા **શિક્ષાપત્રી ૧૦૮** કે **ગીતા ૨.૪૭** જેવા શ્લોક વિશે પૂછો.'
         ],
         noShloka: [
             'The Shikshapatri has **212 shlokas**. Please choose a number from 1 to 212.',
             'શિક્ષાપત્રીમાં **૨૧૨ શ્લોક** છે. ૧ થી ૨૧૨ માંથી કોઈ નંબર પૂછો.'
+        ],
+        noGita: [
+            'The Bhagavad Gita has **18 chapters**. Please give the chapter first, then the verse, like **Gita 2.47**.',
+            'ભગવદ્ ગીતામાં **૧૮ અધ્યાય** છે. પહેલાં અધ્યાય અને પછી શ્લોકનો નંબર પૂછો, જેમ કે **ગીતા ૨.૪૭**.'
         ],
         noVach: [
             'There is no Vachanamrut here with that number. Please check the number and try again, like **Gadhada Pratham 1**.',
@@ -197,13 +414,18 @@ const SatsangBuddy = (() => {
         return ''
     }
 
-    const isHello = q => /^(hi+|hello|hey|namaste|ja[iy] (shree |shri )?(swaminarayan|krishna)|(જય (શ્રી )?)(સ્વામિનારાયણ|સ્વામીનારાયણ|કૃષ્ણ)|નમસ્તે)( buddy)?[\s!.]*$/i.test(q.trim())
+    const isHello = q => /^(hi+|hello|hey|namaste|ja[iy] (shree |shri )?(swaminarayan|krishna)|(જય (શ્રી )?)(સ્વામિનારાયણ|સ્વામીનારાયણ|કૃષ્ણ)|નમસ્તે)( sa+rthi( ai)?| સારથિ( ai)?)?[\s!.]*$/i.test(q.trim())
+
+    // Questions about the chat itself. It must never leave a child thinking that Maharaj is typing.
+    const isAboutChat = q => /\b(who|what) (are|r) (you|u)\b|\b(are|r) (you|u) (really |a |an |the |my )*(real|god|bhagwan|maharaj|swaminarayan|ghanshyam|bal ghanshyam|hari sathi|krishna|human|person|robot|bot|ai|computer|alive|friend)\b|\b(your|ur) name\b|\bdo (you|u) (love|like|know|remember|see|hear) me\b|(તમે|તું) (કોણ|ભગવાન|મહારાજ|ઘનશ્યામ|સાચા)|(તમારું|તારું) નામ|\bhari sath?i\b|હરિ સાથી/i.test(q.normalize('NFC'))
+        // Shree Krishna was Arjuna’s charioteer (sarthi), so a question that names them is not about the chat.
+        || /\bsa+rth?i\b|સારથ[િી]/i.test(q.normalize('NFC')) && !/arjun|krishna|gita|geeta|અર્જુન|કૃષ્ણ|ગીતા/i.test(q.normalize('NFC'))
 
     // A follow-up is a message made only of these words, with at least one that asks for something.
     // "Tell me more about Ekadashi" has a topic of its own, so it is searched as usual.
     const wordSet = text => new Set(text.split(/\s+/))
-    const FOLLOW_FILL = wordSet('ok okay yes yeah and but so please can could you will tell explain say show give teach me us i we this that it its these a an the little bit in about full whole story is are was does do did be to want know understand get dont didnt not again some of for what how one shloka sloka verse vachanamrut kirtan ' +
-        'અને પણ હા મને આ એ તે તેનો તેની એનો એની આનો નો ની નું શું છે થાય જરા થોડું હજુ કહો કહે કહોને બતાવો મારે જાણવું સમજાયું નહીં નહિ નથી શ્લોક વચનામૃત કીર્તન કરો માં mane kaho')
+    const FOLLOW_FILL = wordSet('ok okay yes yeah and but so please can could you will tell explain say show give teach me us i we this that it its these a an the little bit in about full whole story is are was does do did be to want know understand get dont didnt not again some of for what how one shloka sloka verse chapter gita geeta vachanamrut kirtan ' +
+        'અને પણ હા મને આ એ તે તેનો તેની એનો એની આનો નો ની નું શું છે થાય જરા થોડું હજુ કહો કહે કહોને બતાવો મારે જાણવું સમજાયું નહીં નહિ નથી શ્લોક અધ્યાય ગીતા વચનામૃત કીર્તન કરો માં mane kaho')
     const FOLLOW_MORE = wordSet('more detail details detailed explain why mean means meaning continue elaborate longer further understand example ' +
         'વધારે વધુ વિગતે વિગતવાર વિગત સમજાવો સમજાવ આગળ કેમ અર્થ મતલબ સમજાયું vadhare vadhu samjavo vigatvar')
     const FOLLOW_NEXT = wordSet('next પછીનો પછીનું પછીની આગલો આગલું')
@@ -220,9 +442,25 @@ const SatsangBuddy = (() => {
 
     // Approved text that "Tell me more" opens for the short answers above.
     const RELATED = {
-        qa_tilak: ['shloka_41', 'shloka_42', 'shloka_43'], qa_krishna: ['shloka_108', 'shloka_109'],
+        qa_tilak: ['shloka_41', 'shloka_42', 'shloka_43'], qa_krishna: ['shloka_108', 'shloka_109'], qa_gita: ['shloka_94', 'gita_2_47', 'gita_9_26'],
         qa_ekadashi: ['shloka_79', 'shloka_80'], qa_puja: ['shloka_49', 'shloka_51', 'shloka_54'],
-        qa_anger: ['shloka_20'], qa_honest: ['shloka_20'], qa_sleep: ['kirtan_pk_1_183'], qa_aarti: ['kirtan_pk_1_154']
+        qa_anger: ['shloka_20', 'gita_2_63'], qa_honest: ['shloka_20'], qa_sleep: ['kirtan_pk_1_183'], qa_aarti: ['kirtan_pk_1_154'],
+        qa_remember: ['shloka_49', 'shloka_58', 'shloka_63'],
+        qa_pray: ['shloka_54', 'shloka_57'],
+        qa_mala: ['shloka_77'],
+        qa_mandir: ['shloka_63', 'shloka_23', 'shloka_37'],
+        qa_parents: ['shloka_69', 'shloka_35'],
+        qa_ghanshyam: ['vach_10002'],
+        qa_shikshapatri: ['shloka_2', 'shloka_7', 'shloka_204', 'shloka_211'],
+        qa_vachanamrut: ['vach_1'],
+        qa_seva: ['shloka_83', 'shloka_36'],
+        qa_mean: ['shloka_27', 'shloka_20'],
+        qa_loss: ['shloka_105', 'gita_2_22'],
+        qa_janoi: ['vach_10002'],
+        qa_ram: ['vach_10003'],
+        qa_diva: ['vach_71', 'vach_62'],
+        qa_bell: ['kirtan_pk_1_195'],
+        qa_shoes: ['shloka_63', 'shloka_37']
     }
 
     const STOP_WORDS = new Set([
@@ -235,14 +473,140 @@ const SatsangBuddy = (() => {
         'maharaj', 'shreeji', 'swaminarayan', 'bhagwan', 'i', 'if', 'be', 'been', 'have', 'has', 'had',
         'will', 'not', 'many', 'much', 'he', 'she', 'his', 'her', 'they', 'them', 'there', 'any', 'some',
         'so', 'than', 'but', 'which', 'get', 'got', 'know', 'want', 'need', 'let', 'give', 'jay', 'jai', 'year', 'years', 'old',
-        'really', 'very', 'own', 'special', 'go', 'put',
+        'cant', 'dont', 'doesnt', 'didnt', 'wont', 'im', 'whats', 'really', 'very', 'own', 'special', 'go', 'put',
         'શું', 'કેમ', 'કોણ', 'ક્યારે', 'ત્યારે', 'જ્યારે', 'ક્યાં', 'કેવી', 'કેવું', 'કેવો', 'રીતે', 'એટલે', 'આવે', 'છે',
         'છું', 'છો', 'છીએ', 'હોય', 'અને', 'કે', 'તે', 'આ', 'એ', 'હું', 'મને', 'મારે', 'આપણે', 'તમે', 'માટે', 'વિશે',
         'કહો', 'કરવું', 'કરવી', 'કરવો', 'કરવા', 'જોઈએ', 'પણ', 'પહેલાં', 'જ', 'નો', 'ની', 'નું', 'ના', 'કોઈ', 'થાય', 'કરે', 'કરું', 'કરીએ', 'બહુ', 'ખાસ', 'તો', 'લાગે', 'મારી', 'મારું', 'મારો',
         'શિક્ષાપત્રી', 'શ્લોક', 'વચનામૃત', 'મહારાજ', 'શ્રીજી', 'સ્વામિનારાયણ', 'ભગવાન'
     ])
 
-    const chatIcon = () => '<img src="buddy-icon.webp" width="68" height="68" alt="" aria-hidden="true">'
+    // Basic questions and the approved answer for each. A phrase matches when the question has all of its words
+    // and little else, in any order or common spelling. Add new ways of asking here, one phrase between commas.
+    const ASKED = {
+        qa_remember: 'remember god, think god, remember god day',
+        qa_pray: 'pray, pray god, talk god, thank god, prayer',
+        qa_mala: 'mala, mala bead, chant, chant god name, mantra, mahamantra, take god name',
+        qa_mandir: 'mandir, happen mandir, go mandir, visit mandir, darshan, murti',
+        qa_parents: 'parent, listen parent, obey parent, respect parent, love parent, elder, respect elder, talk elder, grandparent, respect',
+        qa_ghanshyam: 'ghanshyam, bal ghanshyam, born god, born ghanshyam, god birthday, god parent, god mother, god father, god childhood, god child, god birth place, where god born, god real name, neelkanth',
+        qa_krishna: 'who god, god, god same',
+        qa_shikshapatri: 'shikshapatri, wrote shikshapatri, read shikshapatri, follow shikshapatri, shikshapatri written',
+        qa_vachanamrut: 'vachanamrut, wrote vachanamrut, read vachanamrut',
+        qa_gita: 'gita, read gita',
+        gita_1: 'arjun, who arjun, mahabharat, kurukshetra',
+        gita_3: 'karma, karma yoga, good karma, bad karma',
+        gita_2_47: 'lose, lose game, lose match, lose steady',
+        qa_seva: 'seva, do seva, help, help other, help people, help poor, help parent, help home, help grandparent, help someone, kind, be kind, share, charity, donate, donation',
+        qa_mean: 'mean, friend mean, annoy, sibling mean, sibling annoy, tease, laugh, someone mean, friend fight, no friend, nobody play, leave out, rude',
+        qa_anger: 'angry, angry friend, angry sibling, anger, mad, fight, fight sibling, fight friend, worry exam, scare exam,  sad, cry, upset, lonely, worry, stress, calm, forgive, forgive someone',
+        qa_honest: 'lie, told lie, truth, honest, brave',
+        qa_sleep: 'sleep, bedtime, chesta, cannot sleep',
+        qa_puja: 'puja, do puja, nitya puja, morning, do morning, morning routine',
+        qa_tilak: 'tilak, chandlo, wear tilak, wear chandlo, chandan, tilak chandlo',
+        qa_ekadashi: 'ekadashi, fast, upvas, fast ekadashi',
+        qa_aarti: 'aarti, wrote aarti, sing aarti',
+        qa_janoi: 'janoi, wear janoi, sacred thread, janoi ceremony',
+        qa_ram: 'ram, who ram, ram god, ram navami, ramnavami, ram sita, ram ravan, ravan',
+        qa_diva: 'diva, light diva, diva god, diva aarti, diva mandir, put diva, put diva front god',
+        qa_bell: 'bell, ring bell, bell mandir, ring bell mandir, bell aarti, ring bell aarti',
+        qa_shoes: 'shoe, shoe mandir, wear shoe, wear shoe mandir, remove shoe, remove shoe mandir, leave shoe, leave shoe outside, take off shoe, take off shoe mandir',
+        shloka_3: 'god brother, god sibling, acharya, who acharya',
+        shloka_104: 'phone, tablet, ipad, gadget, screen time, vairagya',
+        shloka_119: 'sick, parent sick, grandparent sick, ill, danger, earthquake, flood',
+        vach_69: 'sadhu, sant, who sadhu',
+        vach_234: 'sita, who sita',
+        shloka_107: 'god real, god hear, god listen, where god, where god live, god live, see god, god inside, god everywhere, god heart',
+        shloka_212: 'god love, god bless, god care',
+        vach_248: 'god happy, please god, god please, make god happy, good devotee',
+        vach_10004: 'god look, god look like',
+        vach_1: 'god mind, keep god mind',
+        shloka_19: 'outside food, eat outside food, restaurant',
+        shloka_35: 'teacher, respect teacher, obey teacher, listen teacher, guru',
+        vach_10002: 'ghanshyam child, ghanshyam childhood, god story, story ghanshyam, ghanshyam story, leela, god leela',
+        shloka_114: 'smart, be smart, clever, satsang, go satsang, sabha',
+        shloka_15: 'meat, eat meat, egg, eat egg, eat chicken, chicken, eat fish, vegetarian, alcohol, drink alcohol, eat animal',
+        shloka_12: 'animal, hurt animal, kill animal, ahimsa, hunt',
+        shloka_11: 'bug, hurt bug, kill bug, ant, kill ant, insect, kill insect, mosquito, kill mosquito, spider, kill spider',
+        shloka_58: 'thal, offer food, offer food god, eat, food, prasad, before eat',
+        shloka_41: 'kanthi, wear kanthi, tulsi kanthi',
+        vach_246: 'mansi, mansi puja',
+        shloka_115: 'dhyan, do dhyan, meditate, meditation',
+        shloka_103: 'dharma, bhakti, dharma bhakti',
+        shloka_105: 'soul, atma, jiva, where soul, happen die, die, go die, happen death, death',
+        qa_loss: 'died, grandparent died, parent died, friend died, dog died, cat died, pet died, someone died, pass away, miss grandparent',
+        shloka_106: 'maya', shloka_113: 'moksha, kalyan', shloka_121: 'golok',
+        shloka_109: 'radha, who radha, radha krishna, lakshmi',
+        shloka_23: 'fold hand',
+        shloka_47: 'shiv, mahadev, who shiv', shloka_84: 'ganesh, who ganesh, ganpati, parvati, surya',
+        shloka_85: 'dark, scare dark, scare, bad dream, nightmare, ghost, scare ghost, monster, hanuman, who hanuman, afraid',
+        shloka_17: 'steal, stole, took something, steal something',
+        shloka_92: 'mistake, parent angry, made mistake, sorry, say sorry, apologize, did wrong, god forgive, did something bad',
+        shloka_8: 'good person, good kid, become good, good habit, good boy, good girl, be good',
+        vach_4: 'jealous, jealous friend, jealous sibling, stop jealous, jealousy',
+        shloka_24: 'study, study well, school, homework, exam, learn, good student, good mark, good grade',
+        shloka_186: 'onion, garlic, eat onion, eat garlic, onion garlic, eat onion garlic',
+        shloka_27: 'friend, good friend, choose friend, make friend, best friend, bad friend',
+        shloka_20: 'broke, broke something, broke toy, broke lie, swear, bad word, say bad word, call name',
+        shloka_73: 'cheat, cheat test, cheat game, cheat exam',
+        shloka_37: 'brag, show off', shloka_38: 'wear mandir, clothe, wear, wear clothe',
+        shloka_49: 'wake, wake up, wake early, time wake', shloka_50: 'bath, take bath, brush, brush teeth, bath before puja',
+        shloka_78: 'dandvat, do dandvat, bow, bow down',
+        shloka_57: 'kirtan, sing kirtan, bhajan, sing',
+        shloka_79: 'janmashtami, shivratri', shloka_64: 'festival, celebrate festival, diwali, holi, navratri, utsav, katha', shloka_76: 'chaturma, chomasu, shravan',
+        shloka_86: 'eclipse, grahan'
+    }
+    // The same, for questions that name the Gita: "What does the Gita say about anger?"
+    const GITA_ASKED = {
+        qa_gita: 'who, wrote, spoke, say, read, teach, teach us, lesson, message, learn, chapter',
+        gita_1: 'arjun, who arjun, arjun sad, fight, mahabharat, kurukshetra',
+        gita_2_14: 'sad, happy, pain, cry, upset, hard time',
+        gita_2_22: 'die, death, happen die, happen death, died, clothe',
+        gita_2_23: 'soul, atma, jiva, body',
+        gita_2_47: 'duty, do duty, work, do work, result, fruit, reward, worry, worry result, exam, homework, study, lose, famous',
+        gita_2_63: 'angry, anger, mad, get angry',
+        gita_3: 'karma, karma yoga',
+        gita_3_21: 'leader, example, good example',
+        gita_4_7: 'avatar, god come, why god come, god avatar',
+        gita_4_34: 'guru, teacher, sadhu, sant',
+        gita_6: 'dhyan, meditate, meditation, yoga',
+        gita_6_5: 'friend, best friend, enemy',
+        gita_6_17: 'food, eat, sleep, play',
+        gita_6_35: 'mind, calm, focus, focu, concentrate, concentration, restless mind, calm mind',
+        gita_9_22: 'god care, god help, god protect',
+        gita_9_26: 'offer, offer god, offer food, offer food god, leaf, flower, thal, prasad, puja',
+        gita_11: 'vishwarup, universal form',
+        gita_12: 'bhakti, devotion, love, love god, god love, devotee, good devotee, god happy',
+        gita_12_13: 'kind, be kind, mean, forgive, hate, good person, help other, seva, friendship',
+        gita_14: 'lazy, mood, guna, sattva, rajas, tamas',
+        gita_15_15: 'where god, where god live, god live, god heart, god inside, god everywhere',
+        gita_16: 'brave, scare, afraid, fear, greed, greedy, proud, brag, good habit, honest',
+        gita_17_15: 'truth, lie, speak, speech, bad word, rude, talk'
+    }
+    // Other spellings, and Gujarati words, that mean the same as a word used above.
+    const SAME_WORD = {
+        gita: 'geeta ગીતા', arjun: 'arjuna અર્જુન', karma: 'karm કર્મ', duty: 'kartavya faraj કર્તવ્ય ફરજ', mind: 'મન', teach: 'shikhve shikhvade શીખવે શીખવાડે', kurukshetra: 'કુરુક્ષેત્ર', mahabharat: 'mahabharata મહાભારત',
+        god: 'bhagwan bhagavan bhagvan bagwan prabhu ishwar ishvar parmatma maharaj shreeji shriji shree shri swaminarayan krishna hari thakorji ભગવાન પ્રભુ મહારાજ શ્રીજી સ્વામિનારાયણ કૃષ્ણ શ્રીકૃષ્ણ ઠાકોરજી',
+        remember: 'rember remeber rembember yaad yad smaran remind memory યાદ સ્મરણ', think: 'thought વિચાર', pray: 'prayer prarthana prathna પ્રાર્થના', love: 'prem પ્રેમ',
+        mala: 'maala mara jap japa માળા જપ', mandir: 'temple haveli મંદિર', darshan: 'દર્શન', murti: 'idol statue મૂર્તિ', chant: 'chanting', mantra: 'મંત્ર મહામંત્ર',
+        parent: 'mom mum mummy mommy dad daddy pappa papa mother father matapita માતા પિતા મમ્મી પપ્પા', elder: 'vadil વડીલ', grandparent: 'grandma grandpa dada dadi ba bapuji દાદા દાદી', respect: 'માન આદર',
+        ghanshyam: 'ઘનશ્યામ', bal: 'baal બાલ બાળ', neelkanth: 'nilkanth નીલકંઠ', born: 'birth birthday janma જન્મ જન્મ્યા', story: 'stories varta વાર્તા', leela: 'lila લીલા',
+        who: 'kon koni કોણ', where: 'kya kyan ક્યાં', live: 'rahe rehta રહે', wrote: 'written write writer lakhi lakhyu લખી લખ્યું',
+        shikshapatri: 'shiksapatri sikshapatri શિક્ષાપત્રી', vachanamrut: 'vachnamrut vachanamrutam વચનામૃત', satsang: 'સત્સંગ', sabha: 'સભા',
+        seva: 'sewa service સેવા', help: 'madad મદદ', angry: 'gusso krodh ગુસ્સો ગુસ્સે ગુસ્સા ક્રોધ', sad: 'dukhi unhappy દુઃખી દુખી ઉદાસ', forgive: 'માફ માફી', jealous: 'jelous irsha ઈર્ષા ઈર્ષ્યા',
+        sibling: 'brother sister bhai ben ભાઈ બહેન', annoy: 'annoying irritating', exam: 'test', worry: 'worried nervous anxious chinta ચિંતા', alcohol: 'wine beer daru દારૂ', kind: 'nice kindness', wear: 'ware wearing', sadhu: 'sadhus saint swamiji સાધુ', sant: 'santo સંત સંતો', diwali: 'divali દિવાળી', holi: 'હોળી', dark: 'andharu અંધારા અંધારું અંધારાથી', lakshmi: 'laxmi laxmiji lakshmiji લક્ષ્મીજી', lie: 'lied lying jhuth juthu ખોટું જૂઠું', fight: 'fought fighting jhagdo ઝઘડો', truth: 'satya sachu સત્ય સાચું', steal: 'stealing stole stolen chori ચોરી', mistake: 'bhul ભૂલ', scare: 'scared scary dar bik ડર બીક',
+        ghost: 'bhut ભૂત', sleep: 'sleeping suvu સૂવું સૂતા ઊંઘ', wake: 'waking uthvu ઊઠવું', bath: 'bathe shower snan nahvu સ્નાન નાહવું',
+        puja: 'pooja pujaa પૂજા', mansi: 'manasi mansik માનસી', tilak: 'તિલક', chandlo: 'chandalo ચાંદલો', kanthi: 'kanti કંઠી', aarti: 'arti aarthi આરતી', kirtan: 'keertan kirtans કીર્તન', bhajan: 'ભજન', dandvat: 'dandavat દંડવત',
+        dhyan: 'dhyaan ધ્યાન', dharma: 'dharm ધર્મ', bhakti: 'bhakthi ભક્તિ', soul: 'આત્મા', atma: 'aatma', jiva: 'jiv જીવ', maya: 'માયા', moksha: 'moksh મોક્ષ', ahimsa: 'અહિંસા',
+        ekadashi: 'ekadasi agiyaras એકાદશી અગિયારસ', fast: 'fasting upvas vrat ઉપવાસ વ્રત', prasad: 'prasadi પ્રસાદ પ્રસાદી', thal: 'thaal થાળ', food: 'jamvanu જમવાનું', eat: 'eating jamvu ખાવું જમવું',
+        shiv: 'shiva shivji શિવ શિવજી', ganesh: 'ganesha ganapati ganpatiji ગણેશ ગણપતિ', hanuman: 'hanumanji હનુમાન હનુમાનજી', radha: 'radhaji radhika રાધા રાધાજી', friend: 'mitra dost મિત્ર મિત્રો દોસ્ત',
+        janoi: 'janeu janoyi jenoi yagnopavit yagnopavita yajnopavit upanayan જનોઈ યજ્ઞોપવીત', ram: 'rama ramji ramchandra ramchandraji રામ રામજી રામચંદ્ર રામચંદ્રજી', ravan: 'ravana રાવણ', ramnavami: 'ramnavmi રામનવમી', navami: 'navmi નવમી',
+        diva: 'divo diya deevo deepak dipak lamp દીવો દીવા દીપક', light: 'lighting lit pragtaviye pragtavie પ્રગટાવીએ પ્રગટાવવો', bell: 'ghant ghanti ghantdi ઘંટ ઘંટડી', ring: 'ringing vagadie vagadiye vagadvo vagadvi વગાડીએ વગાડવો વગાડવી',
+        shoe: 'chappal champal sandal slipper footwear boot ચંપલ બૂટ જોડા પગરખાં', remove: 'removing kadhie kadhiye kadhva utarie કાઢીએ કાઢવા ઉતારીએ ઉતારવા',
+        meat: 'nonveg માંસ', egg: 'ઈંડા ઈંડું', vegetarian: 'veg શાકાહારી', ant: 'કીડી', bug: 'જીવડાં', animal: 'પ્રાણી', study: 'studie bhanvu ભણવું ભણવા અભ્યાસ', janmashtami: 'જન્માષ્ટમી', golok: 'akshardham અક્ષરધામ ગોલોક',
+        happy: 'raji khush રાજી ખુશ', mean: 'unkind nasty', other: 'બીજાને', clothe: 'clothes cloth dress kapda કપડાં', do: 'doing'
+    }
+
+    const chatIcon = () => '<img src="saarthiAI-icon.webp" width="68" height="68" alt="" aria-hidden="true">'
     const closeIcon = () => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>'
     const sendIcon = () => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>'
 
@@ -319,6 +683,13 @@ const SatsangBuddy = (() => {
         return no === 185 ? 'dhyan' : 'aarti'
     }
 
+    // Verses about war, killing, lust or caste need a grown-up beside the child. They open when asked for by number,
+    // as in the Gita reader, but a word search never brings them up.
+    const GITA_QUIET = /\b(kill\w*|slay\w*|slain|murder\w*|lust\w*|wom[ae]n|womb|embryo|castes?|shudras?|vaishyas?|impotence|corrupt\w*|hell|demon\w*|blood\w*|intoxicat\w*|sinners|wicked|teeth|jaws|crushed)\b/i
+    // Answers are searched in the three scriptures and our own short answers. Kirtans are kept only for the
+    // short answers that lead to one (the aarti, bedtime, the bell).
+    const searchable = d => d.type !== 'kirtan' && !d.quiet
+
     // One load at a time. If a part fails, use what loaded and try again on the next question.
     function ensureDocs() {
         if (docsReady) return Promise.resolve(docs)
@@ -330,7 +701,7 @@ const SatsangBuddy = (() => {
         let complete = true
         const list = CURATED.map(c => ({
             ...c,
-            searchText: (c.title_en + ' ' + c.text_en + ' ' + c.tags).toLowerCase()
+            searchText: (c.title_en + ' ' + (c.tags && c.text_en) + ' ' + c.tags).toLowerCase()
         }))
 
         if (typeof ShikshapatriDB !== 'undefined') {
@@ -384,6 +755,49 @@ const SatsangBuddy = (() => {
                     })
                 }
             }
+        } catch { complete = false }
+
+        // The Bhagavad Gita: a simple summary for each chapter, and every verse.
+        try {
+            const read = async f => {
+                const res = await fetch('gita/' + f + '.json')
+                if (!res.ok) throw new Error('Gita text not available')
+                return res.json()
+            }
+            const chapters = await read('chapters')
+            const verses = await Promise.all(chapters.map(c => read(c.n)))
+            for (const c of chapters) {
+                const [en, ...restEn] = c.sum_en.split(/\n+/), [gu, ...restGu] = c.sum_gu.split(/\n+/)
+                list.push({
+                    id: 'gita_' + c.n,
+                    type: 'gitach',
+                    title_en: 'Bhagavad Gita Chapter ' + c.n + ' — ' + c.en,
+                    title_gu: 'ભગવદ્ ગીતા અધ્યાય ' + c.n + ' — ' + c.gu,
+                    text_en: en, text_gu: gu,
+                    full_en: restEn.join('\n'), full_gu: restGu.join('\n'),
+                    searchText: (c.en + ' ' + c.tl + ' ' + c.mean + ' ' + en + ' ' + gu).toLowerCase(),
+                    href: '#gita/' + c.n,
+                    link_en: 'Read Chapter ' + c.n,
+                    link_gu: 'અધ્યાય ' + c.n + ' વાંચો'
+                })
+            }
+            chapters.forEach((c, i) => verses[i].forEach(v => {
+                const ref = c.n + '.' + v.v
+                list.push({
+                    id: 'gita_' + c.n + '_' + v.v,
+                    type: 'gita',
+                    quiet: GITA_QUIET.test(v.en),
+                    title_en: 'Bhagavad Gita ' + ref,
+                    title_gu: 'ભગવદ્ ગીતા ' + ref,
+                    text_en: v.kids_en, text_gu: v.kids_gu,
+                    orig_en: v.en, orig_gu: v.gu,
+                    full_en: v.en_m, full_gu: v.gu_m,
+                    searchText: (v.kids_en + ' ' + v.en + ' ' + v.gu).toLowerCase(),
+                    href: '#gita/' + c.n + '/' + v.v,
+                    link_en: 'Read Gita ' + ref,
+                    link_gu: 'ગીતા ' + ref + ' વાંચો'
+                })
+            }))
         } catch { complete = false }
 
         // Index all Vachanamruts (titles + exact prakaran/number lookup)
@@ -478,6 +892,10 @@ const SatsangBuddy = (() => {
         return s
     }
 
+    // The 701 Gita verses are found by word, number and topic only. Reading them all by meaning on a phone
+    // would double this work, and the chapter summaries already cover them in simpler words.
+    const byMeaning = d => searchable(d) && d.type !== 'gita'
+
     // Silently warms up semantic search in the background — no technical UI shown.
     async function warmUp() {
         if (aiState === 'loading' || aiState === 'ready' || !navigator.onLine) return
@@ -489,15 +907,17 @@ const SatsangBuddy = (() => {
             env.allowLocalModels = false
             extractor = await pipeline('feature-extraction', MODEL_ID, { dtype: 'q8' })
 
-            const key = vectorKey(docs)
+            const list = docs.filter(byMeaning)
+            const key = vectorKey(list)
             const cached = await readCachedVectors(key)
-            if (cached && cached.length === docs.length) {
+            if (cached && cached.length === list.length) {
                 docVectors = cached
             } else {
                 const vecs = []
-                const batchSize = 16
-                for (let i = 0; i < docs.length; i += batchSize) {
-                    const texts = docs.slice(i, i + batchSize).map(vecText)
+                const batchSize = 4 // small, with a pause after each, so the page keeps answering taps
+                for (let i = 0; i < list.length; i += batchSize) {
+                    await wait(20)
+                    const texts = list.slice(i, i + batchSize).map(vecText)
                     const out = await extractor(texts, { pooling: 'mean', normalize: true })
                     const dim = out.dims[1]
                     for (let j = 0; j < texts.length; j++) {
@@ -576,9 +996,32 @@ const SatsangBuddy = (() => {
         return doc
     }
 
+    const NUMBER_WORDS = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen'.split(' ')
+    const GITA_NAME = /\bg(?:i+|ee+)ta(?:ji)?\b|ગીતા/i
+    const GITA_WORDS = /\b(?:shri(?:mad)?|shree(?:mad)?|bh?ag[a-z]*[dt]h?|g(?:i+|ee+)ta(?:ji)?)\b|(?:શ્રીમદ્|શ્રીમદ|ભગવદ્|ભગવદ|ભગવત્|ભગવત)(?=[\s-]|ગીતા)|(?:શ્રીમદ્?)?(?:ભગવ[દત]્?)?ગીતા[\p{L}\p{M}]*/giu
+
+    // "Gita 2.47", "Geeta chapter 2 verse 47", "ગીતા અધ્યાય ૨", or "chapter 2 verse 47", as only the Gita has both here.
+    function directGitaMatch(query) {
+        let q = asciiDigits(query.normalize('NFC')).toLowerCase().replace(GITA_WORDS, ' gita ')
+        const named = GITA_NAME.test(q)
+        const ch = '(?:chapter|chap|ch|adhyaya?|અધ્યાય)', vs = '(?:shloka?|sloka?|verse|શ્લોક)', no = '(?:\\s*(?:no|number|નંબર))?[\\s.#:-]*'
+        q = q.replace(new RegExp(ch + '\\s+(' + NUMBER_WORDS.join('|') + ')\\b', 'g'), (_, w) => 'chapter ' + (NUMBER_WORDS.indexOf(w) + 1))
+        const near = word => Number((new RegExp(word + no + '(\\d{1,3})(?!\\d)').exec(q) || new RegExp('(?<!\\d)(\\d{1,3})(?:st|nd|rd|th|મો|મા|માં)?\\s+' + word + '(?![a-z])').exec(q))?.[1] || 0)
+        const pair = (named ? /(?<!\d)(\d{1,3})\s*[.:\/-]\s*(\d{1,3})(?!\d)/ : /^\s*(\d{1,2})\.(\d{1,2})[\s?!]*$/).exec(q) || (named && /gita\W*(\d{1,3})\s+(\d{1,3})(?!\d)/.exec(q))
+        let c = near(ch), v = near(vs)
+        if (pair) [c, v] = [Number(pair[1]), Number(pair[2])]
+        else if (!named && !(c && v)) return null
+        else if (!c && !v) c = Number(/gita\W*(\d{1,4})(?!\d)/.exec(q)?.[1] || 0)
+        if (!named && VACH_PLACE.test(normalizeVachText(query)) || /bhag[a-z]*tam|ભાગવત/.test(q)) return null
+        if (!c && !v) return null
+        const doc = c && docs.find(d => d.id === 'gita_' + c + (v ? '_' + v : ''))
+        return doc ? [{ doc, score: 110 }] : 'noGita'
+    }
+
     // Only a number on its own, or one next to a word such as "shloka", names a shloka. "I am 10" does not.
     function directShlokaMatch(query) {
-        if (VACH_PLACE.test(normalizeVachText(query)) || /\b(gita|geeta|bhagvat|bhagavat\w*)\b|ગીતા|ભાગવત/i.test(query)) return null
+        if (VACH_PLACE.test(normalizeVachText(query)) || /\b(bhagvat|bhagavat\w*)\b|ભાગવત/i.test(query)
+            || GITA_NAME.test(query) && !/shi(k|ksh)[a-z]*patri|શિક્ષાપત્રી/i.test(query)) return null
         const q = asciiDigits(query.normalize('NFC')).toLowerCase()
         const word = '(?:shikshapatri|shiksha patri|shlokas?|slokas?|shlok|verse|શિક્ષાપત્રી|શ્લોક)'
         const m = /^[\s#]*(\d{1,4})[\s.?!]*$/.exec(q)
@@ -608,29 +1051,112 @@ const SatsangBuddy = (() => {
     function wordIndex() {
         if (index?.docs === docs) return index
         const df = new Map()
-        const rows = docs.map(doc => {
+        const rows = docs.filter(searchable).map(doc => {
             const weights = new Map()
             for (const w of words(doc.searchText + ' ' + (doc.text_gu || ''))) weights.set(w, 1)
             for (const w of words(doc.tags)) weights.set(w, 3)
             for (const w of words(doc.title_en + ' ' + doc.title_gu)) weights.set(w, 4)
-            for (const w of weights.keys()) df.set(w, (df.get(w) || 0) + 1)
+            // Gita verses make their words known, but do not change how much a word counts elsewhere.
+            for (const w of weights.keys()) df.set(w, (df.get(w) || 0) + (doc.type === 'gita' ? 0 : 1))
             return { doc, weights }
         })
-        return index = { docs, rows, idf: w => Math.log(1 + docs.length / (df.get(w) || 0.5)), known: w => df.has(w) }
+        const size = rows.filter(r => r.doc.type !== 'gita').length
+        const sounds = new Map()
+        for (const w of [...df.keys()].sort((a, b) => df.get(a) - df.get(b))) sounds.set(soundKey(w), w)
+        for (const w of STOP_STEMS) sounds.set(soundKey(w), w)
+        return index = { docs, rows, sounds, idf: w => Math.log(1 + size / (df.get(w) || 0.5)), known: w => df.get(w) > 0, seen: w => df.has(w) }
+    }
+
+    // Spelling as it sounds: "bhagwaan", "bhagvan" and "bhagwan" become the same key.
+    const soundKey = w => /^[a-z]+$/.test(w)
+        ? w.replace(/ph/g, 'f').replace(/w/g, 'v').replace(/aa/g, 'a').replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/([a-z])\1/g, '$1').replace(/(.{3})e$/, '$1')
+        : w
+    const GU_ENDING = /(?<=.{2})(ોને|ોનું|ોની|ોનો|ને|નું|ની|નો|ના|નાં|થી|માં|એ|ે)$/u
+    const topicKey = w => soundKey(stem(w))
+    const TOPIC_WORD = new Map(Object.entries(SAME_WORD).flatMap(([word, others]) =>
+        [word, ...others.split(' ')].map(w => [topicKey(w.normalize('NFC')), topicKey(word)])))
+    const phrases = asked => Object.entries(asked).flatMap(([id, list]) => list.split(',').map(p => ({ id, keys: [...new Set(p.trim().split(' ').map(topicKey))] })))
+    const PHRASES = phrases(ASKED), GITA_PHRASES = phrases(GITA_ASKED)
+    const PHRASE_WORDS = new Set(PHRASES.flatMap(p => p.keys))
+    // These help choose between topics, but do not make a topic, and asking with them is never "something else".
+    const LIGHT_WORDS = new Set('god who where wrote do day time make name something someone people good bad happen go be take see say want stop become'.split(' ').map(topicKey))
+    // Words that carry no topic, in English, Gujarati and Gujarati typed in English letters.
+    const EMPTY_WORDS = new Set([...[...STOP_WORDS].filter(w => !TOPIC_WORD.has(topicKey(w)) && !PHRASE_WORDS.has(topicKey(w))),
+        ...('important importance benefit reason everyday daily always every all really keep start try control become treat way while still ever feel feeling cant dont doesnt didnt wont isnt arent im ive whats whos hows off child children kid today now more most too also just like up kind type ' +
+            'bhagavad bhagwad shena shenu kahyu kahe શેના શેનું કહ્યું કહે ' +
+            'aave to lage bolvu bolvo thay hova kem kevi kevu kai rite ne nu ni na su shu che chhe chho karvu karva karvi karvo karvani kare kariye karie chie karu javu jaiye joie mate vishe etle hoy mane mare aapne apne ' +
+            'જવું જઈએ કરવા કરવાનું કરવાં માનવું પહેરીએ પહેરવી ફેરવવી રાખવું દિવસ રોજ આપણો આપણી આપણું કઈ શા કેટલી થયો થઈ થયા હતો હતા બોલ્યો બોલી બનાવવા સારા સારી').split(' ')]
+        .map(topicKey).filter(k => !PHRASE_WORDS.has(k)))
+
+    // One letter wrong, missing, added or swapped.
+    function nearly(a, b) {
+        if (a === b || Math.abs(a.length - b.length) > 1) return a === b
+        let i = 0
+        while (i < a.length && a[i] === b[i]) i++
+        const x = a.slice(i), y = b.slice(i)
+        return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2))
+    }
+
+    function topicWord(word) {
+        let key = topicKey(word)
+        if (!/^[a-z]/.test(word)) {
+            const bare = word.replace(GU_ENDING, '')
+            return TOPIC_WORD.get(key) || (EMPTY_WORDS.has(key) ? '' : TOPIC_WORD.get(bare) || key)
+        }
+        key = TOPIC_WORD.get(key) || key
+        if (EMPTY_WORDS.has(key) || PHRASE_WORDS.has(key)) return PHRASE_WORDS.has(key) ? key : ''
+        // Repair a slip only in a longer word that appears nowhere in our texts, and only if one word fits.
+        if (key.length < 6 || wordIndex().known(stem(word))) return key
+        const fits = [...new Set([...TOPIC_WORD].filter(([k]) => k.length > 4 && nearly(key, k)).map(([, v]) => v)
+            .concat([...PHRASE_WORDS].filter(k => k.length > 4 && nearly(key, k))))]
+        return fits.length === 1 ? fits[0] : key
+    }
+
+    function topicMatch(query, phraseList = PHRASES) {
+        const raw = String(query).normalize('NFC').toLowerCase().replace(/[’']/g, '').match(/[\p{L}\p{M}\p{N}]+/gu) || []
+        const asked = new Set(raw.map(topicWord).filter(Boolean))
+        const weight = k => LIGHT_WORDS.has(k) ? 0.5 : 1
+        let best = null
+        for (const { id, keys } of phraseList) {
+            if (!keys.every(k => asked.has(k))) continue
+            const hit = keys.reduce((sum, k) => sum + weight(k), 0)
+            const rest = [...asked].filter(k => !keys.includes(k))
+            const extra = rest.filter(k => !LIGHT_WORDS.has(k)).length
+            if (extra >= hit) continue
+            const score = hit - extra - rest.length * 0.01
+            if (!best || score > best.score) best = { id, score }
+        }
+        const doc = best && docs.find(d => d.id === best.id)
+        return doc ? [{ doc, score: 50 }] : null
     }
 
     const MIN_COVERAGE = 0.6 // share of the question's meaningful words an answer must contain
     const MIN_WEIGHT = 2 // ignores matches made only of very common words
     const MIN_SIM = 0.45 // semantic similarity needed when the words themselves do not match
 
-    const queryWords = query => [...new Set(words(query))].filter(w => !STOP_STEMS.has(w) && !/^\d+$/.test(w) && (w.length > 1))
+    // An unknown spelling is read as the word in our texts that sounds the same.
+    const asWritten = w => wordIndex().seen(w) || STOP_STEMS.has(w) ? w : wordIndex().sounds.get(soundKey(w)) || w
+    const queryWords = query => [...new Set(words(query).map(asWritten))].filter(w => !STOP_STEMS.has(w) && !/^\d+$/.test(w) && (w.length > 1))
 
     // Returns [{doc, score}], a REPLIES key, or null when the question names no exact verse.
     function exactMatch(query) {
-        return directVachMatch(query) || directShlokaMatch(query)
+        return directVachMatch(query) || directGitaMatch(query) || directShlokaMatch(query)
     }
 
-    function keywordSearch(query) {
+    // A question that names the Gita is answered from the Gita. If nothing there fits, the usual search has its turn.
+    async function gitaMatch(query) {
+        if (!GITA_NAME.test(query)) return null
+        const rest = query.normalize('NFC').replace(GITA_WORDS, ' ')
+        const topic = topicMatch(rest, GITA_PHRASES)
+        if (topic) return topic
+        const left = (rest.toLowerCase().replace(/[’']/g, '').match(/[\p{L}\p{M}\p{N}]+/gu) || []).filter(w => !/^\d+$/.test(w)).map(topicWord).filter(Boolean)
+        if (!left.length) return [{ doc: docs.find(d => d.id === 'qa_gita'), score: 50 }]
+        const found = await search(rest, true)
+        return found.length ? found : null
+    }
+    const isGita = d => d.type === 'gita' || d.type === 'gitach'
+
+    function keywordSearch(query, inGita = false) {
         const tokens = queryWords(query)
         if (!tokens.length) {
             // "Who is Shreeji Maharaj?" is made only of words that are otherwise too common to search.
@@ -639,36 +1165,45 @@ const SatsangBuddy = (() => {
             return doc ? [{ doc, score: 1 }] : []
         }
         const { rows, idf } = wordIndex()
+        const aboutGita = inGita || /arjun|અર્જુન/i.test(query)
         const total = tokens.reduce((sum, w) => sum + idf(w), 0)
         const scored = []
         for (const { doc, weights } of rows) {
-            let matched = 0, score = 0
+            if (inGita && !isGita(doc)) continue
+            let matched = 0, score = 0, hits = 0
             for (const w of tokens) {
                 const weight = weights.get(w)
                 if (!weight) continue
                 matched += idf(w)
+                hits++
                 score += idf(w) * weight
             }
             if (matched < MIN_WEIGHT || matched / total < MIN_COVERAGE) continue
-            scored.push({ doc, score: score / total * (doc.type === 'qa' ? 1.5 : 1) })
+            // The verses use everyday words (light, fire, water), so they answer only questions about the Gita.
+            // Its chapter summaries may answer others, if more than one word fits.
+            if (!aboutGita && (doc.type === 'gita' || doc.type === 'gitach' && hits < 2)) continue
+            // Rules for adults come last unless a child asks for that shloka.
+            scored.push({ doc, score: score / total * (doc.type === 'qa' ? 1.5 : doc.adult ? 0.5 : doc.type === 'gita' ? 0.8 : 1) })
         }
         return scored.sort((a, b) => b.score - a.score).slice(0, 3)
     }
 
-    async function semanticSearch(query) {
-        const byWord = keywordSearch(query)
+    async function semanticSearch(query, inGita) {
+        const byWord = keywordSearch(query, inGita)
         const tokens = queryWords(query)
         // The model reads English only, and guesses when a question is about something we have no text on.
         if (!extractor || !docVectors || !tokens.length || /[\u0A80-\u0AFF]/.test(query) || tokens.some(w => !wordIndex().known(w))) return byWord
         const out = await extractor(query, { pooling: 'mean', normalize: true })
         const kwMap = new Map(byWord.map(x => [x.doc.id, x.score]))
+        const sims = new Map(docs.filter(byMeaning).map((d, i) => [d.id, dot(out.data, docVectors[i])]))
         return docs
-            .map((doc, i) => {
-                const sim = dot(out.data, docVectors[i])
+            .filter(d => searchable(d) && (!inGita || isGita(d)))
+            .map(doc => {
+                const sim = sims.get(doc.id) || 0
                 const kw = kwMap.get(doc.id) || 0
                 return { doc, sim, kw, score: sim + kw * 0.15 + (doc.type === 'qa' ? 0.04 : 0) }
             })
-            .filter(x => x.kw || x.sim >= MIN_SIM)
+            .filter(x => x.kw || x.sim >= MIN_SIM && !x.doc.adult)
             .sort((a, b) => b.score - a.score)
             .slice(0, 3)
     }
@@ -678,14 +1213,24 @@ const SatsangBuddy = (() => {
         if (picked) return [{ doc: picked, score: 100 }]
         const exact = exactMatch(query)
         if (exact) return exact
+        const fromGita = await gitaMatch(query)
+        if (fromGita) return fromGita
+        const rest = query.normalize('NFC').replace(GITA_WORDS, ' ')
+        const asked = GITA_NAME.test(query) ? rest : query
+        return topicMatch(asked) || search(asked)
+    }
+
+    async function search(query, inGita = false) {
         if (aiState === 'ready') {
-            try { return await semanticSearch(query) } catch { }
+            try { return await semanticSearch(query, inGita) } catch { }
         }
-        return keywordSearch(query)
+        return keywordSearch(query, inGita)
     }
 
     const SOURCE = {
         shloka: ['Maharaj teaches us in the Shikshapatri', 'શિક્ષાપત્રીમાં મહારાજ શીખવે છે'],
+        gita: ['From the Bhagavad Gita · In simple words', 'ભગવદ્ ગીતામાંથી · સરળ શબ્દોમાં'],
+        gitach: ['From the Bhagavad Gita · In simple words', 'ભગવદ્ ગીતામાંથી · સરળ શબ્દોમાં'],
         vach: ['From Maharaj’s Vachanamrut', 'મહારાજના વચનામૃતમાંથી']
     }
 
@@ -706,14 +1251,20 @@ const SatsangBuddy = (() => {
         return out.filter(Boolean)
     }
 
-    // The deeper parts behind "Tell me more". Every word comes from the app's own scripture and kirtan text.
+    // The deeper parts behind "Tell me more". Every word comes from the app's own scripture text (and the kirtan, for the few answers that lead to one).
     function moreParts(doc) {
-        if (doc.adult) return [] // the reading page, with a grown-up, is the place for these
+        if (doc.adult || doc.quiet) return [] // the reading page, with a grown-up, is the place for these
         const talk = pick(doc, 'talk')
         const ending = talk ? '\n**' + t('Let’s talk:', 'ચાલો વાત કરીએ:') + '** ' + talk : ''
         if (doc.type === 'shloka') {
             const full = pick(doc, 'full').trim()
             return full && full !== pick(doc, 'text') ? [{ label: ['Original translation', 'મૂળ ભાષાંતર'], text: full + ending }] : []
+        }
+        if (isGita(doc)) {
+            const original = pick(doc, 'orig')
+            return (original ? [{ label: ['Original translation', 'મૂળ ભાષાંતર'], text: original }] : []).concat(chunks(pick(doc, 'full')).slice(0, MAX_PARTS).map(text => ({
+                label: doc.type === 'gita' ? ['What this verse means · Read together', 'આ શ્લોકની સમજ · સાથે વાંચીએ'] : ['More about this chapter', 'આ અધ્યાય વિશે વધારે'], text
+            })))
         }
         if (doc.type === 'vach') {
             if (!doc.hydrated) return []
@@ -732,10 +1283,11 @@ const SatsangBuddy = (() => {
         }
         const related = (RELATED[doc.id] || []).map(id => docs.find(d => d.id === id)).filter(Boolean)
         if (related[0]?.type === 'kirtan') return moreParts(related[0])
-        return related.length ? [{
-            label: ['From the Shikshapatri', 'શિક્ષાપત્રીમાંથી'],
-            text: related.map(d => '**' + pick(d, 'title') + ':** ' + pick(d, 'text')).join('\n')
-        }] : []
+        // One part for each scripture.
+        return [...new Set(related.map(d => d.type))].map(type => ({
+            label: { shloka: ['From the Shikshapatri', 'શિક્ષાપત્રીમાંથી'], vach: ['From the Vachanamrut', 'વચનામૃતમાંથી'] }[type] || SOURCE.gita,
+            text: related.filter(d => d.type === type).map(d => '**' + pick(d, 'title') + ':** ' + pick(d, 'text')).join('\n')
+        }))
     }
 
     const isSafety = m => m.reply === 'selfharm' || m.reply === 'abuse'
@@ -905,9 +1457,9 @@ const SatsangBuddy = (() => {
         dialog.querySelector('#buddy-clear').hidden = !messages.length
         if (!messages.length) {
             list.innerHTML = `<div class="buddy-welcome">
-                <div class="buddy-welcome-icon"><img src="buddy-face.webp" width="200" height="200" alt="" aria-hidden="true"></div>
+                <div class="buddy-welcome-icon"><img src="saarthiAI-face.webp" width="200" height="200" alt="" aria-hidden="true"></div>
                 <h3>${t('Jai Swaminarayan 🙏', 'જય સ્વામિનારાયણ 🙏')}</h3>
-                <p>${t('Come, learn with Ghanshyam Maharaj! What would you like to know today? Ask about Shikshapatri, Nitya Puja, kirtans or good habits.', 'આવો, ઘનશ્યામ મહારાજ સાથે શીખીએ! આજે શું જાણવું છે? શિક્ષાપત્રી, નિત્ય પૂજા, કીર્તન કે સારી આદતો વિશે પૂછો.')}</p>
+                <p>${t('Come, learn with Ghanshyam Maharaj! What would you like to know today? Ask about the Bhagavad Gita, the Shikshapatri, the Vachanamrut or good habits.', 'આવો, ઘનશ્યામ મહારાજ સાથે શીખીએ! આજે શું જાણવું છે? ભગવદ્ ગીતા, શિક્ષાપત્રી, વચનામૃત કે સારી આદતો વિશે પૂછો.')}</p>
             </div>`
             return
         }
@@ -933,7 +1485,7 @@ const SatsangBuddy = (() => {
     async function ask(query, docId, topic) {
         const text = String(query || '').trim()
         if (!text || busy) return
-        const instant = docId || topic ? '' : safetyKind(text) || (isHello(text) ? 'hello' : '')
+        const instant = docId || topic ? '' : safetyKind(text) || (isHello(text) ? 'hello' : isAboutChat(text) ? 'who' : '')
         if (instant) {
             const at = nextTime()
             messages.push({ role: 'user', text, t: at }, { role: 'buddy', reply: instant, t: at })
@@ -989,7 +1541,7 @@ const SatsangBuddy = (() => {
         if (dialog) return dialog
         dialog = document.createElement('dialog')
         dialog.className = 'buddy-dialog'
-        dialog.setAttribute('aria-label', t('Bal Ghanshyam', 'બાલ ઘનશ્યામ'))
+        dialog.setAttribute('aria-label', t('Saarthi AI', 'સારથિ AI'))
         dialog.oncancel = e => { e.preventDefault(); close() }
         dialog.onclick = e => { if (e.target === dialog) close() }
         document.body.append(dialog)
@@ -1001,8 +1553,8 @@ const SatsangBuddy = (() => {
         d.innerHTML = `<div class="buddy-sheet">
             <header class="buddy-head">
                 <div class="buddy-head-title">
-                    <span class="buddy-head-icon"><img src="buddy-face.webp" width="32" height="32" alt="" aria-hidden="true"></span>
-                    <div><strong>${t('Bal Ghanshyam', 'બાલ ઘનશ્યામ')}</strong><small>${t('Learn with Ghanshyam Maharaj', 'ઘનશ્યામ મહારાજ સાથે શીખીએ')}</small></div>
+                    <span class="buddy-head-icon"><img src="saarthiAI-face.webp" width="32" height="32" alt="" aria-hidden="true"></span>
+                    <div><strong>${t('Saarthi AI', 'સારથિ AI')}</strong><small>${t('Learn with Ghanshyam Maharaj', 'ઘનશ્યામ મહારાજ સાથે શીખીએ')}</small></div>
                 </div>
                 <button type="button" class="buddy-clear" id="buddy-clear" hidden>${t('Clear chat', 'ચેટ ભૂંસો')}</button>
                 <button type="button" class="buddy-close" id="buddy-close" aria-label="${t('Close', 'બંધ કરો')}">${closeIcon()}</button>
@@ -1082,15 +1634,15 @@ const SatsangBuddy = (() => {
 
     function ensureFab() {
         if (fab) {
-            fab.setAttribute('aria-label', t('Bal Ghanshyam', 'બાલ ઘનશ્યામ'))
-            fab.title = t('Bal Ghanshyam', 'બાલ ઘનશ્યામ')
+            fab.setAttribute('aria-label', t('Saarthi AI', 'સારથિ AI'))
+            fab.title = t('Saarthi AI', 'સારથિ AI')
             return
         }
         fab = document.createElement('button')
         fab.type = 'button'
         fab.className = 'buddy-fab'
-        fab.setAttribute('aria-label', t('Bal Ghanshyam', 'બાલ ઘનશ્યામ'))
-        fab.title = t('Bal Ghanshyam', 'બાલ ઘનશ્યામ')
+        fab.setAttribute('aria-label', t('Saarthi AI', 'સારથિ AI'))
+        fab.title = t('Saarthi AI', 'સારથિ AI')
         fab.innerHTML = chatIcon()
         fab.onclick = open
         document.body.append(fab)

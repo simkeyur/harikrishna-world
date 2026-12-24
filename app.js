@@ -37,8 +37,24 @@ function setSubnav(opts) {
 function themeChoice() { return get('theme', 'light') === 'dark' ? 'dark' : 'light' }
 function applyTheme() {
     document.documentElement.dataset.theme = themeChoice()
-    $('meta[name="theme-color"]').content = document.documentElement.dataset.theme === 'dark' ? '#101815' : '#fffdf7'
+    matchTopColor()
 }
+// The phone paints the strip behind its clock with theme-color. Match whatever is at the top of the screen now:
+// each full-screen page sets its own --top in CSS, and everything else uses the header's colour.
+const topStrip = document.createElement('i')
+topStrip.className = 'top-strip'
+topStrip.ariaHidden = 'true'
+function matchTopColor() {
+    const el = document.elementFromPoint(innerWidth / 2, 1) || document.documentElement
+    const color = getComputedStyle(el).getPropertyValue('--top').trim(), meta = $('meta[name="theme-color"]')
+    if (color && meta.content !== color) meta.content = color
+    const page = el.closest('dialog.japa,.buddy-dialog,dialog.np-view,dialog.sh-darshan,dialog.sh-aarti,.np,.lok')
+    if (page) { topStrip.style.background = color; if (topStrip.parentNode !== page) page.append(topStrip) }
+    else topStrip.remove()
+}
+let topColorTimer = 0
+new MutationObserver(() => { topColorTimer ||= setTimeout(() => { topColorTimer = 0; matchTopColor() }, 60) })
+    .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'data-view'] })
 applyTheme()
 function showInstall() {
     if (installEvent) { const e = installEvent; installEvent = null; e.prompt(); return }
@@ -223,7 +239,7 @@ function chatCardHtml() {
             : '<p class="chat-cloud-note"><b>' + t('Cloud memory is off.', 'ક્લાઉડ મેમરી બંધ છે.') + '</b> ' + t('If you turn it on, your last 30 questions are saved in the cloud with your sign-in account, so your other devices can show them. Anyone using that account can read them. Children, please ask a parent first.', 'ચાલુ કરશો તો તમારા છેલ્લા ૩૦ પ્રશ્નો તમારા સાઇન-ઇન એકાઉન્ટ સાથે ક્લાઉડમાં સચવાશે, જેથી બીજા ઉપકરણો પર દેખાય. એ એકાઉન્ટ વાપરનાર કોઈ પણ તે વાંચી શકે છે. બાળકો, પહેલા માતા-પિતાને પૂછો.') + '</p>' +
               '<button type="button" class="minor" id="chat-sync-on">' + t('Sync chat memory to cloud', 'ચેટ મેમરી ક્લાઉડમાં સિંક કરો') + '</button>'
     return '<div class="set-card" id="chat-card" data-state="' + esc((s.user?.uid || '') + (s.chatSync ? ':on' : '')) + '"><h3>' + t('About the AI chat', 'AI ચેટ વિશે') + '</h3>' +
-        '<p>' + t('Bal Ghanshyam is an offline chat that runs completely on your device. Answers come from the scriptures and kirtans in this app. Your questions are not collected, and your chat stays on this device unless you choose cloud memory below. When online, it may download a search helper, but your questions are not sent with it.', 'બાલ ઘનશ્યામ એક ઑફલાઇન ચેટ છે, જે સંપૂર્ણપણે તમારા ઉપકરણ પર ચાલે છે. જવાબો આ એપનાં શાસ્ત્રો અને કીર્તનોમાંથી આવે છે. તમારા પ્રશ્નો એકત્ર કરાતા નથી, અને તમે નીચે ક્લાઉડ મેમરી પસંદ ન કરો ત્યાં સુધી ચેટ આ ઉપકરણ પર જ રહે છે. ઑનલાઇન હો ત્યારે તે શોધ માટેનું સાધન ડાઉનલોડ કરી શકે છે, પણ તમારા પ્રશ્નો તેની સાથે મોકલાતા નથી.') + '</p>' +
+        '<p>' + t('Saarthi AI is an offline chat that runs completely on your device. It does not make up answers: it finds them in the Bhagavad Gita, the Shikshapatri and the Vachanamrut in this app. Your questions are not collected, and your chat stays on this device unless you choose cloud memory below. When online, it may download a search helper, but your questions are not sent with it.', 'સારથિ AI એક ઑફલાઇન ચેટ છે, જે સંપૂર્ણપણે તમારા ઉપકરણ પર ચાલે છે. તે જાતે જવાબ બનાવતી નથી: આ એપની ભગવદ્ ગીતા, શિક્ષાપત્રી અને વચનામૃતમાંથી શોધે છે. તમારા પ્રશ્નો એકત્ર કરાતા નથી, અને તમે નીચે ક્લાઉડ મેમરી પસંદ ન કરો ત્યાં સુધી ચેટ આ ઉપકરણ પર જ રહે છે. ઑનલાઇન હો ત્યારે તે શોધ માટેનું સાધન ડાઉનલોડ કરી શકે છે, પણ તમારા પ્રશ્નો તેની સાથે મોકલાતા નથી.') + '</p>' +
         cloud + '</div>'
 }
 function bindChatCard() {
@@ -613,7 +629,7 @@ function render() {
     }
     if (view === 'buddy') {
         location.replace('#home')
-        setTimeout(() => SatsangBuddy.open(), 0)
+        setTimeout(() => SaarthiAI.open(), 0)
         return
     }
     if (!waiting && (![...gameList().map(([id]) => id), 'library', 'quiz', 'home', 'nitya-kram', 'play', 'watch', 'shikshapatri', 'all', 'topic', 'read', 'gita', 'vach', 'bhag', 'kirtans', 'settings', 'admin'].includes(view) || view === 'topic' && !topics[k] || view === 'read' && !data[k - 1] || (view === 'quiz' && id && id !== 'vach' && id !== 'gita' && id !== 'bhag' && !quiz))) view = 'home'
@@ -634,7 +650,7 @@ function render() {
         document.body.style.removeProperty('--topic-bg')
     }
     setSubnav(null)
-    setupNav(view); if (typeof SatsangBuddy !== 'undefined') SatsangBuddy.ensureFab(); renderSliderDock(waiting ? '' : view, k, gitaVerse); syncStickyOffset(); const main = $('main')
+    setupNav(view); if (typeof SaarthiAI !== 'undefined') SaarthiAI.ensureFab(); renderSliderDock(waiting ? '' : view, k, gitaVerse); syncStickyOffset(); const main = $('main')
     if (waiting) {
         activeQuiz = null
         main.innerHTML = `<p class="book-wait" role="status">${bookFailed ?

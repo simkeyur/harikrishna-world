@@ -55,9 +55,12 @@
 /* The dialog fills the viewport, keeping the entire 9:16 portrait visible. */
 html:has(.sh-darshan[open]){overflow:hidden}
 .shrine canvas{cursor:zoom-in}
-dialog.sh-darshan{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;overflow:hidden;background:#100e0b;color:white}
+dialog.sh-darshan{--top:#100e0b;position:fixed;inset:0;margin:0;padding:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;overflow:hidden;background:#100e0b;color:white}
 .sh-darshan::backdrop{background:#100e0b;backdrop-filter:none}
-.sh-darshan canvas{height:100%;object-fit:contain;cursor:pointer;background:#100e0b}
+.sh-darshan canvas{position:absolute;inset:0;margin:auto;width:min(100vw,56.25dvh);height:auto;cursor:pointer}
+@media(max-aspect-ratio:9/16){:is(.sh-darshan,.aarti-stage)>canvas:not(.sh-melt){mask-image:linear-gradient(transparent,#000 7% 95%,transparent)}}
+.sh-aarti:has(>.sh-melt) .aarti-stage{overflow:visible} /* the arms carry on below the picture */
+dialog>canvas.sh-melt{position:absolute;z-index:-1;inset:0;margin:0;width:100%;height:100%;max-width:none;object-fit:fill;pointer-events:none}
 .sh-darshan>div:not([hidden]){position:absolute;inset:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) auto max(12px,env(safe-area-inset-left));display:flex;justify-content:space-between;pointer-events:none}
 .sh-darshan :is(button,a){pointer-events:auto;display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;border-radius:24px;padding:0;background:#17130dcc;color:white;border:1px solid #ffffff68;font-size:.94rem;font-weight:800;backdrop-filter:blur(12px)}
 .sh-darshan a.sh-download{padding:0 16px}
@@ -93,8 +96,9 @@ dialog.sh-darshan{position:fixed;inset:0;margin:0;padding:0;width:100%;height:10
 .sh-looks>div:nth-child(-n+4) button{width:calc((100% - 12px)/3);max-width:58px}
 
 html:has(.sh-aarti[open]){overflow:hidden}
-dialog.sh-aarti{position:fixed;inset:0;padding:0;border:0;border-radius:0;margin:0;background:#170f08;width:100%;height:100dvh;max-width:none;max-height:none;color:white;overflow:hidden}
+dialog.sh-aarti{--top:#170f08;position:fixed;inset:0;padding:0;border:0;border-radius:0;margin:0;background:#170f08;width:100%;height:100dvh;max-width:none;max-height:none;color:white;overflow:hidden}
 .sh-aarti[open]{display:grid;place-items:center}
+html[data-theme=dark] dialog.sh-aarti{background:#170f08}
 .sh-aarti::backdrop{background:#170f08}
 .aarti-stage{position:relative;width:min(100vw,56.25dvh);aspect-ratio:9/16;overflow:hidden;cursor:pointer}
 .aarti-stage,.aarti-hold{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}

@@ -1,4 +1,4 @@
-/* Bal Ghanshyam — Minimalistic Floating Chat Bubble & Full-Screen Sheet */
+/* Saarthi AI — Minimalistic Floating Chat Bubble & Full-Screen Sheet */
 .buddy-fab{
  position:fixed;z-index:28;right:20px;bottom:22px;
  width:58px;height:58px;border-radius:50%;padding:0;
@@ -20,7 +20,7 @@ body[data-view="shangar"] .buddy-fab{display:none}
 
 @media(max-width:1060px){
  .buddy-fab{
-  left:calc(50% + min(calc(48vw - 37px),224px) - 36px + 10px);
+  left:calc(50% + min(calc(48vw - 41px),224px) - 40px + 8px); /* 8px after the bottom menu, with room on the right */
   right:auto;
   bottom:calc(12px + env(safe-area-inset-bottom));
   width:68px;height:68px;
@@ -33,7 +33,7 @@ body[data-view="shangar"] .buddy-fab{display:none}
 body.buddy-open{overflow:hidden;touch-action:none}
 /* Full-screen minimalistic sheet (overrides global dialog radius/max-width on mobile) */
 .buddy-dialog{
- position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0!important;
+ --top:#fcfbf7;position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0!important;
  width:100vw;max-width:none!important;height:100dvh;max-height:none!important;
  background:#fcfbf7;color:inherit;overflow:hidden;overscroll-behavior:none;
 }
@@ -79,7 +79,7 @@ body.buddy-open{overflow:hidden;touch-action:none}
  flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
  overscroll-behavior:contain;touch-action:pan-y;
  padding:14px 14px 16px;display:flex;flex-direction:column;gap:12px;
- background:#fbf8f0 url(buddy-paper.webp) 0 0/170px;
+ background:#fbf8f0 url(saarthiAI-paper.webp) 0 0/170px;
 }
 .buddy-welcome{margin:auto 0;text-align:center;padding:20px 14px;color:#556f66}
 .buddy-welcome-icon{
@@ -183,11 +183,11 @@ html[data-theme=dark] .buddy-note{color:var(--muted)}
 
 /* Dark mode */
 html[data-theme=dark] .buddy-fab{border-color:rgba(255,255,255,.22);background:linear-gradient(135deg,#22976d,#18694d)}
-html[data-theme=dark] .buddy-dialog{background:#101815}
+html[data-theme=dark] .buddy-dialog{--top:#101815;background:#101815}
 @media(min-width:720px){html[data-theme=dark] .buddy-dialog{background:transparent}}
 html[data-theme=dark] .buddy-prose hr{border-top-color:var(--line)}
 html[data-theme=dark] .buddy-sheet,html[data-theme=dark] .buddy-footer{background:#101815;border-color:var(--line)}
-html[data-theme=dark] .buddy-messages{background:linear-gradient(rgba(19,28,24,.5),rgba(19,28,24,.5)),#131c18 url(buddy-paper.webp) 0 0/170px}
+html[data-theme=dark] .buddy-messages{background:linear-gradient(rgba(19,28,24,.5),rgba(19,28,24,.5)),#131c18 url(saarthiAI-paper.webp) 0 0/170px}
 html[data-theme=dark] .buddy-head{background:rgba(16,24,21,.92);border-color:var(--line)}
 html[data-theme=dark] .buddy-head-icon{background:#2d2515;border-color:#5d471e}
 html[data-theme=dark] .buddy-head-title strong,html[data-theme=dark] .buddy-welcome h3,html[data-theme=dark] .buddy-title,html[data-theme=dark] .buddy-prose h4{color:var(--ink)}

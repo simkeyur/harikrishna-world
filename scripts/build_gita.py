@@ -30,3 +30,4 @@ for c in sorted(chapters,key=lambda x:x['chapter_number']):
       'sum_en':c['chapter_summary'].strip(),'sum_hi':c['chapter_summary_hindi'].strip(),'sum_gu':sum_gu[str(n)],'count':c['verses_count']})
 json.dump(idx,open(out+'chapters.json','w'),ensure_ascii=False,separators=(',',':'))
 print(sum(x['count'] for x in idx),'verses')
+import add_gita_kids  # puts the kids' retellings back in

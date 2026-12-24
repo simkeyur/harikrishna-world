@@ -58,7 +58,7 @@ function device(saved, uid = 'u1') {
     await second.sync.syncNow()
     assert.equal(cloud.get('users/u1/sync/prefs'), before)
 
-    // Bal Ghanshyam chat: both devices end with both sets of questions, in order, and clearing reaches both.
+    // Saarthi AI chat: both devices end with both sets of questions, in order, and clearing reaches both.
     const ask = (q, t) => ({ d: ['shloka_1'], p: 0, q, t })
     const asked = d => (d.read('buddy-chat')?.items || []).map(x => x.q).join()
     first.write('buddy-chat', { cleared: 0, items: [ask('phone 1', 10), ask('phone 2', 30)], owner: '' })
