@@ -15,6 +15,7 @@ From this directory, run `python3 -m http.server 8000` and open <http://localhos
 - `scripts/build_db.py` & `scripts/import_quizzes.py` — database rebuild and quiz import helpers.
 - `sw.js` — offline service worker. After changing any file, run `node scripts/update_offline.cjs` so phones download only what changed (the deploy also runs it). The `core` list is downloaded on the first visit and may not exceed 8 MB. Everything else belongs in a pack.
 - `offline.js` — saves a pack when its game or book is opened, or all of them from Settings > Use without internet. With the browser's data saver on, only the files a page shows are saved.
+- `scripts/run_tests.cjs` — runs every `scripts/test_*.cjs`. The deploy runs it first and stops if any test fails.
 - `firebase.json` & `.firebaserc` — Firebase Hosting config for `harikrishna-world`.
 
 

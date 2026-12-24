@@ -15,12 +15,19 @@ const download = async r => {
     if (broken.has(path)) throw new TypeError('offline')
     return new Response(body(path))
 }
+// Holds bytes, as a real cache does. Copying one Response again and again fails on Node 20.
+const keep = async res => ({ bytes: await res.arrayBuffer(), status: res.status, headers: res.headers })
 const shelf = () => {
     const map = new Map()
     return {
         map,
-        async match(r) { return map.get(pathOf(r))?.clone() },
-        async put(r, res) { map.set(pathOf(r), res) },
+        async match(r) {
+            const path = pathOf(r)
+            if (map.get(path) instanceof Response) map.set(path, keep(map.get(path)))
+            const saved = await map.get(path)
+            return saved && new Response(saved.bytes, saved)
+        },
+        async put(r, res) { map.set(pathOf(r), await keep(res)) },
         async add(r) { map.set(pathOf(r), await download(r)) },
         async keys() { return [...map.keys()].map(p => new Request(p)) }
     }

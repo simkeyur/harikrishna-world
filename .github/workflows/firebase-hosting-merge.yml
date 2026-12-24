@@ -25,6 +25,10 @@ jobs:
         run: python3 scripts/watch_feed.py
       - name: Refresh offline fingerprints
         run: node scripts/update_offline.cjs
+      # A failed test stops the job here, so the live site keeps its last good version.
+      - name: Run all tests
+        if: github.event_name != 'schedule' || steps.videos.outputs.changed == 'true'
+        run: node scripts/run_tests.cjs
       - uses: FirebaseExtended/action-hosting-deploy@v0
         if: github.event_name != 'schedule' || steps.videos.outputs.changed == 'true'
         with:
