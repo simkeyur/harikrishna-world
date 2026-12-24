@@ -189,10 +189,59 @@ function showSignOutDialog() {
     dialog.onclose = () => dialog.remove()
     dialog.showModal()
 }
+// The app's own "are you sure?" box. It opens above any other dialog, such as the chat.
+function confirmDialog({ title, text, action, onConfirm }) {
+    const dialog = document.createElement('dialog')
+    dialog.className = 'sync-dialog confirm-dialog'
+    dialog.setAttribute('aria-labelledby', 'confirm-title')
+    dialog.innerHTML = '<h3 id="confirm-title">' + esc(title) + '</h3><p>' + esc(text) + '</p>' +
+        '<div class="sync-dialog-actions">' +
+        '<button type="button" class="minor" id="confirm-cancel" autofocus>' + t('Cancel', 'રદ કરો') + '</button>' +
+        '<button type="button" class="minor sync-danger" id="confirm-ok">' + esc(action) + '</button></div>'
+    document.body.append(dialog)
+    const close = () => { dialog.close(); dialog.remove() }
+    dialog.querySelector('#confirm-cancel').onclick = close
+    dialog.querySelector('#confirm-ok').onclick = () => { close(); onConfirm() }
+    dialog.onclick = e => { if (e.target === dialog) close() }
+    dialog.onclose = () => dialog.remove()
+    dialog.showModal()
+}
 function bindSyncCard() {
     if ($('#sync-signin')) $('#sync-signin').onclick = () => CloudSync.signIn()
     if ($('#sync-now')) $('#sync-now').onclick = () => CloudSync.syncNow()
     if ($('#sync-signout')) $('#sync-signout').onclick = showSignOutDialog
+    bindChatCard()
+}
+// Explains the chat before anything can leave the device. Cloud memory is off until someone turns it on here.
+function chatCardHtml() {
+    const s = typeof CloudSync === 'undefined' ? {} : CloudSync.getState()
+    const cloud = !s.user
+        ? '<p class="chat-cloud-note">' + t('Want your chat on another device too? Sign in above first, then you can choose to turn on cloud memory here.', 'બીજા ઉપકરણ પર પણ ચેટ જોઈએ છે? પહેલા ઉપર સાઇન ઇન કરો, પછી અહીં ક્લાઉડ મેમરી ચાલુ કરવાનું પસંદ કરી શકશો.') + '</p>'
+        : s.chatSync
+            ? '<p class="chat-cloud-note"><b>' + t('Cloud memory is on for this device.', 'આ ઉપકરણ માટે ક્લાઉડ મેમરી ચાલુ છે.') + '</b> ' + t('Your last 30 questions are saved in the cloud with your sign-in account, and anyone using that account can read them.', 'તમારા છેલ્લા ૩૦ પ્રશ્નો તમારા સાઇન-ઇન એકાઉન્ટ સાથે ક્લાઉડમાં સચવાય છે, અને એ એકાઉન્ટ વાપરનાર કોઈ પણ તે વાંચી શકે છે.') + '</p>' +
+              '<button type="button" class="minor" id="chat-sync-off">' + t('Turn off & delete cloud copy', 'બંધ કરો અને ક્લાઉડ નકલ ભૂંસો') + '</button>'
+            : '<p class="chat-cloud-note"><b>' + t('Cloud memory is off.', 'ક્લાઉડ મેમરી બંધ છે.') + '</b> ' + t('If you turn it on, your last 30 questions are saved in the cloud with your sign-in account, so your other devices can show them. Anyone using that account can read them. Children, please ask a parent first.', 'ચાલુ કરશો તો તમારા છેલ્લા ૩૦ પ્રશ્નો તમારા સાઇન-ઇન એકાઉન્ટ સાથે ક્લાઉડમાં સચવાશે, જેથી બીજા ઉપકરણો પર દેખાય. એ એકાઉન્ટ વાપરનાર કોઈ પણ તે વાંચી શકે છે. બાળકો, પહેલા માતા-પિતાને પૂછો.') + '</p>' +
+              '<button type="button" class="minor" id="chat-sync-on">' + t('Sync chat memory to cloud', 'ચેટ મેમરી ક્લાઉડમાં સિંક કરો') + '</button>'
+    return '<div class="set-card" id="chat-card" data-state="' + esc((s.user?.uid || '') + (s.chatSync ? ':on' : '')) + '"><h3>' + t('About the AI chat', 'AI ચેટ વિશે') + '</h3>' +
+        '<p>' + t('Bal Ghanshyam is an offline chat that runs completely on your device. Answers come from the scriptures and kirtans in this app. Your questions are not collected, and your chat stays on this device unless you choose cloud memory below. When online, it may download a search helper, but your questions are not sent with it.', 'બાલ ઘનશ્યામ એક ઑફલાઇન ચેટ છે, જે સંપૂર્ણપણે તમારા ઉપકરણ પર ચાલે છે. જવાબો આ એપનાં શાસ્ત્રો અને કીર્તનોમાંથી આવે છે. તમારા પ્રશ્નો એકત્ર કરાતા નથી, અને તમે નીચે ક્લાઉડ મેમરી પસંદ ન કરો ત્યાં સુધી ચેટ આ ઉપકરણ પર જ રહે છે. ઑનલાઇન હો ત્યારે તે શોધ માટેનું સાધન ડાઉનલોડ કરી શકે છે, પણ તમારા પ્રશ્નો તેની સાથે મોકલાતા નથી.') + '</p>' +
+        cloud + '</div>'
+}
+function bindChatCard() {
+    if ($('#chat-sync-on')) $('#chat-sync-on').onclick = () => CloudSync.setChatSync(true)
+    if ($('#chat-sync-off')) $('#chat-sync-off').onclick = () => confirmDialog({
+        title: t('Turn off cloud memory?', 'ક્લાઉડ મેમરી બંધ કરવી છે?'),
+        text: t('The cloud copy will be deleted. The chat on this device stays. If another device still has cloud memory on, it will keep saving its own chat.', 'ક્લાઉડ નકલ ભૂંસાઈ જશે. આ ઉપકરણ પરની ચેટ રહેશે. બીજા ઉપકરણ પર ક્લાઉડ મેમરી ચાલુ હશે તો તે પોતાની ચેટ સાચવતું રહેશે.'),
+        action: t('Turn off & delete', 'બંધ કરો અને ભૂંસો'),
+        onConfirm: () => CloudSync.setChatSync(false)
+    })
+}
+function updateChatCard() {
+    const card = $('#chat-card')
+    if (!card) return
+    const fresh = chatCardHtml()
+    if (fresh.includes('data-state="' + esc(card.dataset.state) + '"')) return
+    card.outerHTML = fresh
+    bindChatCard()
 }
 function adminCardHtml() {
     if (typeof CloudSync === 'undefined' || !CloudSync.isAdmin()) return ''
@@ -211,6 +260,7 @@ function settingsPage() {
         '</div>' +
         syncCardHtml() +
         adminCardHtml() +
+        chatCardHtml() +
         (installed ? '' : '<div class="set-card"><h3>' + t('Install the app', 'એપ ઇન્સ્ટોલ કરો') + '</h3><p>' + t('Add Harikrishna World to your home screen to use it like an app, even offline.', 'હરિકૃષ્ણ વર્લ્ડને હોમ સ્ક્રીન પર ઉમેરો, જેથી એપની જેમ ઑફલાઇન પણ વાપરી શકાય.') + '</p><button type="button" class="minor" id="install">' + svg('<path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6"/>') + ' ' + t('Add to Home Screen', 'હોમ સ્ક્રીન પર ઉમેરો') + '</button></div>') +
         '<div class="set-card set-about"><h3>' + t('About', 'વિશે') + '</h3>' +
         '<p class="about-makers">' + t('From the makers of ', '') +
@@ -1035,6 +1085,7 @@ if (typeof CloudSync !== 'undefined') {
         const card = $('#sync-card')
         if (card) {
             updateSyncCardInPlace(card, s)
+            updateChatCard()
             const adminCard = $('#admin-card')
             if (s.isAdmin && !adminCard) {
                 $('#sync-card')?.insertAdjacentHTML('afterend', adminCardHtml())

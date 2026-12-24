@@ -23,7 +23,7 @@ const AdminDashboard = (() => {
         vachanamrut: 'Vachanamrut',
         bhagavatam: 'Bhagavatam',
         settings: 'Settings',
-        buddy: 'Satsang Buddy'
+        buddy: 'Bal Ghanshyam'
     }
 
     let range = 7 // 1 | 7 | 30

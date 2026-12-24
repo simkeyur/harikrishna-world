@@ -1,4 +1,4 @@
-/* Satsang Buddy — Minimalistic Floating Chat Bubble & Full-Screen Sheet */
+/* Bal Ghanshyam — Minimalistic Floating Chat Bubble & Full-Screen Sheet */
 .buddy-fab{
  position:fixed;z-index:28;right:20px;bottom:22px;
  width:58px;height:58px;border-radius:50%;padding:0;
@@ -79,10 +79,11 @@ body.buddy-open{overflow:hidden;touch-action:none}
  flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
  overscroll-behavior:contain;touch-action:pan-y;
  padding:14px 14px 16px;display:flex;flex-direction:column;gap:12px;
+ background:#fbf8f0 url(buddy-paper.webp) 0 0/170px;
 }
 .buddy-welcome{margin:auto 0;text-align:center;padding:20px 14px;color:#556f66}
 .buddy-welcome-icon{
- width:56px;height:56px;border-radius:50%;margin:0 auto 10px;
+ width:clamp(96px,26vh,200px);aspect-ratio:1;border-radius:50%;margin:0 auto 14px;
  display:grid;place-items:center;background:transparent;
 }
 .buddy-welcome-icon img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(17,74,56,.18))}
@@ -106,6 +107,9 @@ body.buddy-open{overflow:hidden;touch-action:none}
  color:#203f35;font-size:.87rem;line-height:1.5;font-weight:500;
  display:grid;gap:6px;
 }
+.buddy-msg.is-buddy .buddy-bubble.buddy-safety{border:1px solid #d9a441;border-radius:14px;padding:12px 14px}
+.buddy-note{display:block;font-size:.75rem;font-weight:700;color:#687f76}
+html[data-theme=dark] .buddy-note{color:var(--muted)}
 .buddy-title{font-size:.9rem;font-weight:800;color:#164e3c;line-height:1.3}
 .buddy-prose p{margin:0}
 .buddy-prose h4{margin:4px 0 0;font-size:.86rem;font-weight:800;color:#164e3c}
@@ -120,6 +124,10 @@ body.buddy-open{overflow:hidden;touch-action:none}
 }
 .buddy-link{background:#e7f4ec;color:#155942;border:1px solid #cfe6d8}
 .buddy-link:hover{background:#d7ecdf}
+.buddy-more{font-family:inherit;cursor:pointer;background:#17634a;color:#fff;border-color:#17634a}
+.buddy-more:hover{background:#124e3a}
+.buddy-clear{margin-left:auto;padding:8px 10px;border:0;background:transparent;color:#687f76;font:700 .74rem Nunito,sans-serif;cursor:pointer}
+.buddy-clear[hidden]{display:none}
 .buddy-ref-chip{background:#f3f1ea;color:#466057;border:1px solid #e4e0d5}
 .buddy-ref-chip:hover{background:#e9e6dc}
 
@@ -179,6 +187,7 @@ html[data-theme=dark] .buddy-dialog{background:#101815}
 @media(min-width:720px){html[data-theme=dark] .buddy-dialog{background:transparent}}
 html[data-theme=dark] .buddy-prose hr{border-top-color:var(--line)}
 html[data-theme=dark] .buddy-sheet,html[data-theme=dark] .buddy-footer{background:#101815;border-color:var(--line)}
+html[data-theme=dark] .buddy-messages{background:linear-gradient(rgba(19,28,24,.5),rgba(19,28,24,.5)),#131c18 url(buddy-paper.webp) 0 0/170px}
 html[data-theme=dark] .buddy-head{background:rgba(16,24,21,.92);border-color:var(--line)}
 html[data-theme=dark] .buddy-head-icon{background:#2d2515;border-color:#5d471e}
 html[data-theme=dark] .buddy-head-title strong,html[data-theme=dark] .buddy-welcome h3,html[data-theme=dark] .buddy-title,html[data-theme=dark] .buddy-prose h4{color:var(--ink)}
@@ -192,3 +201,5 @@ html[data-theme=dark] .buddy-link{background:#163328;color:#a8e6c8;border-color:
 html[data-theme=dark] .buddy-ref-chip{background:var(--surface);color:var(--muted);border-color:var(--line)}
 html[data-theme=dark] .buddy-chip{background:var(--surface);border-color:var(--line);color:var(--ink)}
 html[data-theme=dark] .buddy-form{background:var(--surface);border-color:var(--line)}
+html[data-theme=dark] .buddy-more{background:#22976d;color:#fff;border-color:#22976d}
+html[data-theme=dark] .buddy-clear{color:var(--muted)}

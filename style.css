@@ -581,6 +581,9 @@ body.has-subnav main{padding-top:10px}
 .segs{display:flex;gap:6px;padding:4px;border-radius:40px;background:#f5f2e9}
 .seg{flex:1;padding:10px 8px;border-radius:30px;font-weight:800;color:#2c4d43;min-height:44px}
 .seg.on{background:#17634a;color:#fff;box-shadow:0 2px 6px #17634a40}
+.set-card .chat-cloud-note{padding-top:12px;border-top:1px solid #e7e4d9}
+.set-card .chat-cloud-note:last-child{margin-bottom:0}
+html[data-theme=dark] .set-card .chat-cloud-note{border-color:var(--line)}
 .set-card .minor{display:inline-flex;align-items:center;gap:8px}
 .sync-google-btn{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:30px;background:#fff;color:#1f2937;border:1px solid #d7d2c4;font-weight:800;font-size:.95rem;min-height:44px;box-shadow:0 2px 4px rgba(0,0,0,.06)}
 .sync-google-btn:hover{background:#f9f7f0}
@@ -609,6 +612,7 @@ body.has-subnav main{padding-top:10px}
 .sync-dialog h3{margin:0 0 8px}
 .sync-dialog p{margin:0 0 16px;color:#466057;line-height:1.45;font-weight:600}
 .sync-dialog-actions{display:grid;gap:8px}
+.confirm-dialog .sync-dialog-actions{grid-template-columns:1fr 1fr}
 .sync-dialog-actions button{width:100%;justify-content:center;padding:11px 14px}
 .sync-danger{background:#fdecec!important;color:#a61b1b!important}
 .sync-danger:hover{background:#fbd6d6!important}

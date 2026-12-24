@@ -1,5 +1,22 @@
 /* Optional Google Sign-In & Cloud Sync (Firebase Auth + Firestore).
  * Offline-first: Firebase SDK is only loaded when the user signs in or has an active session. */
+
+// Combines two copies of the Bal Ghanshyam chat (see buddy.js): every question from both, oldest first,
+// without anything asked before the chat was last cleared on either device.
+function mergeBuddyChat(a, b) {
+    const time = v => Number.isFinite(v) && v > 0 ? v : 0
+    const cleared = Math.max(time(a?.cleared), time(b?.cleared))
+    const seen = new Map()
+    for (const x of [a, b].flatMap(c => Array.isArray(c?.items) ? c.items : [])) {
+        if (!x || typeof x.q !== 'string' || time(x.t) <= cleared) continue
+        const q = x.q.slice(0, 300)
+        // Fields stay in A to Z order, so the cloud copy and the local copy compare as equal.
+        if (Array.isArray(x.d)) seen.set(x.t + q, { d: x.d.filter(id => typeof id === 'string').slice(0, 3), p: time(x.p), q, t: x.t })
+        else if (typeof x.r === 'string') seen.set(x.t + q, { q, r: x.r, t: x.t })
+    }
+    return { cleared, items: [...seen.values()].sort((x, y) => x.t - y.t).slice(-30), owner: a?.owner || b?.owner || '' }
+}
+
 const CloudSync = (() => {
     const SDK_VERSION = '11.6.0'
     const SDK_BASE = `https://www.gstatic.com/firebasejs/${SDK_VERSION}/`
@@ -19,6 +36,10 @@ const CloudSync = (() => {
     const META_DIRTY_PREFS = 'sp-sync-dirty-prefs'
     const META_DIRTY_QUIZ = 'sp-sync-dirty-quiz'
     const META_REDIRECT = 'sp-sync-redirect'
+    // The Bal Ghanshyam chat leaves this device only after someone turns it on in Settings. Each device and
+    // each account is asked separately, so both of these hold the uid of the account that chose.
+    const META_CHAT = 'sp-sync-chat'
+    const META_CHAT_DROP = 'sp-sync-chat-drop' // turned off again: the cloud copy still has to be deleted
     const SKIP_KEYS = new Set(['watch-feed'])
     const KEEP_ON_CLEAR = new Set(['lang', 'theme', 'watch-feed'])
 
@@ -50,6 +71,23 @@ const CloudSync = (() => {
         }
     }
 
+    const chatSyncOn = () => !!user && localStorage.getItem(META_CHAT) === user.uid
+
+    function setChatSync(on) {
+        if (!user) return
+        try {
+            if (on) {
+                localStorage.setItem(META_CHAT, user.uid)
+                localStorage.removeItem(META_CHAT_DROP)
+            } else {
+                localStorage.removeItem(META_CHAT)
+                localStorage.setItem(META_CHAT_DROP, user.uid)
+            }
+        } catch { return }
+        scheduleSync('prefs')
+        return syncAll({ manual: true, scope: 'prefs' })
+    }
+
     function getState() {
         const hasCloud = !!user && !!lastSyncedAt
         return {
@@ -60,6 +98,7 @@ const CloudSync = (() => {
                 photo: user.photoURL || ''
             } : null,
             isAdmin: adminUser,
+            chatSync: chatSyncOn(),
             status,
             error: errorMsg,
             lastSyncedAt,
@@ -110,6 +149,11 @@ const CloudSync = (() => {
     function mergeKey(k, localVal, remoteVal, localTs, remoteTs) {
         if (localVal === undefined) return { val: remoteVal, ts: remoteTs }
         if (remoteVal === undefined) return { val: localVal, ts: localTs }
+
+        // Bal Ghanshyam chat: questions from both devices
+        if (k === 'buddy-chat') {
+            return { val: mergeBuddyChat(localVal, remoteVal), ts: Math.max(localTs, remoteTs) }
+        }
 
         // Vastra / Shangar favorites: union & dedupe
         if (k === 'shangar-favorites' && Array.isArray(localVal) && Array.isArray(remoteVal)) {
@@ -268,21 +312,59 @@ const CloudSync = (() => {
         return err?.message || 'Sync error'
     }
 
+    // Firestore rejects an array directly inside another array (the word game saves its paths that way).
+    // Those values travel as JSON text in a separate map, which older app versions simply ignore.
+    function hasNestedArray(v) {
+        if (!v || typeof v !== 'object') return false
+        if (Array.isArray(v) && v.some(Array.isArray)) return true
+        return Object.values(v).some(hasNestedArray)
+    }
+
+    function packPrefs(all) {
+        const data = {}, json = {}
+        for (const [k, v] of Object.entries(all)) {
+            if (hasNestedArray(v)) json[k] = JSON.stringify(v)
+            else data[k] = v
+        }
+        return { data, json }
+    }
+
+    function unpackPrefs(remote) {
+        const all = { ...(remote && typeof remote.data === 'object' && remote.data) }
+        for (const [k, text] of Object.entries((remote && remote.json) || {})) {
+            try { all[k] = JSON.parse(text) } catch { }
+        }
+        return all
+    }
+
     async function syncPrefs() {
         if (!fb || !user) return false
         const { doc, getDoc, setDoc } = fb.fsMod
         const ref = doc(fb.db, 'users', user.uid, 'sync', 'prefs')
         const snap = await getDoc(ref)
         const remote = snap.exists() ? snap.data() : null
-        const remoteData = (remote && typeof remote.data === 'object' && remote.data) || {}
+        const remoteData = unpackPrefs(remote)
         const remoteTs = (remote && typeof remote.ts === 'object' && remote.ts) || {}
 
         const { data: localData, ts: localTs } = collectLocalPrefs()
+        // Without permission on this device, the chat here is not sent and a chat in the cloud is not fetched.
+        // The cloud copy from the family's other devices is left as it is, unless they asked to delete it.
+        const chatOn = chatSyncOn()
+        const dropChat = !chatOn && localStorage.getItem(META_CHAT_DROP) === user.uid
+        const cloudChat = chatOn ? undefined : remoteData['buddy-chat']
+        if (!chatOn) {
+            delete localData['buddy-chat']
+            delete remoteData['buddy-chat']
+        }
+        // A chat saved under one account never moves into another account that signs in on this device.
+        const chat = localData['buddy-chat']
+        const storedChat = JSON.stringify(chat)
+        if (chat) localData['buddy-chat'] = chat.owner && chat.owner !== user.uid ? { items: [], owner: user.uid } : { ...chat, owner: user.uid }
         const allKeys = new Set([...Object.keys(localData), ...Object.keys(remoteData)])
         const mergedData = {}
         const mergedTs = {}
         let localChanged = false
-        let remoteChanged = !snap.exists()
+        let remoteChanged = !snap.exists() || (dropChat && !!cloudChat)
 
         for (const k of allKeys) {
             if (!shouldSyncKey(k)) continue
@@ -291,7 +373,7 @@ const CloudSync = (() => {
             const { val, ts } = mergeKey(k, lVal, rVal, lT, rT)
             mergedData[k] = val
             mergedTs[k] = ts
-            if (JSON.stringify(val) !== JSON.stringify(lVal)) localChanged = true
+            if (JSON.stringify(val) !== (k === 'buddy-chat' ? storedChat : JSON.stringify(lVal))) localChanged = true
             if (JSON.stringify(val) !== JSON.stringify(rVal)) remoteChanged = true
         }
 
@@ -304,11 +386,12 @@ const CloudSync = (() => {
 
         if (remoteChanged) {
             await setDoc(ref, {
-                data: mergedData,
+                ...packPrefs(cloudChat && !dropChat ? { ...mergedData, 'buddy-chat': cloudChat } : mergedData),
                 ts: mergedTs,
                 updatedAt: Date.now()
             })
         }
+        if (dropChat) localStorage.removeItem(META_CHAT_DROP)
         return localChanged
     }
 
@@ -455,7 +538,7 @@ const CloudSync = (() => {
     }
 
     function noteLocalSave(key) {
-        if (!shouldSyncKey(key)) return
+        if (!shouldSyncKey(key) || (key === 'buddy-chat' && !chatSyncOn())) return
         const ts = readTimestamps()
         ts[key] = Date.now()
         writeTimestamps(ts)
@@ -513,6 +596,7 @@ const CloudSync = (() => {
             adminUser = false
             try {
                 localStorage.removeItem(META_FLAG)
+                localStorage.removeItem(META_CHAT)
                 localStorage.removeItem(META_LAST)
                 localStorage.removeItem(META_DIRTY)
                 localStorage.removeItem(META_DIRTY_PREFS)
@@ -626,6 +710,7 @@ const CloudSync = (() => {
         fetchAnalytics,
         subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) },
         noteLocalSave,
+        setChatSync,
         signIn,
         syncNow: () => syncAll({ manual: true, scope: 'all' }),
         signOut
