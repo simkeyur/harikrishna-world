@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 const store = new Map()
 let gu = false
 class Node {
-    constructor(){this.elements={};this.children=[];this.calls=[];this.width=1080;this.height=1920;this.style={setProperty(){}}}
+    constructor(){this.elements={};this.children=[];this.calls=[];this.width=1080;this.height=1920}
     set innerHTML(html){
         this.children = Array.from(html.matchAll(/<button /g),()=>new Node())
         for(const [i,m] of Array.from(html.matchAll(/data-item="(\d+)"/g)).entries())this.children[i].item=Number(m[1])
@@ -25,7 +25,6 @@ class Node {
     clip(){}
     clearRect(){}
     translate(){}
-    getImageData(){return {data:[0,0,0,255]}}
     rotate(){}
     save(){}
     restore(){}
@@ -40,7 +39,6 @@ class Node {
     toDataURL(type){this.exported=true;return 'data:'+type}
 }
 const ctx=vm.createContext({
-    innerWidth:402,innerHeight:874,
     Path2D:class{},
     document:{createElement:()=>new Node()},
     Image:class{

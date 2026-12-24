@@ -48,6 +48,7 @@ const KirtanReader = (() => {
             return r.json()
         }).catch(() => ({}))
     }
+    const saarthiIcon = '<img class="kn-saarthi-ico" src="saarthiAI-icon.webp" width="22" height="22" alt="" aria-hidden="true">'
     function renderExplainCard(ex, exLang) {
         const isGu = exLang === 'gu'
         const meaning = isGu ? (ex.m_gu || ex.m_en) : (ex.m_en || ex.m_gu)
@@ -56,10 +57,13 @@ const KirtanReader = (() => {
         const words = isGu ? (ex.w_gu || ex.w_en || []) : (ex.w_en || ex.w_gu || [])
         return `<div class="kn-explain-box">
             <div class="kn-explain-head">
-                <div class="kn-explain-title">${sparkIcon}<strong>${isGu ? 'સરળ સમજૂતી' : 'Simple Meaning'}</strong></div>
-                <div class="kn-explain-lang" role="group" aria-label="${t('Explanation language', 'સમજૂતીની ભાષા')}">
-                    <button type="button" data-ex-lang="en" class="${!isGu ? 'on' : ''}">En</button>
-                    <button type="button" data-ex-lang="gu" class="${isGu ? 'on' : ''}">ગુજ</button>
+                <div class="kn-explain-title">${saarthiIcon}<strong>${isGu ? 'સારથિ AI · સરળ સમજૂતી' : 'Saarthi AI · Simple Meaning'}</strong></div>
+                <div class="kn-explain-actions">
+                    <div class="kn-explain-lang" role="group" aria-label="${t('Explanation language', 'સમજૂતીની ભાષા')}">
+                        <button type="button" data-ex-lang="en" class="${!isGu ? 'on' : ''}">En</button>
+                        <button type="button" data-ex-lang="gu" class="${isGu ? 'on' : ''}">ગુજ</button>
+                    </div>
+                    <button type="button" class="kn-explain-close" data-ex-close aria-label="${t('Close explanation', 'સમજૂતી બંધ કરો')}">&times;</button>
                 </div>
             </div>
             <p class="kn-explain-text">${esc(meaning)}</p>
@@ -494,7 +498,7 @@ const KirtanReader = (() => {
                 </div>
                 <div class="kn-explain-wrap" id="kn-explain-wrap" hidden>
                     <button type="button" class="kn-explain-btn" id="kn-explain-btn" aria-expanded="false">
-                        ${sparkIcon}<span>${t('Explain simply', 'સરળ સમજૂતી')}</span>
+                        ${saarthiIcon}<span>${t('Saarthi AI · Explain simply', 'સારથિ AI · સરળ સમજૂતી')}</span><span class="kn-explain-plus" aria-hidden="true">+</span>
                     </button>
                     <div id="kn-explain-panel" hidden></div>
                 </div>
@@ -533,12 +537,19 @@ const KirtanReader = (() => {
         const explainPanel = $('#kn-explain-panel')
         let exLang = script === 'gu' ? 'gu' : script === 'en' ? 'en' : (lang ? 'gu' : 'en')
         let currentEx = null
+        function setExplainOpen(open) {
+            explainPanel.hidden = !open
+            explainBtn.hidden = open
+            explainBtn.setAttribute('aria-expanded', String(open))
+        }
         function drawExplain() {
             if (!currentEx) return
             explainPanel.innerHTML = renderExplainCard(currentEx, exLang)
             explainPanel.querySelectorAll('[data-ex-lang]').forEach(b => {
                 b.onclick = () => { exLang = b.dataset.exLang; drawExplain() }
             })
+            const closeBtn = explainPanel.querySelector('[data-ex-close]')
+            if (closeBtn) closeBtn.onclick = () => { setExplainOpen(false); explainBtn.focus() }
         }
         main.querySelectorAll('[data-script]').forEach(btn => {
             const orig = btn.onclick
@@ -553,12 +564,7 @@ const KirtanReader = (() => {
             currentEx = ex
             explainWrap.hidden = false
             drawExplain()
-            explainBtn.onclick = () => {
-                const open = explainPanel.hidden
-                explainPanel.hidden = !open
-                explainBtn.setAttribute('aria-expanded', String(open))
-                explainBtn.classList.toggle('on', open)
-            }
+            explainBtn.onclick = () => setExplainOpen(true)
         })
 
         bindSwipe(dir => {

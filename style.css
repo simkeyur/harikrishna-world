@@ -1,13 +1,4 @@
-/* --top: colour behind the phone's clock, read by matchTopColor in app.js */
-:root{--nav-bg:#fffdf7;--top:var(--nav-bg)}
-/* iOS 26 ignores theme-color and any pinned box that fills the screen. It copies the colour of a bar pinned to the top,
-   so matchTopColor puts this one in each full-screen page. It must be a real element, with nothing over it: 8px works, 4px is too thin. */
-/* Added to the Home Screen, the page itself runs behind the clock (black-translucent in index.html), so no strip is needed. */
-.top-strip{display:none;position:fixed;z-index:9;top:0;left:0;right:0;height:max(0px,8px - env(safe-area-inset-top));pointer-events:none}
-@supports(-webkit-touch-callout:none){.top-strip{display:block}}
-/* Behind the clock, iOS cuts the view short at the bottom unless the page is at least this tall */
-@supports(-webkit-touch-callout:none){@media(display-mode:standalone){body{min-height:100lvh}}}
-@media(min-width:720px){.buddy-dialog .top-strip{display:none}}
+:root{--nav-bg:#fffdf7}
 *{box-sizing:border-box}
 body{margin:0;background:#fffdf7;color:#193e35;font:500 1.05rem/1.55 Nunito,'Noto Sans Gujarati',sans-serif}
 main,footer{width:min(1152px,92%);margin:auto}
@@ -73,15 +64,15 @@ body[data-view="read"]{background:var(--topic-bg,#fffdf7);padding-bottom:calc(10
 .dock-btn{width:46px;height:46px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e4f3e9;color:#17634a;touch-action:manipulation;transition:background .15s,transform .12s}
 .dock-btn:hover:not(:disabled){background:#d1e9d8}
 .dock-btn:active:not(:disabled){transform:scale(.94)}
-.dock-btn.dock-next{background:#e9601c;color:#fff;box-shadow:0 2px #b94610}
-.dock-btn.dock-next:hover:not(:disabled){background:#d65011}
+.dock-btn.dock-next{background:#17634a;color:#fff;box-shadow:0 2px #0f4432}
+.dock-btn.dock-next:hover:not(:disabled){background:#13523d}
 .dock-btn:disabled{opacity:.38;cursor:default;box-shadow:none}
 .dock-btn svg{width:22px;height:22px}
 .dock-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding:0 2px}
 .dock-label{text-align:center;font-size:.82rem;font-weight:800;color:#164e3c;line-height:1.1;white-space:nowrap}
 #shloka-slider{-webkit-appearance:none;appearance:none;width:100%;height:8px;margin:6px 0;padding:0;border:0;border-radius:8px;cursor:pointer;background:linear-gradient(90deg,#17634a var(--pct,0%),#d8e7de var(--pct,0%));outline:none}
-#shloka-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;background:#e9601c;border:3px solid #fff;box-shadow:0 2px 6px #18372f40;cursor:pointer}
-#shloka-slider::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#e9601c;border:3px solid #fff;box-shadow:0 2px 6px #18372f40;cursor:pointer}
+#shloka-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;background:#17634a;border:3px solid #fff;box-shadow:0 2px 6px #18372f40;cursor:pointer}
+#shloka-slider::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#17634a;border:3px solid #fff;box-shadow:0 2px 6px #18372f40;cursor:pointer}
 #shloka-slider::-moz-range-track{height:8px;border-radius:8px;background:transparent}
 #shloka-slider:focus-visible{outline:2px solid #17634a;outline-offset:4px}
 .actions{gap:10px;flex-wrap:wrap}
@@ -383,8 +374,8 @@ html:has(.movie[open]){overflow:hidden}
  box-shadow:0 10px 32px rgba(24,55,47,.18),0 2px 6px rgba(25,62,53,.10),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35)}
 .dock-btn{width:56px;height:56px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(24,55,47,.10),inset 0 1px 1px #fff}
 .dock-btn:hover:not(:disabled){background:rgba(255,255,255,.85)}
-.dock-btn.dock-next{background:linear-gradient(165deg,#f07a3a,#d9561a);border-color:rgba(255,255,255,.55);box-shadow:0 3px 10px rgba(185,70,16,.32),inset 0 1px 1px rgba(255,255,255,.55)}
-.dock-btn.dock-next:hover:not(:disabled){background:linear-gradient(165deg,#e86c2c,#c94c12)}
+.dock-btn.dock-next{background:linear-gradient(165deg,#1f8a63,#145c43);border-color:rgba(255,255,255,.55);box-shadow:0 3px 10px rgba(17,74,56,.32),inset 0 1px 1px rgba(255,255,255,.55)}
+.dock-btn.dock-next:hover:not(:disabled){background:linear-gradient(165deg,#1a7855,#114e38)}
 #shloka-slider{background:linear-gradient(90deg,#17634a var(--pct,0%),rgba(23,99,74,.16) var(--pct,0%))}
 
 /* Bhagavad Gita reader */
@@ -693,6 +684,10 @@ html[data-theme=dark] .lang .on{background:#1f8a63;color:#fff}
 html[data-theme=dark] .dock-btn:not(.dock-next){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#a8e6c8}
 html[data-theme=dark] .dock-label{color:var(--ink);text-shadow:0 1px 2px rgba(0,0,0,.6)}
 html[data-theme=dark] #shloka-slider{background:linear-gradient(90deg,#3fbf8a var(--pct,0%),rgba(255,255,255,.16) var(--pct,0%))}
+html[data-theme=dark] #shloka-slider::-webkit-slider-thumb{background:#3fbf8a;border-color:#13231d}
+html[data-theme=dark] #shloka-slider::-moz-range-thumb{background:#3fbf8a;border-color:#13231d}
+html[data-theme=dark] .dock-btn.dock-next{background:linear-gradient(165deg,#259a6e,#186b4d);border-color:rgba(255,255,255,.22)}
+html[data-theme=dark] .dock-btn.dock-next:hover:not(:disabled){background:linear-gradient(165deg,#2bac7b,#1b7a58)}
 /* surfaces */
 html[data-theme=dark] :is(.row,.stat-card,.quiz-recent-row,.quiz-explain,.set-card,input[type=search],dialog,.quiz-opt,.sh-options button,.sh-categories button,.sh-looks button,.gita-badge,.nav-pill){background:var(--surface);border-color:var(--line);color:var(--ink)}
 html[data-theme=dark] :is(.orig-trans,.prompt,.gita-words,.vach-full,.quiz-review,.quiz-chip,.quiz-num){background:rgba(255,255,255,.06);border-color:var(--line);color:var(--ink)}

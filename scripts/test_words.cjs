@@ -58,9 +58,10 @@ for (gu of [false,true]) {
         assert.match(html,gu ? /શબ્દ શોધીએ/ : /Word Hunt/)
     }
     const kram = vm.runInContext("gameCards(false,'nitya-kram')",ctx)
-    assert.deepEqual(links(kram),['shangar/abhishek','puja'])
+    assert.deepEqual(links(kram),['shangar/abhishek','puja','kirtans'])
     assert.match(kram,gu ? /નિત્ય સેવા/ : /Nitya Seva/)
     assert.match(kram,gu ? /નિત્ય પૂજા/ : /Nitya Puja/)
+    assert.match(kram,gu ? /કીર્તન/ : /Kirtans/)
     game.mount(root)
     for (let level=0;level<3;level++) {
         controls[level].onclick()

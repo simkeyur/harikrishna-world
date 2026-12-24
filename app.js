@@ -37,24 +37,8 @@ function setSubnav(opts) {
 function themeChoice() { return get('theme', 'light') === 'dark' ? 'dark' : 'light' }
 function applyTheme() {
     document.documentElement.dataset.theme = themeChoice()
-    matchTopColor()
+    $('meta[name="theme-color"]').content = document.documentElement.dataset.theme === 'dark' ? '#101815' : '#fffdf7'
 }
-// The phone paints the strip behind its clock with theme-color. Match whatever is at the top of the screen now:
-// each full-screen page sets its own --top in CSS, and everything else uses the header's colour.
-const topStrip = document.createElement('i')
-topStrip.className = 'top-strip'
-topStrip.ariaHidden = 'true'
-function matchTopColor() {
-    const el = document.elementFromPoint(innerWidth / 2, 1) || document.documentElement
-    const color = getComputedStyle(el).getPropertyValue('--top').trim(), meta = $('meta[name="theme-color"]')
-    if (color && meta.content !== color) meta.content = color
-    const page = el.closest('dialog.japa,.buddy-dialog,dialog.np-view,dialog.sh-darshan,dialog.sh-aarti,.np,.lok')
-    if (page) { topStrip.style.background = color; if (topStrip.parentNode !== page) page.append(topStrip) }
-    else topStrip.remove()
-}
-let topColorTimer = 0
-new MutationObserver(() => { topColorTimer ||= setTimeout(() => { topColorTimer = 0; matchTopColor() }, 60) })
-    .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'data-view'] })
 applyTheme()
 function showInstall() {
     if (installEvent) { const e = installEvent; installEvent = null; e.prompt(); return }

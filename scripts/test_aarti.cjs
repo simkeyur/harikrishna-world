@@ -1,11 +1,10 @@
 const fs=require('node:fs')
 const vm=require('node:vm')
 const assert=require('node:assert/strict')
-const nodes=new Map(), melted=[]
+const nodes=new Map()
 function querySelector(key){
     if(!nodes.has(key))nodes.set(key,{
-        querySelector,style:{setProperty(k,v){this[k]=v}},width:1080,height:1920,focus(){},
-        getContext(){return {drawImage(...a){melted.push(a)},getImageData:()=>({data:[1,2,3,255]})}},setPointerCapture(){},
+        querySelector,style:{},focus(){},setPointerCapture(){},
         setAttribute(k,v){this[k]=v},
         showModal(){this.open=true},
         close(){this.open=false;this.onclose?.()}
@@ -19,7 +18,7 @@ const window={
 }
 let frame,painted=0,playing=false
 const aarti=vm.runInNewContext(fs.readFileSync('games/nitya-seva/aarti.js','utf8')+';SevaAarti',{
-    window,innerWidth:402,innerHeight:874,document:window,requestAnimationFrame(f){frame=f;return 1},cancelAnimationFrame(){frame=null}
+    window,document:window,requestAnimationFrame(f){frame=f;return 1},cancelAnimationFrame(){frame=null}
 })
 const audio=querySelector('audio')
 audio.play=async()=>{playing=true}
@@ -31,9 +30,6 @@ const stage=querySelector('.aarti-stage')
 const plate=querySelector('.aarti-plate')
 open()
 assert(playing && painted===1)
-// A tall phone gets the edge colours above and below, then the picture itself, and passes the colour on for the clock.
-assert.equal(melted.length,3)
-assert.equal(querySelector('.sh-aarti').style['--top'],'rgb(1,2,3)')
 stage.onpointerdown({pointerId:4,button:0})
 for(let i=1;i<=110;i++)frame(i*16)
 assert(parseFloat(plate.style.top)<80)
