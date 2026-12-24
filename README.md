@@ -14,7 +14,9 @@ From this directory, run `python3 -m http.server 8000` and open <http://localhos
 - `scenes/1.webp`–`scenes/212.webp` — illustrations for all 212 shlokas.
 - `scripts/build_db.py` & `scripts/import_quizzes.py` — database rebuild and quiz import helpers.
 - `sw.js` — offline service worker. After changing any file, run `node scripts/update_offline.cjs` so phones download only what changed (the deploy also runs it). The `core` list is downloaded on the first visit and may not exceed 8 MB. Everything else belongs in a pack.
+  On a weak connection, saved pictures, sounds and fonts appear at once, and if the page has not arrived after three seconds the saved copy opens instead. Saved app files are only replaced a whole release at a time.
 - `offline.js` — saves a pack when its game or book is opened, or all of them from Settings > Use without internet. With the browser's data saver on, only the files a page shows are saved.
+- `firestore.rules` — who may read and write the database. The deploy does not publish these. After a change, run `firebase deploy --only firestore:rules`. A new game or section that is counted in `sync.js` must be listed here first.
 - `scripts/run_tests.cjs` — runs every `scripts/test_*.cjs`. The deploy runs it first and stops if any test fails.
 - `firebase.json` & `.firebaserc` — Firebase Hosting config for `harikrishna-world`.
 
@@ -81,9 +83,9 @@ Content is from gitagyan.in. Rebuild with `python3 scripts/build_bhagvatam.py pa
 
 ## Navigation, Settings and dark mode
 
-Top-level pages (Home, Play, Read, Watch, Settings) are the five tabs in the bottom dock on phones and in the header on desktop. Every page below them shows a thin sticky bar under the header with one back button to its parent page and the page title. Pages set it with `setSubnav({back, label, title})` (games through `gameMenu()`).
+The four tabs are Home, Play, Niyam and Study, in the bottom dock on phones and in the header on desktop. Play and Niyam open a small menu: Games and Watch under Play, and the daily seva, puja and kirtans under Niyam. Settings opens from the header. Pages below the tabs show a thin sticky bar under the header with a Back button to the parent page, the page title and a Home button. Pages set it with `setSubnav({back, title, reading})` (games through `gameMenu()`). `reading` adds a second line naming the book.
 
-Settings (`#settings`) holds language, appearance (Automatic follows the device, Light, Dark) and Add to Home Screen. Dark mode is `html[data-theme=dark]`; a small inline script in `index.html` applies it before the page draws. Game boards keep their bright colours in dark mode.
+Settings (`#settings`) holds language, appearance (Light or Dark, starting with Light), Google sign-in and sync, Saarthi AI chat memory, saving for offline use and Add to Home Screen. The device's own dark mode setting is not followed. Dark mode is `html[data-theme=dark]`; a small inline script in `index.html` applies it before the page draws. Game boards keep their bright colours in dark mode.
 
 ## Word Hunt
 

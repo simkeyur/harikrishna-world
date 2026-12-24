@@ -113,3 +113,18 @@ function device(saved, uid = 'u1') {
     console.log('Passed sign-in sync, nested saves, second device, chat permission, shared chat, clearing, turning off and separate accounts')
     process.exit(0)
 })().catch(e => { console.error(e); process.exit(1) })
+
+// Every section and game the app counts must be allowed in firestore.rules, or the whole write is refused.
+{
+    const read = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8')
+    const code = read('sync.js'), rules = read('firestore.rules')
+    const listed = name => new Set([...new RegExp('function ' + name + '[\\s\\S]*?hasOnly\\(\\[([^\\]]*)').exec(rules)[1].matchAll(/'(\w+)'/g)].map(m => m[1]))
+    const sections = [.../SECTION_MAP = \{([\s\S]*?)\}/.exec(code)[1].matchAll(/: '(\w+)'/g)].map(m => m[1])
+    const games = [.../GAME_VIEWS = new Set\(\[([^\]]*)/.exec(code)[1].matchAll(/'(\w+)'/g)].map(m => m[1])
+        .concat([...read('app.js').matchAll(/trackGame\('(\w+)'/g)].map(m => m[1]))
+    if (!/match \/analytics_daily\/[\s\S]*?allow read: if isAdmin\(\);[\s\S]*?allow create, update/.test(rules)) throw new Error('Admins cannot read analytics in firestore.rules')
+    for (const [used, name] of [[sections, 'sectionsOk'], [games, 'gamesOk']]) {
+        if (!used.length) throw new Error('No counters found for ' + name)
+        for (const key of used) if (!listed(name).has(key)) throw new Error(key + ' is counted by the app but missing from ' + name + ' in firestore.rules')
+    }
+}

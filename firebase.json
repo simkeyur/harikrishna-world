@@ -15,9 +15,20 @@
       "generated_images/**",
       "context/**",
       "README.md",
+      "TODO.md",
+      "judgement.html",
       "verses.json"
     ],
     "headers": [
+      {
+        "source": "**",
+        "headers": [
+          { "key": "X-Content-Type-Options", "value": "nosniff" },
+          { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+          { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+          { "key": "Content-Security-Policy", "value": "base-uri 'self'; object-src 'none'; frame-ancestors 'self' https://harikrishna-world.web.app https://harikrishna-world.firebaseapp.com" }
+        ]
+      },
       {
         "source": "watch-feed.json",
         "headers": [
