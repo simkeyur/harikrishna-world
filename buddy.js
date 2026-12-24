@@ -519,6 +519,35 @@ const SatsangBuddy = (() => {
         </div></div>`
     }
 
+    function scrollToBottom(smooth = true) {
+        const list = dialog?.querySelector('#buddy-messages')
+        if (!list) return
+        const doScroll = () => {
+            const last = list.lastElementChild
+            if (last) {
+                try { last.scrollIntoView({ block: 'end', behavior: smooth ? 'smooth' : 'auto' }) } catch { }
+            }
+            list.scrollTop = list.scrollHeight
+        }
+        requestAnimationFrame(doScroll)
+        setTimeout(doScroll, 80)
+    }
+
+    function syncViewport() {
+        if (!dialog || !dialog.open) return
+        const vv = window.visualViewport
+        if (vv && matchMedia('(max-width:719px)').matches) {
+            dialog.style.height = vv.height + 'px'
+            dialog.style.top = vv.offsetTop + 'px'
+            dialog.style.bottom = 'auto'
+        } else {
+            dialog.style.height = ''
+            dialog.style.top = ''
+            dialog.style.bottom = ''
+        }
+        scrollToBottom(false)
+    }
+
     function drawMessages() {
         const list = dialog?.querySelector('#buddy-messages')
         if (!list) return
@@ -534,7 +563,7 @@ const SatsangBuddy = (() => {
         list.querySelectorAll('a').forEach(a => {
             a.onclick = () => close()
         })
-        requestAnimationFrame(() => { list.scrollTop = list.scrollHeight })
+        scrollToBottom(true)
     }
 
     async function ask(query) {
@@ -627,6 +656,8 @@ const SatsangBuddy = (() => {
             input.value = ''
             ask(q)
         }
+        const inputEl = d.querySelector('#buddy-input')
+        if (inputEl) inputEl.onfocus = () => setTimeout(syncViewport, 250)
         drawMessages()
     }
 
@@ -634,6 +665,11 @@ const SatsangBuddy = (() => {
         renderDialog()
         if (!dialog.open) dialog.showModal()
         document.body.classList.add('buddy-open')
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', syncViewport)
+            window.visualViewport.addEventListener('scroll', syncViewport)
+        }
+        syncViewport()
         if (typeof AppAnalytics !== 'undefined') AppAnalytics.trackView('buddy')
         ensureDocs()
         // Silently warm up semantic search after modal opens so first tap stays instant
@@ -641,7 +677,16 @@ const SatsangBuddy = (() => {
     }
 
     function close() {
-        if (dialog && dialog.open) dialog.close()
+        if (window.visualViewport) {
+            window.visualViewport.removeEventListener('resize', syncViewport)
+            window.visualViewport.removeEventListener('scroll', syncViewport)
+        }
+        if (dialog) {
+            dialog.style.height = ''
+            dialog.style.top = ''
+            dialog.style.bottom = ''
+            if (dialog.open) dialog.close()
+        }
         document.body.classList.remove('buddy-open')
     }
 
