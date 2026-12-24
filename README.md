@@ -17,6 +17,8 @@ From this directory, run `python3 -m http.server 8000` and open <http://localhos
   On a weak connection, saved pictures, sounds and fonts appear at once, and if the page has not arrived after three seconds the saved copy opens instead. Saved app files are only replaced a whole release at a time.
 - `offline.js` — saves a pack when its game or book is opened, or all of them from Settings > Use without internet. With the browser's data saver on, only the files a page shows are saved.
 - `firestore.rules` — who may read and write the database. The deploy does not publish these. After a change, run `firebase deploy --only firestore:rules`. A new game or section that is counted in `sync.js` must be listed here first.
+- Visits are counted only on harikrishna.world and the two Firebase addresses, never on localhost or preview links. Open the site once with `?track=off` to stop counting your own browser, or `?track=on` to undo it.
+- `countries.json` — turns a time zone into a country for the visitor map in the Admin Dashboard. Built by `scripts/build_countries.py`.
 - `scripts/run_tests.cjs` — runs every `scripts/test_*.cjs`. The deploy runs it first and stops if any test fails.
 - `firebase.json` & `.firebaserc` — Firebase Hosting config for `harikrishna-world`.
 

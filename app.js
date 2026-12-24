@@ -284,7 +284,7 @@ function renderStars(count, max = 3) {
 }
 let visitTracked = false
 function trackHomeVisit() {
-    if (visitTracked || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return
+    if (visitTracked || typeof AppAnalytics === 'undefined' || AppAnalytics.disabled()) return
     try {
         if (sessionStorage.getItem('sp-visited')) { visitTracked = true; return }
         sessionStorage.setItem('sp-visited', '1')

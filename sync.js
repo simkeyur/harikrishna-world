@@ -675,30 +675,44 @@ const CloudSync = (() => {
         return adminUser
     }
 
+    // The last so many days, newest first, or the days named in a list.
     async function fetchAnalytics(days = 30) {
         if (!isAdmin()) throw new Error('Admin access required')
         const { db, fsMod } = await ensureFirebase()
-        const { doc, getDoc } = fsMod
+        const { doc, getDoc, collection, query, where, documentId, getDocs } = fsMod
         const list = []
         const now = new Date()
-        const keys = []
-        for (let i = 0; i < days; i++) {
+        const keys = Array.isArray(days) ? days : []
+        for (let i = 0; keys !== days && i < days; i++) {
             const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)
             const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
             keys.push(key)
         }
         const snaps = await Promise.all(keys.map(k => getDoc(doc(db, 'analytics_daily', k)).catch(() => null)))
+        if (snaps.every(s => !s)) throw new Error('Could not load analytics. Check your connection and admin access.')
+        // Document names start with the day, so one query covers the whole period.
+        const sorted = keys.slice().sort(), countries = {}
+        try {
+            const found = await getDocs(query(collection(db, 'analytics_countries'),
+                where(documentId(), '>=', sorted[0] + '_'), where(documentId(), '<=', sorted.at(-1) + '_ZZ')))
+            found.forEach(d => {
+                const [day, code] = d.id.split('_');
+                (countries[day] ??= {})[code] = Number(d.data().visitors) || 0
+            })
+        } catch (e) { console.warn('Could not load countries', e) }
         for (let i = 0; i < keys.length; i++) {
             const snap = snaps[i]
             const data = snap && snap.exists() ? snap.data() : {}
             list.push({
                 day: keys[i],
+                countries: countries[keys[i]] || {},
                 visitors: Number(data.visitors) || 0,
                 views: Number(data.views) || 0,
                 sections: (data.sections && typeof data.sections === 'object') ? data.sections : {},
                 games: (data.games && typeof data.games === 'object') ? data.games : {},
                 lang: (data.lang && typeof data.lang === 'object') ? data.lang : {},
-                theme: (data.theme && typeof data.theme === 'object') ? data.theme : {}
+                theme: (data.theme && typeof data.theme === 'object') ? data.theme : {},
+                device: (data.device && typeof data.device === 'object') ? data.device : {}
             })
         }
         return list
@@ -721,7 +735,8 @@ const CloudSync = (() => {
  * Batches increments in memory and sends at most 1 Firestore REST write per 30s or on page hide. */
 const AppAnalytics = (() => {
     const COMMIT_URL = 'https://firestore.googleapis.com/v1/projects/harikrishna-world/databases/(default)/documents:commit'
-    const DOC_PREFIX = 'projects/harikrishna-world/databases/(default)/documents/analytics_daily/'
+    const DOCS = 'projects/harikrishna-world/databases/(default)/documents/'
+    const DOC_PREFIX = DOCS + 'analytics_daily/'
     const DAY_KEY = 'sp-sync-ana-day'
     const GAME_VIEWS = new Set(['shangar', 'puja', 'loks', 'gems', 'words', 'memory', 'puzzle'])
     const SECTION_MAP = {
@@ -737,7 +752,18 @@ const AppAnalytics = (() => {
     let timer = null
     const seenAt = new Map()
 
-    const disabled = () => /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !location.search.includes('track=1')
+    // Only the real site is counted. Local copies, phones on the home network and preview links are not.
+    // To leave out your own visits too, open the site once with ?track=off on that browser (?track=on undoes it).
+    const OFF_KEY = 'hw-not-counted' // no sp- prefix, so clearing the device or syncing leaves it alone
+    const choice = /[?&]track=(on|off)\b/.exec(location.search)?.[1]
+    try {
+        if (choice === 'off') localStorage.setItem(OFF_KEY, '1')
+        if (choice === 'on') localStorage.removeItem(OFF_KEY)
+    } catch { }
+    const disabled = () => {
+        if (!/^((www\.)?harikrishna\.world|harikrishna-world\.(web\.app|firebaseapp\.com))$/.test(location.hostname)) return true
+        try { return localStorage.getItem(OFF_KEY) === '1' } catch { return false }
+    }
     const todayKey = () => {
         const d = new Date()
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
@@ -757,6 +783,25 @@ const AppAnalytics = (() => {
         bump('visitors', 1)
         bump('lang.' + (langVal ? 'gu' : 'en'), 1)
         bump('theme.' + (themeVal === 'dark' ? 'dark' : 'light'), 1)
+        bump('device.' + deviceKind(), 1)
+        countCountry()
+    }
+
+    // iPads call themselves Macs, but no Mac has a touch screen.
+    function deviceKind() {
+        const ua = navigator.userAgent || ''
+        if (/iPad|Tablet/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 || /Android/.test(ua) && !/Mobile/.test(ua)) return 'tablet'
+        return /iPhone|iPod|Android|Mobile/.test(ua) ? 'phone' : 'computer'
+    }
+
+    // Only the country is counted, from the device's time zone. No location or address is asked for or sent.
+    // It goes on its own, so a problem here cannot lose the other counts.
+    async function countCountry() {
+        try {
+            const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+            const code = (await (await fetch('countries.json')).json()).zones[zone]
+            if (code) send(DOCS + 'analytics_countries/' + todayKey() + '_' + code, { visitors: 1 })
+        } catch { }
     }
 
     function trackView(view) {
@@ -794,14 +839,18 @@ const AppAnalytics = (() => {
         const entries = Object.entries(pending)
         if (!entries.length || !navigator.onLine || disabled()) return
         pending = {}
-        const fieldTransforms = entries.map(([fieldPath, count]) => ({
+        send(DOC_PREFIX + todayKey(), Object.fromEntries(entries))
+    }
+
+    function send(name, counts) {
+        const fieldTransforms = Object.entries(counts).map(([fieldPath, count]) => ({
             fieldPath,
             increment: { integerValue: String(count) }
         }))
         const body = JSON.stringify({
             writes: [{
                 transform: {
-                    document: DOC_PREFIX + todayKey(),
+                    document: name,
                     fieldTransforms
                 }
             }]
@@ -819,5 +868,5 @@ const AppAnalytics = (() => {
     })
     window.addEventListener('pagehide', flush)
 
-    return { trackVisitor, trackView, trackGame, flush }
+    return { trackVisitor, trackView, trackGame, flush, disabled, deviceKind }
 })()

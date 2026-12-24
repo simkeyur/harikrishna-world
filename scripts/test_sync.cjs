@@ -31,7 +31,7 @@ function device(saved, uid = 'u1') {
     }
     const window = { addEventListener() {}, dispatchEvent() {} }
     const sync = vm.runInNewContext(code + '\n;CloudSync', {
-        window, localStorage, sessionStorage: { getItem: () => null }, navigator: { onLine: true },
+        location: { hostname: 'localhost', search: '' }, window, localStorage, sessionStorage: { getItem: () => null }, navigator: { onLine: true },
         document: { addEventListener() {}, visibilityState: 'visible' }, CustomEvent: class {}, console: { ...console, warn() {} },
         setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {}, loadModule: async f => modules[f],
         ShikshapatriDB: { exportQuizData: async () => ({ sessions: [], responses: [] }), mergeQuizData: async () => false, clearUserData: async () => {} }
@@ -113,6 +113,43 @@ function device(saved, uid = 'u1') {
     console.log('Passed sign-in sync, nested saves, second device, chat permission, shared chat, clearing, turning off and separate accounts')
     process.exit(0)
 })().catch(e => { console.error(e); process.exit(1) })
+
+// Only the real site is counted, and a browser can leave itself out.
+{
+    const visit = (hostname, search = '', store = new Map()) => {
+        const sent = [], navigator = { onLine: true }
+        const app = vm.runInNewContext(code + '\n;AppAnalytics', {
+            location: { hostname, search }, navigator, setTimeout: () => 1, clearTimeout() {},
+            localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) },
+            sessionStorage: { getItem: () => null }, setInterval: () => 0, clearInterval() {},
+            window: { addEventListener() {} }, document: { addEventListener() {} }, Intl, fetch: async url => { sent.push(url); return { json: async () => ({ zones: {} }) } }
+        })
+        for (const [ua, touch, kind] of [['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Mobile/15E148', 5, 'phone'], ['Mozilla/5.0 (Macintosh; Intel Mac OS X)', 5, 'tablet'], ['Mozilla/5.0 (Macintosh; Intel Mac OS X)', 0, 'computer'],
+            ['Mozilla/5.0 (Linux; Android 15) Mobile Safari', 5, 'phone'], ['Mozilla/5.0 (Linux; Android 15) Safari', 5, 'tablet'], ['Mozilla/5.0 (Windows NT 10.0)', 10, 'computer']]) {
+            navigator.userAgent = ua; navigator.maxTouchPoints = touch
+            assert.equal(app.deviceKind(), kind, ua)
+        }
+        app.trackVisitor(0, 'light'); app.trackView('home'); app.trackGame('japa'); app.flush()
+        return sent.filter(url => url !== 'countries.json').length
+    }
+    for (const host of ['harikrishna.world', 'www.harikrishna.world', 'harikrishna-world.web.app', 'harikrishna-world.firebaseapp.com']) assert.equal(visit(host), 1, host + ' is counted')
+    for (const host of ['localhost', '127.0.0.1', '[::1]', '0.0.0.0', '192.168.1.20', 'my-mac.local', 'harikrishna-world--test-ab12.web.app', 'harikrishna.world.example.com']) {
+        assert.equal(visit(host), 0, host + ' is not counted')
+        assert.equal(visit(host, '?track=1'), 0)
+    }
+    const mine = new Map()
+    assert.equal(visit('harikrishna.world', '?track=off', mine), 0)
+    assert.equal(visit('harikrishna.world', '', mine), 0, 'the choice is remembered')
+    assert.equal(visit('harikrishna.world', '?track=on', mine), 1)
+}
+
+// Every time zone browsers report leads to a country with a place on the map.
+{
+    const { zones, places } = JSON.parse(fs.readFileSync(path.join(__dirname, '../countries.json'), 'utf8'))
+    for (const zone of Intl.supportedValuesOf('timeZone')) if (zone.includes('/') && !zone.startsWith('Etc/')) assert(places[zones[zone]], zone + ' has no country')
+    assert.equal(zones['Asia/Calcutta'], 'IN')
+    for (const [code, [lat, lon]] of Object.entries(places)) assert(/^[A-Z]{2}$/.test(code) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180)
+}
 
 // Every section and game the app counts must be allowed in firestore.rules, or the whole write is refused.
 {
