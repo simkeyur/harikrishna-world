@@ -133,7 +133,7 @@ const SatsangBuddy = (() => {
         'hello', 'hey', 'shikshapatri', 'shloka', 'sloka', 'verse'
     ])
 
-    const chatIcon = () => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.7A8 8 0 1 1 21 12z"/><circle cx="9" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1" fill="currentColor" stroke="none"/></svg>'
+    const chatIcon = () => '<img src="buddy-icon.webp" width="68" height="68" alt="" aria-hidden="true">'
     const closeIcon = () => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>'
     const sendIcon = () => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>'
 
@@ -162,10 +162,12 @@ const SatsangBuddy = (() => {
         for (const rawLine of lines) {
             const line = rawLine.trim()
             if (!line) { closeList(); continue }
-            const ul = /^[-•]\s+(.+)/.exec(line)
-            const ol = /^\d+[.)]\s+(.+)/.exec(line)
-            const h = /^#{1,3}\s+(.+)/.exec(line)
-            if (h) { closeList(); out.push('<h4>' + inline(h[1]) + '</h4>') }
+        const ul = /^[-•*]\s+(.+)/.exec(line)
+        const ol = /^\d+[.)]\s+(.+)/.exec(line)
+        const h = /^#{1,3}\s+(.+)/.exec(line)
+        const hr = /^(?:\*{3,}|-{3,}|_{3,})$/.test(line)
+        if (hr) { closeList(); out.push('<hr>') }
+        else if (h) { closeList(); out.push('<h4>' + inline(h[1]) + '</h4>') }
             else if (ul) {
                 if (listType !== 'ul') { closeList(); out.push('<ul>'); listType = 'ul' }
                 out.push('<li>' + inline(ul[1]) + '</li>')
@@ -245,6 +247,38 @@ const SatsangBuddy = (() => {
                         link_en: 'Open Kirtan',
                         link_gu: 'કીર્તન ખોલો'
                     })
+                }
+            }
+        } catch { }
+
+        // Index all Vachanamruts (titles + exact prakaran/number lookup)
+        try {
+            const res = await fetch('vach/sections.json')
+            if (res.ok) {
+                const secs = await res.json()
+                for (const s of secs) {
+                    for (const it of (s.items || [])) {
+                        const nameEn = (it.name_en || '').trim()
+                        const nameGu = (it.name_gu || '').trim()
+                        const titleEn = (it.title_en || '').trim()
+                        const titleGu = (it.title_gu || '').trim()
+                        const normKey = nameEn.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+                        list.push({
+                            id: 'vach_' + it.id,
+                            type: 'vach',
+                            vachId: it.id,
+                            vachSec: s.n,
+                            normKey,
+                            title_en: nameEn + (titleEn ? ' — ' + titleEn : ''),
+                            title_gu: nameGu + (titleGu ? ' — ' + titleGu : ''),
+                            text_en: titleEn + '. Delivered in ' + s.en + '.',
+                            text_gu: titleGu + '. (' + s.gu + ')',
+                            searchText: ('vachanamrut ' + nameEn + ' ' + normKey + ' ' + titleEn + ' ' + s.en + ' ' + nameGu + ' ' + titleGu).toLowerCase(),
+                            href: '#vach/' + s.n + '/' + it.id,
+                            link_en: 'Read ' + nameEn,
+                            link_gu: nameGu + ' વાંચો'
+                        })
+                    }
                 }
             }
         } catch { }
@@ -329,7 +363,7 @@ const SatsangBuddy = (() => {
                     const av = await LanguageModel.availability()
                     if (av === 'available' || av === 'readily') {
                         nanoSession = await LanguageModel.create({
-                            systemPrompt: 'You are Satsang Buddy for kids in Harikrishna World (Mul Swaminarayan Sampraday). Shreeji Maharaj is the Supreme God, and Shreeji Maharaj and Shree Krishna are one and the same. Answer warmly in 2-4 simple sentences strictly based on the provided passages.'
+                            systemPrompt: 'You are Satsang Buddy for kids in Harikrishna World (Mul Swaminarayan Sampraday). Shreeji Maharaj is the Supreme God (Purna Purushottam Narayan) — never compare Him to a grandpa or ordinary person. Shreeji Maharaj and Shree Krishna are one and the same. Answer warmly and concisely in 3-5 short sentences strictly from the provided passages. Do NOT add meta-labels like "Simplified Markdown".'
                         })
                     }
                 }
@@ -341,7 +375,45 @@ const SatsangBuddy = (() => {
         }
     }
 
+    function directVachMatch(query) {
+        const norm = query
+            .replace(/[૦-૯]/g, ch => '0123456789'['૦૧૨૩૪૫૬૭૮૯'.indexOf(ch)])
+            .toLowerCase()
+            .replace(/\bvadtal\b/g, 'vartal')
+            .replace(/\bahmedabad\b/g, 'amdavad')
+            .replace(/\bpratham\b/g, 'i')
+            .replace(/\bmadhya\b/g, 'ii')
+            .replace(/\bantya\b/g, 'iii')
+            .replace(/\b1\s*[-–]\s*(\d+)\b/g, 'i $1')
+            .replace(/\b2\s*[-–]\s*(\d+)\b/g, 'ii $1')
+            .replace(/\b3\s*[-–]\s*(\d+)\b/g, 'iii $1')
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim()
+        const m = /\b(partharo|gadhada i{1,3}|sarangpur|kariyani|loya|panchala|vartal|amdavad)\s+(\d{1,2})\b/.exec(norm)
+        if (!m) return null
+        const target = m[1] + ' ' + m[2]
+        const doc = docs.find(d => d.type === 'vach' && d.normKey === target)
+        return doc ? [{ doc, score: 120 }] : null
+    }
+
+    async function hydrateVach(doc) {
+        if (!doc || doc.type !== 'vach' || doc.hydrated) return doc
+        try {
+            const res = await fetch('vach/v/' + doc.vachId + '.json')
+            if (res.ok) {
+                const v = await res.json()
+                const en = (v.kids_en || v.text_en || '').replace(/\s+/g, ' ').trim()
+                const gu = (v.kids_gu || v.text_gu || '').replace(/\s+/g, ' ').trim()
+                if (en) doc.text_en = en.length > 750 ? en.slice(0, 740).replace(/\s\S*$/, '') + '…' : en
+                if (gu) doc.text_gu = gu.length > 750 ? gu.slice(0, 740).replace(/\s\S*$/, '') + '…' : gu
+                doc.hydrated = true
+            }
+        } catch { }
+        return doc
+    }
+
     function directShlokaMatch(query) {
+        if (/vach|વચનામૃત|sarangpur|gadhada|vartal|vadtal|kariyani|loya|panchala|amdavad|ahmedabad|partharo/i.test(query)) return null
         const norm = query.replace(/[૦-૯]/g, ch => '0123456789'['૦૧૨૩૪૫૬૭૮૯'.indexOf(ch)])
         const m = /(?:shikshapatri|shloka|sloka|verse|શ્લોક|શિક્ષાપત્રી)?\s*#?\s*(\d{1,3})\b/i.exec(norm)
         if (!m) return null
@@ -352,6 +424,8 @@ const SatsangBuddy = (() => {
     }
 
     function keywordSearch(query) {
+        const vachExact = directVachMatch(query)
+        if (vachExact) return vachExact
         const exact = directShlokaMatch(query)
         if (exact) return exact
         const q = query.toLowerCase().trim()
@@ -379,6 +453,8 @@ const SatsangBuddy = (() => {
     }
 
     async function semanticSearch(query) {
+        const vachExact = directVachMatch(query)
+        if (vachExact) return vachExact
         const exact = directShlokaMatch(query)
         if (exact) return exact
         if (!extractor || !docVectors) return keywordSearch(query)
@@ -431,7 +507,7 @@ const SatsangBuddy = (() => {
         if (!list) return
         if (!messages.length) {
             list.innerHTML = `<div class="buddy-welcome">
-                <div class="buddy-welcome-icon">${sparkIcon}</div>
+                <div class="buddy-welcome-icon"><img src="buddy-icon.webp" width="56" height="56" alt="" aria-hidden="true"></div>
                 <h3>${t('Jay Swaminarayan!', 'જય સ્વામિનારાયણ!')}</h3>
                 <p>${t('Ask me anything about Shikshapatri, Nitya Puja, Kirtans, or good habits.', 'શિક્ષાપત્રી, નિત્ય પૂજા, કીર્તન કે સારી આદતો વિશે કંઈ પણ પૂછો.')}</p>
             </div>`
@@ -469,13 +545,16 @@ const SatsangBuddy = (() => {
             const hits = (aiState === 'ready' && extractor && docVectors)
                 ? await semanticSearch(text)
                 : keywordSearch(text)
+            if (hits.length && hits[0].doc.type === 'vach') {
+                await hydrateVach(hits[0].doc)
+            }
 
             let nanoReply = ''
             if (nanoSession && hits.length) {
                 try {
                     const ctx = hits.map(h => h.doc.title_en + ': ' + h.doc.text_en).join('\n')
                     const res = await nanoSession.prompt(
-                        `Question: ${text}\nPassages:\n${ctx}\nReply warmly for a child in ${lang ? 'Gujarati' : 'English'} using short markdown if helpful:`
+                        `Question: ${text}\nPassages:\n${ctx}\nReply warmly and clearly for a child in ${lang ? 'Gujarati' : 'English'}. Never write meta-headers about formatting or markdown:`
                     )
                     if (res && res.trim()) nanoReply = res.trim()
                 } catch { }
@@ -513,7 +592,7 @@ const SatsangBuddy = (() => {
         d.innerHTML = `<div class="buddy-sheet">
             <header class="buddy-head">
                 <div class="buddy-head-title">
-                    <span class="buddy-head-icon">${sparkIcon}</span>
+                    <span class="buddy-head-icon"><img src="buddy-icon.webp" width="32" height="32" alt="" aria-hidden="true"></span>
                     <div><strong>${t('Satsang Buddy', 'સત્સંગ મિત્ર')}</strong><small>${t('Ask anything about Satsang', 'સત્સંગ વિશે કંઈ પણ પૂછો')}</small></div>
                 </div>
                 <button type="button" class="buddy-close" id="buddy-close" aria-label="${t('Close', 'બંધ કરો')}">${closeIcon()}</button>
