@@ -261,6 +261,7 @@ function settingsPage() {
         syncCardHtml() +
         adminCardHtml() +
         chatCardHtml() +
+        OfflinePacks.card() +
         (installed ? '' : '<div class="set-card"><h3>' + t('Install the app', 'એપ ઇન્સ્ટોલ કરો') + '</h3><p>' + t('Add Harikrishna World to your home screen to use it like an app, even offline.', 'હરિકૃષ્ણ વર્લ્ડને હોમ સ્ક્રીન પર ઉમેરો, જેથી એપની જેમ ઑફલાઇન પણ વાપરી શકાય.') + '</p><button type="button" class="minor" id="install">' + svg('<path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6"/>') + ' ' + t('Add to Home Screen', 'હોમ સ્ક્રીન પર ઉમેરો') + '</button></div>') +
         '<div class="set-card set-about"><h3>' + t('About', 'વિશે') + '</h3>' +
         '<p class="about-makers">' + t('From the makers of ', '') +
@@ -626,6 +627,7 @@ function render() {
         AppAnalytics.trackVisitor(lang, themeChoice())
         AppAnalytics.trackView(view)
     }
+    OfflinePacks.opened(view)
     document.body.dataset.view = isQuizPlay ? 'quiz-play' : (gitaVerse !== undefined || kirtanRead) ? 'read' : view
     renderHeader(view)
     $('footer').innerHTML = ''
@@ -652,6 +654,7 @@ function render() {
         activeQuiz = null
         main.innerHTML = settingsPage()
         bindSyncCard()
+        OfflinePacks.mount()
         main.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => switchLang(+b.dataset.lang))
         main.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { save('theme', b.dataset.theme); applyTheme(); render() })
         if ($('#install')) $('#install').onclick = showInstall

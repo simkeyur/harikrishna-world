@@ -30,14 +30,27 @@ const caches = {
     async keys() { return [...stores.keys()] },
     async delete(k) { return stores.delete(k) }
 }
+let on
 async function release(code) {
-    const on = {}
+    on = {}
     const self = { registration: { scope }, addEventListener: (n, f) => (on[n] = f), skipWaiting: async () => {}, clients: { claim: async () => {} } }
     downloads = []
     vm.runInNewContext(code, { self, caches, Request, Response, URL, Uint8Array, crypto: webcrypto, location: { origin: scope.slice(0, -1) }, fetch: download })
     const run = async name => { let job; on[name]({ waitUntil: p => (job = p) }); await job }
     await run('install')
     await run('activate')
+}
+// Asks the worker for a file, as a page would.
+async function open(path, headers = {}) {
+    let reply
+    on.fetch({ request: { method: 'GET', url: new URL(path, scope).href, headers: new Headers(headers) }, respondWith: p => (reply = p) })
+    return reply
+}
+async function missing(packs) {
+    let job, answer
+    on.message({ data: { type: 'offline-missing', packs }, ports: [{ postMessage: m => (answer = [...m.missing]) }], waitUntil: p => (job = p) })
+    await job
+    return answer
 }
 const name = code => /const cacheName='([^']*)'/.exec(code)[1]
 const digest = async data => Buffer.from(await webcrypto.subtle.digest('SHA-256', Buffer.from(data))).toString('hex').slice(0, 12)
@@ -55,12 +68,40 @@ async function next(tag, changes) {
 
 ;(async () => {
     await release(source)
-    const total = downloads.length
-    assert(total > 400 && new Set(downloads).size === total)
-    assert.equal(stores.get(name(source)).map.size, total)
+    const core = downloads.length
+    assert(core > 50 && core < 120 && new Set(downloads).size === core)
+    assert.equal(stores.get(name(source)).map.size, core)
+    const size = downloads.reduce((sum, path) => sum + body(path).length, 0) / 1048576
+    assert(size < 8, 'a first visit downloads ' + size.toFixed(1) + ' MB')
+    for (const [, file] of fs.readFileSync('index.html', 'utf8').matchAll(/(?:src|href)="([^"?#:]+)/g)) assert(downloads.includes('/' + file), file + ' is needed to open the app')
+
+    // An update does not bring games and books that were never opened.
+    await release(source.replace(name(source), 'shikshapatri-kids-one'))
+    assert.deepEqual(downloads, [])
+
+    // Every pack offline.js names exists, every pack is opened by something, and opening one saves only that one.
+    const packs = [...new Set([.../PACKS = (\{[\s\S]*?\n    \})/.exec(fs.readFileSync('offline.js', 'utf8'))[1].matchAll(/'(\w+)'/g)].map(m => m[1]))]
+    for (const pack of packs) assert((await missing([pack])).length, pack + ' has files')
+    const everything = await missing()
+    assert.equal((await missing(packs)).length, everything.length)
+    assert.equal(new Set(everything.map(f => f.path)).size, everything.length)
+    assert(everything.every(f => f.kb > 0))
+    const seva = await missing(['seva', 'aarti'])
+    assert((await open('/games/nitya-seva/aarti.mp3', { Range: 'bytes=0-1' })).ok)
+    assert.equal((await missing(['seva', 'aarti'])).length, seva.length, 'part of a track is not saved as the whole')
+    for (const f of seva) await open(f.path)
+    assert.deepEqual(await missing(['seva', 'aarti']), [])
+    assert.equal((await open('/games/nitya-seva/aarti.mp3', { Range: 'bytes=0-1' })).status, 206)
+    assert.equal((await missing()).length, everything.length - seva.length)
+
+    // The rest of this test is a phone that has everything, like phones from before the split.
+    for (const f of await missing()) await open(f.path)
+    assert.deepEqual(await missing(), [])
+    const total = core + everything.length
+    assert.equal(stores.get('shikshapatri-kids-one').map.size, total)
 
     // One changed file means one download, and lessons opened earlier are kept.
-    stores.get(name(source)).map.set('/bhag/51.json', new Response('lesson'))
+    stores.get('shikshapatri-kids-one').map.set('/bhag/51.json', new Response('lesson'))
     let code = await next('two', { '/app.js': 'new app' })
     await release(code)
     assert.deepEqual(downloads, ['/app.js'])
@@ -70,13 +111,13 @@ async function next(tag, changes) {
     assert.equal(await (await cache.match('/app.js')).text(), 'new app')
     assert.equal(await (await cache.match('/bhag/51.json')).text(), 'lesson')
 
-    // A changed picture is refreshed, and a damaged or missing copy is repaired.
+    // A changed picture is refreshed and a damaged file is repaired. A picture this phone does not have waits until it is opened.
     cache.map.set('/style.css', new Response('damaged'))
     cache.map.delete('/scenes/7.webp')
     code = code.replace('kids-two', 'kids-three').replace(await digest(body('/scenes/9.webp')), await digest('picture'))
     site['/scenes/9.webp'] = 'picture'
     await release(code)
-    assert.deepEqual(downloads.sort(), ['/scenes/7.webp', '/scenes/9.webp', '/style.css'])
+    assert.deepEqual(downloads.sort(), ['/scenes/9.webp', '/style.css'])
     cache = stores.get('shikshapatri-kids-three')
     assert.equal(await (await cache.match('/scenes/9.webp')).text(), 'picture')
 
@@ -91,11 +132,12 @@ async function next(tag, changes) {
     assert.deepEqual(downloads, ['/db.js'])
     assert.deepEqual([...stores.keys()], ['shikshapatri-kids-four'])
 
-    // A picture that will not load does not block the update.
+    // A picture that will not load does not block the update, and the old one stays.
     code = code.replace('kids-four', 'kids-five').replace(await digest('picture'), await digest('newer'))
     site['/scenes/9.webp'] = 'newer'
     broken.add('/scenes/9.webp')
     await release(code)
     assert.deepEqual([...stores.keys()], ['shikshapatri-kids-five'])
-    console.log('Passed offline first visit, small updates, repair, interrupted update and kept lessons')
+    assert.equal(await (await stores.get('shikshapatri-kids-five').match('/scenes/9.webp')).text(), 'picture')
+    console.log('Passed small first visit, saving games when opened, small updates, repair, interrupted update and kept lessons')
 })().catch(e => { console.error(e); process.exit(1) })
