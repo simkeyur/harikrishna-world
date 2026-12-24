@@ -6,13 +6,14 @@ execFileSync('node', ['scripts/update_offline.cjs', '--check'], { stdio: 'inheri
 const scope = 'https://example.test/', source = fs.readFileSync('sw.js', 'utf8')
 const pathOf = r => new URL(typeof r === 'string' ? r : r.url, scope).pathname
 const stores = new Map()
-let downloads = [], broken = new Set(), site = {}
+let downloads = [], broken = new Set(), site = {}, speed = 'fast'
 class Request { constructor(url, options = {}) { this.url = new URL(url, scope).href; Object.assign(this, options) } }
 const body = path => site[path] ?? fs.readFileSync('.' + (path === '/' ? '/index.html' : path))
 const download = async r => {
     const path = pathOf(r)
     downloads.push(path)
-    if (broken.has(path)) throw new TypeError('offline')
+    if (speed === 'off' || broken.has(path)) throw new TypeError('offline')
+    if (speed === 'slow') await new Promise(done => setTimeout(done, 150))
     return new Response(body(path))
 }
 // Holds bytes, as a real cache does. Copying one Response again and again fails on Node 20.
@@ -37,21 +38,28 @@ const caches = {
     async keys() { return [...stores.keys()] },
     async delete(k) { return stores.delete(k) }
 }
-let on
+let on, settled
 async function release(code) {
     on = {}
     const self = { registration: { scope }, addEventListener: (n, f) => (on[n] = f), skipWaiting: async () => {}, clients: { claim: async () => {} } }
     downloads = []
-    vm.runInNewContext(code, { self, caches, Request, Response, URL, Uint8Array, crypto: webcrypto, location: { origin: scope.slice(0, -1) }, fetch: download })
+    vm.runInNewContext(code, { self, caches, Request, Response, URL, Uint8Array, crypto: webcrypto, location: { origin: scope.slice(0, -1) }, fetch: download, setTimeout: (f, ms) => setTimeout(f, ms / 100) })
     const run = async name => { let job; on[name]({ waitUntil: p => (job = p) }); await job }
     await run('install')
     await run('activate')
 }
 // Asks the worker for a file, as a page would.
-async function open(path, headers = {}) {
+// The app's three seconds of patience take 30 ms here, and a slow network 150 ms.
+async function open(path, headers = {}, clientId = '') {
     let reply
-    on.fetch({ request: { method: 'GET', url: new URL(path, scope).href, headers: new Headers(headers) }, respondWith: p => (reply = p) })
-    return reply
+    const waits = [], navigate = path === '/'
+    on.fetch({
+        request: { method: 'GET', mode: navigate ? 'navigate' : 'cors', url: new URL(path, scope).href, headers: new Headers(headers) },
+        clientId: navigate ? '' : clientId, resultingClientId: navigate ? clientId : '', respondWith: p => (reply = p), waitUntil: p => waits.push(p)
+    })
+    const res = await reply
+    settled = Promise.all(waits)
+    return res
 }
 async function missing(packs) {
     let job, answer
@@ -146,5 +154,49 @@ async function next(tag, changes) {
     await release(code)
     assert.deepEqual([...stores.keys()], ['shikshapatri-kids-five'])
     assert.equal(await (await stores.get('shikshapatri-kids-five').match('/scenes/9.webp')).text(), 'picture')
-    console.log('Passed small first visit, saving games when opened, small updates, repair, interrupted update and kept lessons')
+
+    // Weak connections. Start again from a phone that has saved this release and one lesson.
+    stores.clear(); broken.clear(); site = { '/vach/v/1.json': 'lesson one' }
+    await release(source)
+    const text = async (path, page) => (await open(path, {}, page)).text(), html = body('/').toString(), app = body('/app.js').toString()
+    await open('/scenes/9.webp'); await open('/vach/v/1.json')
+    // Saved pictures never touch the network, on any connection.
+    downloads = []
+    await open('/scenes/9.webp', {}, 'a'); await open('/icons.webp', {}, 'a')
+    assert.deepEqual(downloads, [])
+    // A good connection still shows what is on the site, but does not mix it into the saved release.
+    site['/app.js'] = 'edited app'
+    assert.equal(await text('/', 'a'), html)
+    assert.equal(await text('/app.js', 'a'), 'edited app')
+    assert.equal(await (await stores.get(name(source)).match('/app.js')).text(), app)
+    // On a slow one the saved page opens, and its other files come at once without trying the network.
+    speed = 'slow'
+    assert.equal(await text('/', 'b'), html)
+    downloads = []
+    assert.equal(await text('/app.js', 'b'), app)
+    assert.equal(await text('/vach/v/1.json', 'b'), 'lesson one')
+    assert.deepEqual(downloads, [])
+    // A slow network is still waited for when nothing is saved.
+    site['/vach/v/2.json'] = 'lesson two'
+    assert.equal(await text('/vach/v/2.json', 'b'), 'lesson two')
+    // If the network slows down after the page opened, the saved files of the same release step in.
+    speed = 'fast'; await text('/', 'c'); speed = 'slow'
+    assert.equal(await text('/app.js', 'c'), app)
+    // A lesson that arrives late is saved for next time.
+    site['/vach/v/1.json'] = 'lesson one, corrected'
+    speed = 'fast'; await text('/', 'd'); speed = 'slow'
+    assert.equal(await text('/vach/v/1.json', 'd'), 'lesson one')
+    await settled
+    assert.equal(await (await stores.get(name(source)).match('/vach/v/1.json')).text(), 'lesson one, corrected')
+    // A page from a newer release waits for its own files instead of using old ones.
+    site['/'] = 'newer page'; speed = 'fast'
+    assert.equal(await text('/', 'e'), 'newer page')
+    speed = 'slow'
+    assert.equal(await text('/app.js', 'e'), 'edited app')
+    // Without a connection the saved release opens whole.
+    speed = 'off'
+    assert.equal(await text('/', 'f'), html)
+    assert.equal(await text('/app.js', 'f'), app)
+
+    console.log('Passed small first visit, saving games when opened, weak connections, small updates, repair, interrupted update and kept lessons')
 })().catch(e => { console.error(e); process.exit(1) })

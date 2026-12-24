@@ -1,7 +1,7 @@
 /* Harikrisha Gems. Reuses the app's bilingual helpers and local progress store. */
 const HarikrishaGems=(()=>{
  const icons=[
-  '<span class="gem-portrait"><img src="harikrishna-logo.png" alt="" draggable="false"></span>',
+  '<span class="gem-portrait"><img src="harikrishna-logo.webp" alt="" draggable="false"></span>',
   ...[1,2,3,4].map(i=>'<span class="gem-picture picture-'+i+'" aria-hidden="true"></span>')
  ]
  const names=[['Maharaj','મહારાજ'],['Krishna','કૃષ્ણ'],['Hanumanji','હનુમાનજી'],['Cow','ગાય'],['Lotus','કમળ']]
