@@ -130,17 +130,28 @@ const SatsangBuddy = (() => {
         'it', 'this', 'that', 'these', 'those', 'say', 'says', 'tell', 'me', 'my', 'we',
         'us', 'our', 'you', 'your', 'about', 'how', 'why', 'who', 'when', 'where', 'can',
         'should', 'would', 'could', 'mean', 'means', 'meaning', 'explain', 'please', 'hi',
-        'hello', 'hey', 'shikshapatri', 'shloka', 'sloka', 'verse'
+        'hello', 'hey', 'shikshapatri', 'shloka', 'sloka', 'verse', 'vachanamrut',
+        'maharaj', 'shreeji', 'swaminarayan', 'bhagwan'
     ])
 
     const chatIcon = () => '<img src="buddy-icon.webp" width="68" height="68" alt="" aria-hidden="true">'
     const closeIcon = () => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>'
     const sendIcon = () => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>'
 
+    // Distinct Lucide-style icons paired with each thinking step (100% offline, crisp strokes).
     const THINK_STEPS = [
-        ['Thinking this through…', 'વિચારી રહ્યું છે…'],
-        ['Looking up scriptures…', 'શાસ્ત્રોમાં જોઈ રહ્યું છે…'],
-        ['Putting it simply…', 'સરળ શબ્દોમાં ગોઠવી રહ્યું છે…']
+        [
+            'Thinking this through…', 'વિચારી રહ્યું છે…',
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>'
+        ],
+        [
+            'Looking up scriptures…', 'શાસ્ત્રોમાં જોઈ રહ્યું છે…',
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/><path d="M6 8h2"/><path d="M6 12h2"/><path d="M16 8h2"/><path d="M16 12h2"/></svg>'
+        ],
+        [
+            'Putting it simply…', 'સરળ શબ્દોમાં ગોઠવી રહ્યું છે…',
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></svg>'
+        ]
     ]
     let thinkTimer = null
 
@@ -358,40 +369,45 @@ const SatsangBuddy = (() => {
                 writeCachedVectors(docs.length, vecs)
             }
 
-            try {
-                if (typeof LanguageModel !== 'undefined' && LanguageModel.availability) {
-                    const av = await LanguageModel.availability()
-                    if (av === 'available' || av === 'readily') {
-                        nanoSession = await LanguageModel.create({
-                            systemPrompt: 'You are Satsang Buddy for kids in Harikrishna World (Mul Swaminarayan Sampraday). Shreeji Maharaj is the Supreme God (Purna Purushottam Narayan) — never compare Him to a grandpa or ordinary person. Shreeji Maharaj and Shree Krishna are one and the same. Answer warmly and concisely in 3-5 short sentences strictly from the provided passages. Do NOT add meta-labels like "Simplified Markdown".'
-                        })
-                    }
-                }
-            } catch { }
-
             aiState = 'ready'
         } catch {
             aiState = 'error'
         }
     }
 
-    function directVachMatch(query) {
-        const norm = query
+    // Normalize common spelling variations so typos like "ghadada pratha 1" still hit the exact Vachanamrut.
+    function normalizeVachText(query) {
+        return query
             .replace(/[૦-૯]/g, ch => '0123456789'['૦૧૨૩૪૫૬૭૮૯'.indexOf(ch)])
             .toLowerCase()
-            .replace(/\bvadtal\b/g, 'vartal')
-            .replace(/\bahmedabad\b/g, 'amdavad')
-            .replace(/\bpratham\b/g, 'i')
-            .replace(/\bmadhya\b/g, 'ii')
-            .replace(/\bantya\b/g, 'iii')
-            .replace(/\b1\s*[-–]\s*(\d+)\b/g, 'i $1')
-            .replace(/\b2\s*[-–]\s*(\d+)\b/g, 'ii $1')
-            .replace(/\b3\s*[-–]\s*(\d+)\b/g, 'iii $1')
+            .replace(/\b(ghadada|gadhda|gadha|ghadha|gadada|ghadhadha)\b/g, 'gadhada')
+            .replace(/\b(sarangpr|salangpur|saarangpur)\b/g, 'sarangpur')
+            .replace(/\b(vadtal|wartal|varatal)\b/g, 'vartal')
+            .replace(/\b(ahmedabad|amdawad|ahmadabad)\b/g, 'amdavad')
+            .replace(/\b(kariani|kariyani)\b/g, 'kariyani')
+            .replace(/\b(loiya|loya)\b/g, 'loya')
+            .replace(/\b(panchla|panchala)\b/g, 'panchala')
+            .replace(/\b(partharu|partharo)\b/g, 'partharo')
+            .replace(/\b(pratham|pratha|prathm|prathama|first|1st)\b/g, 'i')
+            .replace(/\b(madhya|madhy|second|2nd)\b/g, 'ii')
+            .replace(/\b(antya|anty|third|3rd)\b/g, 'iii')
+            .replace(/\bgadhada\s+1\s*[-–\s]+(\d+)\b/g, 'gadhada i $1')
+            .replace(/\bgadhada\s+2\s*[-–\s]+(\d+)\b/g, 'gadhada ii $1')
+            .replace(/\bgadhada\s+3\s*[-–\s]+(\d+)\b/g, 'gadhada iii $1')
             .replace(/[^a-z0-9]+/g, ' ')
             .trim()
-        const m = /\b(partharo|gadhada i{1,3}|sarangpur|kariyani|loya|panchala|vartal|amdavad)\s+(\d{1,2})\b/.exec(norm)
-        if (!m) return null
-        const target = m[1] + ' ' + m[2]
+    }
+
+    function directVachMatch(query) {
+        const norm = normalizeVachText(query)
+        let m = /\b(partharo|gadhada i{1,3}|sarangpur|kariyani|loya|panchala|vartal|amdavad)\s+(\d{1,2})\b/.exec(norm)
+        let target = m ? (m[1] + ' ' + m[2]) : ''
+        // Shorthand: "pratham-1", "madhya 5", "antya 10" -> Gadhada I / II / III
+        if (!target) {
+            const g = /\b(i{1,3})\s+(\d{1,2})\b/.exec(norm)
+            if (g) target = 'gadhada ' + g[1] + ' ' + g[2]
+        }
+        if (!target) return null
         const doc = docs.find(d => d.type === 'vach' && d.normKey === target)
         return doc ? [{ doc, score: 120 }] : null
     }
@@ -413,7 +429,8 @@ const SatsangBuddy = (() => {
     }
 
     function directShlokaMatch(query) {
-        if (/vach|વચનામૃત|sarangpur|gadhada|vartal|vadtal|kariyani|loya|panchala|amdavad|ahmedabad|partharo/i.test(query)) return null
+        const normVach = normalizeVachText(query)
+        if (/vach|વચનામૃત|partharo|gadhada|sarangpur|kariyani|loya|panchala|vartal|amdavad/.test(normVach)) return null
         const norm = query.replace(/[૦-૯]/g, ch => '0123456789'['૦૧૨૩૪૫૬૭૮૯'.indexOf(ch)])
         const m = /(?:shikshapatri|shloka|sloka|verse|શ્લોક|શિક્ષાપત્રી)?\s*#?\s*(\d{1,3})\b/i.exec(norm)
         if (!m) return null
@@ -471,8 +488,8 @@ const SatsangBuddy = (() => {
 
     function renderBuddyMsg(m) {
         if (m.role === 'typing') {
-            const [en, gu] = THINK_STEPS[m.step % THINK_STEPS.length]
-            return `<div class="buddy-msg is-buddy"><div class="buddy-think" role="status" aria-live="polite"><span class="buddy-spin">${sparkIcon}</span><span class="buddy-think-text">${esc(t(en, gu))}</span></div></div>`
+            const [en, gu, icon] = THINK_STEPS[m.step % THINK_STEPS.length]
+            return `<div class="buddy-msg is-buddy"><div class="buddy-think" role="status" aria-live="polite"><span class="buddy-think-icon">${icon}</span><span class="buddy-think-text">${esc(t(en, gu))}</span></div></div>`
         }
         if (m.role === 'user') {
             return `<div class="buddy-msg is-user"><div class="buddy-bubble">${esc(m.text)}</div></div>`
@@ -532,12 +549,12 @@ const SatsangBuddy = (() => {
         clearInterval(thinkTimer)
         thinkTimer = setInterval(() => {
             thinkMsg.step = (thinkMsg.step + 1) % THINK_STEPS.length
+            const [en, gu, icon] = THINK_STEPS[thinkMsg.step]
             const txtEl = dialog?.querySelector('.buddy-think-text')
-            if (txtEl) {
-                const [en, gu] = THINK_STEPS[thinkMsg.step]
-                txtEl.textContent = t(en, gu)
-            }
-        }, 620)
+            const iconEl = dialog?.querySelector('.buddy-think-icon')
+            if (txtEl) txtEl.textContent = t(en, gu)
+            if (iconEl) iconEl.innerHTML = icon
+        }, 1800)
 
         const started = Date.now()
         try {
@@ -549,22 +566,12 @@ const SatsangBuddy = (() => {
                 await hydrateVach(hits[0].doc)
             }
 
-            let nanoReply = ''
-            if (nanoSession && hits.length) {
-                try {
-                    const ctx = hits.map(h => h.doc.title_en + ': ' + h.doc.text_en).join('\n')
-                    const res = await nanoSession.prompt(
-                        `Question: ${text}\nPassages:\n${ctx}\nReply warmly and clearly for a child in ${lang ? 'Gujarati' : 'English'}. Never write meta-headers about formatting or markdown:`
-                    )
-                    if (res && res.trim()) nanoReply = res.trim()
-                } catch { }
-            }
-
             const elapsed = Date.now() - started
-            if (elapsed < 850) await wait(850 - elapsed)
+            if (elapsed < 1100) await wait(1100 - elapsed)
 
+            // Return verified scripture/explanation text directly — zero hallucination.
             messages = messages.filter(m => m.role !== 'typing')
-            messages.push({ role: 'buddy', nanoReply, hits: hits.map(h => h.doc) })
+            messages.push({ role: 'buddy', nanoReply: '', hits: hits.map(h => h.doc) })
         } catch {
             messages = messages.filter(m => m.role !== 'typing')
             messages.push({ role: 'buddy', nanoReply: '', hits: [] })

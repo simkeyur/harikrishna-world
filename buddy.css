@@ -121,15 +121,19 @@ body[data-view="shangar"] .buddy-fab{display:none}
 .buddy-ref-chip{background:#f3f1ea;color:#466057;border:1px solid #e4e0d5}
 .buddy-ref-chip:hover{background:#e9e6dc}
 
-/* Claude-style rotating sparkle + status message */
+/* Calm thinking state with rotating step-matched Lucide-style icons */
 .buddy-think{
  display:inline-flex;align-items:center;gap:8px;padding:4px 2px;
  font-size:.82rem;font-weight:700;color:#5a7369;
 }
-.buddy-spin{display:grid;place-items:center;width:18px;height:18px;animation:buddySpin 2.2s linear infinite}
-.buddy-spin svg{width:16px;height:16px;stroke:#c87a10;fill:#ffcf4d}
-@keyframes buddySpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-.buddy-think-text{animation:buddyPulse 1.4s ease-in-out infinite}
+.buddy-think-icon{
+ display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
+ background:#f4efe0;color:#b86f0b;
+ animation:buddyThinkPop 1.8s ease-in-out infinite;
+}
+.buddy-think-icon svg{width:13px;height:13px}
+@keyframes buddyThinkPop{0%,100%{transform:scale(.94);opacity:.78}50%{transform:scale(1.06);opacity:1}}
+.buddy-think-text{animation:buddyPulse 2.2s ease-in-out infinite}
 @keyframes buddyPulse{0%,100%{opacity:.55}50%{opacity:1}}
 
 .buddy-footer{
@@ -175,6 +179,7 @@ html[data-theme=dark] .buddy-head{background:rgba(16,24,21,.92);border-color:var
 html[data-theme=dark] .buddy-head-icon{background:#2d2515;border-color:#5d471e}
 html[data-theme=dark] .buddy-head-title strong,html[data-theme=dark] .buddy-welcome h3,html[data-theme=dark] .buddy-title,html[data-theme=dark] .buddy-prose h4{color:var(--ink)}
 html[data-theme=dark] .buddy-head-title small,html[data-theme=dark] .buddy-welcome,html[data-theme=dark] .buddy-think{color:var(--muted)}
+html[data-theme=dark] .buddy-think-icon{background:#2d2515;color:#f5cf78}
 html[data-theme=dark] .buddy-close{background:var(--surface2);color:var(--ink)}
 html[data-theme=dark] .buddy-welcome-icon{background:#1a2923;border-color:#2b473b}
 html[data-theme=dark] .buddy-msg.is-buddy .buddy-bubble{color:#d7e5dd}
