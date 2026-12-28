@@ -1,5 +1,5 @@
 // The 3D world of Akshar Udaan. lok.js decides what happens; this file only draws it.
-import { loadArt, brahmaPortrait } from './art.js?v=181'
+import { loadArt, brahmaPortrait } from './art.js?v=187'
 import * as THREE from '../../lib/three.module.min.js'
 import {
     TAU,
@@ -34,10 +34,11 @@ import {
     garud,
     rath,
     reshape,
-} from './kit.js?v=181'
-import { pictures, sky, sun, dust, earthMaps, earth } from './space.js?v=181'
-import { createWay, createThrone } from './dham.js?v=181'
-import { createBeyond } from './beyond.js?v=181'
+} from './kit.js?v=187'
+import { pictures, sky, sun, dust, earthMaps, earth } from './space.js?v=187'
+import { createWay, createThrone } from './dham.js?v=187'
+import { createDhams } from './darshan.js?v=187'
+import { createBeyond } from './beyond.js?v=187'
 
 const GAP = 34 // height between two loks
 
@@ -306,8 +307,10 @@ export async function createWorld(canvas, murti, climb) {
 
     const beyond = createBeyond(m, art, GAP, climb)
     scene.add(beyond.group)
-    const higher = dust(m, GAP * 9)
-    higher.position.y = EXTRA * GAP
+    const dhams = createDhams(m, model, GAP, climb)
+    scene.add(dhams.group)
+    const higher = dust(m, GAP * 13)
+    higher.position.y = 9 * GAP
     scene.add(higher)
 
     // Viraja: a river of light and gems that circles Golok like a moat
@@ -761,6 +764,7 @@ export async function createWorld(canvas, murti, climb) {
         // Interpolation and the fast trip home can skip part of the arc.
         // Apply the clearance to the actual rider position as well as the goal.
         rider.position.z = Math.max(rider.position.z, clearance(rider.position.y))
+        dhams.update(s, h)
         beyond.update(s, h, riderY / GAP, ease(clamp((near - 6.42) / 0.3)), (H * ratio) / (2 * tan))
         drawSparks(dt, scene)
         renderer.render(scene, camera)

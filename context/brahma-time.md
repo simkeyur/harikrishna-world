@@ -109,26 +109,47 @@ The chapter calls the centre Aksharbrahma, Haridham and Krishna's dham; the name
 
 ## 4c. Between Satyalok and Golok (added 22 December 2026)
 
-The flight passes, from bottom to top:
+**Route since 28 December 2026.** The app's owner decided that height shows **greatness**, not place. Bottom to top: Mrutyulok to Satyalok, Virat-Purush, eight coverings, Pradhan-Purush, maya's darkness, **the line where maya ends**, Mahapurush, Badrikashram, Kshirsagar, Vaikunth, Shwetdwip, Bhuma Purush, Viraja, Golok, Akshardham.
+
+**Order of the dhams:** [Satsangi Jivan 2.18.29-35](https://www.swaminarayan.faith/scriptures/gu/satsangi-jeevan/prakran-2/18): Sundarji Suthar sees Akshardham, Golok, Bhuma Purush, Shwetdwip, Vaikunth, Kshirsagar, Agni-mandal, Surya-mandal, then Badrikashram. The ride climbs this in reverse. The text gives a sequence and does not call it a ranking; 2.18.38 says one Bhagwan is in all of them. Agni-mandal and Surya-mandal are not shown.
+
+| New stop | Why it is there | Source |
+|---|---|---|
+| Badrikashram, on Earth in place, shown above maya for its greatness | Narnarayan does tap there for the people of Bharat-khand | Sarangpur 16 (`vach/v/94.json`) |
+| Kshirsagar, at earth level in place, shown above maya | Yogeshwar rests there on Shesh. An ocean around Kraunch-dwip is like milk; that it is this same ocean is our reading | [Satsangi Jivan 2.18.33](https://www.swaminarayan.faith/scriptures/gu/satsangi-jeevan/prakran-2/18); Khagol-Bhugol; Partharo 3 |
+| Shwetdwip, near the milk ocean in place, shown above maya | North of the milk ocean, and "on this earth" yet divine: an entrance to Golok, Brahmapur and Vaikunth. Bright white, with fruit trees, lakes, lotuses and swans; muktas in white, meditating | [Vasudev Mahatmya 4.9-16](https://www.swaminarayan.faith/scriptures/en/vasudev-mahatmya/Chapter-4/1), [7.36-37](https://www.swaminarayan.faith/scriptures/en/vasudev-mahatmya/Chapter-7/1); Satsangi Jivan 2.18.32 |
+| Virat-Purush, before the coverings | He sits up inside the golden universe, which rests on water; seven loks are below his waist and seven above. He is bound by maya, worships Bhagwan and gets his strength from Him | [Satsangi Jivan 4.69.38-44](https://www.swaminarayan.faith/scriptures/gu/satsangi-jeevan/prakran-4/69), 5.53.11-12; Gadhada Madhya 31 (`vach/v/164.json`) |
+| Pradhan-Purush, before the darkness | Virat-Purush comes from maya through Pradhan-Purush; there are countless pairs | Gadhada Madhya 31 |
+| Vaikunth, above the line | The three gunas do not exist there, and there is no fear of prakruti. Its order follows Satsangi Jivan 2.18 | [Vasudev Mahatmya 24.22-24](https://www.swaminarayan.faith/scriptures/en/vasudev-mahatmya/Chapter-24/1); Satsangi Jivan 2.18.33; Sarangpur 14, Panchala 1 |
+
+- The stop once named Maha Vishnu is now Mahapurush. The name Maha Vishnu was removed from its card on 28 December 2026. Bhuma Purush's card names Avyakrut Dham (Partharo 3).
+- **Pictures of 28 December 2026**, made by the owner with ChatGPT: Bhuma Purush resting, Narnarayan Dev, Kshirsagar and Vaikunth. The originals are the PNG files in `context/`. The four arms, their items and the yellow clothes follow Vasudev Mahatmya 10.18-27 and 24.25-27. Narnarayan Dev sits under a tree, as in [Kalupur's account](https://www.swaminarayan.in/library/festivals/phooldol-utsav-shree-narnarayan-dev-jayanti) of the banyan; his dress follows common tradition. Shwetdwip still shows light, because no description of Bhagwan's form there was found.
+- Virat-Purush made of stars, and Pradhan-Purush as pairs of gold and rose lights, are our own design. The egg, its water and the fourteen loks in his body follow Satsangi Jivan 4.69.
+- **Virat-Purush and maya, two passages:** Gadhada Madhya 31 says he is bound by maya. The English of Vasudev Mahatmya 24.70 calls Virat-Purush free and the controller of maya. Satsangi Jivan 5.53.19-20 says Vasudev Bhagwan enters Vairaj-Purush, who is then called Virat Narayan, which may explain it. Ask a sant.
+- **Sources:** use Kalupur and Bhuj Mandir, at the owner's request. [Kalupur's order of creation](https://www.swaminarayan.in/library/festivals/phooldol-utsav-shree-narnarayan-dev-jayanti) is Akshar, Purush, Maha Maya, Pradhan-Purush, 24 elements, Virat Narayan, which matches the ride.
+- Jay and Vijay now also stand at Vaikunth, where the Vachanamrut places them.
+
+The stops of 22 December:
 
 | Stop | Source |
 |---|---|
 | Eight coverings: earth, water, fire, air, space, ahankar, mahat, prakruti | [Vasudev Mahatmya 16.11-12](https://www.swaminarayan.faith/scriptures/en/vasudev-mahatmya/Chapter-16/1) |
 | Maya's darkness, cut by the Sudarshan Chakra | Kariyani 8 (`vach/v/104.json`), Gadhada Pratham 66 (`vach/v/66.json`) |
 | **The line where maya ends** | Kariyani 8: Shri Krishna pierced "the darkness of maya" with the Sudarshan Chakra, then reached the light of Brahma, which transcends maya (`vach/v/104.json`). Gadhada Pratham 66 says the same (`vach/v/66.json`) |
-| Maha Vishnu in the Causal Ocean, with countless universes | [Satsangi Jivan 5.53.11](https://www.swaminarayan.faith/scriptures/sa/satsangi-jeevan/Prakran-5/53): the water named *Karanarnava*, created by Mahapurush, holds many universes. Gadhada Pratham 51: mahamaya itself comes from Mahapurush (`vach/v/51.json`) |
+| Mahapurush on the waters of creation, with countless golden universes | [Satsangi Jivan 4.68.12-19](https://www.swaminarayan.faith/scriptures/gu/satsangi-jeevan/prakran-4/68): he rests in yoga-nidra on water from his own body, the support of countless brahmands, and is beyond prakruti. 4.69.39: the universe is like a golden sphere resting on that water. Gadhada Pratham 51: mahamaya itself comes from Mahapurush (`vach/v/51.json`) |
 | Bhuma Purush in the light beyond maya | Kariyani 8, Gadhada Pratham 66; eight arms, on Shesh, in Avyakrut Dham: [Satsangi Jivan 2.18.31](https://www.swaminarayan.faith/scriptures/gu/satsangi-jeevan/prakran-2/18); ocean, palace and white Shesh from [Bhagavatam 10.89.52-56](https://vedabase.io/en/library/sb/10/89/advanced-view/) |
 | Viraja river and Golok | Unchanged (Bhaktachintamani 159) |
 
-- Maha Vishnu and Bhuma Purush are stops, each with its own dot. They are not counted as loks.
+- Mahapurush and Bhuma Purush are stops, each with its own dot. They are not counted as loks.
 - **Our own arrangement:** Naradji's route in Vasudev Mahatmya 16 goes from the coverings to Viraja and names neither darshan. No source we read gives one order for all of these stops.
-- **The name Maha Vishnu:** Satsangi Jivan 5.53 and Gadhada Pratham 51 say Mahapurush. We found no Swaminarayan text that uses the name Maha Vishnu for this form, or that says He reclines in this ocean. The reclining picture follows the wider Vaishnav tradition.
+- **The name Maha Vishnu:** we found no Swaminarayan text that uses it for Mahapurush. Satsangi Jivan 4.68.17 calls him Narayan, and 4.68.10 Akshar-Purush, Brahma and Nar. Resting on the water is in 4.68.17-19, but Shesh is not named there; the coils in the picture come from the picture itself.
+- **Bhuma Purush's posture:** he rests on Shesh, as in the Gujarati of Satsangi Jivan 2.18.31 (changed 28 December 2026). The earlier seated picture is kept in `context/bhuma-purush-seated.webp`.
 - **Above the line:** Gadhada Pratham 51 puts Mahapurush before mahamaya, so He is shown above it. Gadhada Madhya 31 adds that He stays within maya yet is unaffected by it.
 - **The drawn line:** the Vachanamrut describes darkness ending and light beginning. Drawing that border as a gold line is our own design.
 - Chaitanya Charitamrut and Brahma Samhita were removed as sources at the user's request, in favour of Swaminarayan scriptures.
 - **Garbhodakshayi Vishnu** is not shown. Satsangi Jivan 1.34.34 and 5.53.12 place Him in the water inside each universe, so He is not above Satyalok.
 - **Arms:** Satsangi Jivan 2.18.31 and Bhagavatam 10.89.55 both describe Bhuma Purush with eight arms, and the picture shows eight. What each hand holds is our own choice.
-- **Pictures:** `maha-vishnu.webp` is cut from the Khagol-Bhugol picture, `vach/img/11.webp`, chosen by the user. `bhuma-purush.webp` and `sudarshan.webp` were made by the user with ChatGPT for this game.
+- **Pictures:** `maha-vishnu.webp` is cut from the Khagol-Bhugol picture, `vach/img/11.webp`, chosen by the user. The first Bhuma Purush picture and `sudarshan.webp` were made by the user with ChatGPT for this game.
 - The line, the chakra, the colours of the coverings and the bubbles are our own design.
 
 ## 5. Kid-sized comparisons (derived)
@@ -194,6 +215,12 @@ A reference is always visible between the flower counter and the language button
 |---|---|
 | Earth, the first climb, Brahma's blink, yugs, coming home | Khagol-Bhugol Vachanamrut |
 | Choosing a ride | Vachanamrut Gadhada Pratham 1 |
+| Badrikashram | Sarangpur 16 |
+| Kshirsagar | Satsangi Jivan 2.18, Partharo 3 |
+| Shwetdwip | Vasudev Mahatmya 4, Satsangi Jivan 2.18 |
+| Virat-Purush, Pradhan-Purush | Gadhada Madhya 31 |
+| Mahapurush | Satsangi Jivan 4.68, Gadhada Madhya 31 |
+| Vaikunth | Sarangpur 14, Satsangi Jivan 2.18 |
 | Swarglok | Khagol-Bhugol (Indra's home); Bhagavatam 3.11.12 (our year is their day and night) |
 | Kakudmi and Revati | Bhagavatam 9.3 |
 | Brahma's lotus stem | Gadhada Pratham 63, Bhagavatam 3.8 |

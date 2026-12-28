@@ -13,8 +13,9 @@ let frames = [], clock = 0, listeners = {}, page
 // Stands in for games/lok-yatra/world.js, which needs a real graphics card.
 async function createWorld(canvas, murti, climb) {
     if (broken) throw Error('No WebGL')
-    // The realms above Satyalok come in this order: eight coverings, the line, Maha Vishnu, Bhuma Purush, Golok.
-    const stops = [climb.high(6), ...[0, 1, 2, 3, 4, 5, 6, 7].map(climb.covering), climb.line, climb.maha, climb.bhuma, climb.high(8)]
+    // Height shows greatness: Virat-Purush, eight coverings, Pradhan-Purush, the line where maya ends, Mahapurush,
+    // then Badrikashram, Kshirsagar, Vaikunth, Shwetdwip, Bhuma Purush, Viraja and Golok.
+    const stops = [climb.high(0), climb.high(1), climb.high(6), climb.virat, ...[0, 1, 2, 3, 4, 5, 6, 7].map(climb.covering), climb.pradhan, climb.line, climb.maha, climb.badri, climb.kshir, climb.vaikunth, climb.shwet, climb.bhuma, climb.high(7), climb.high(8)]
     stops.forEach((v, i) => assert(!i || v > stops[i - 1] + 0.1, 'order ' + i))
     assert.deepEqual([0, 2, 6].map(climb.high), [0, 2, 6])
     madeWith.push(murti)
@@ -86,7 +87,7 @@ const ctx = vm.createContext({
     },
     requestAnimationFrame: fn => frames.push(fn), cancelAnimationFrame: () => { frames = [] }
 })
-const code = fs.readFileSync('games/lok-yatra/lok.js', 'utf8'), load = "import('./world.js?v=181')"
+const code = fs.readFileSync('games/lok-yatra/lok.js', 'utf8'), load = "import('./world.js?v=187')"
 assert(code.includes(load))
 vm.runInContext(fs.readFileSync('games/menu.js', 'utf8'), ctx)
 vm.runInContext(fs.readFileSync('games/nitya-seva/aarti.js', 'utf8'), ctx)
@@ -198,29 +199,10 @@ async function play() {
             assert.equal(box().querySelectorAll('.lok-skip').length, i < 2 ? 1 : 0)
         }
         tap('.lok-cta')
-        run(() => snapshot.alt > 6, 5, 'coverings')
-        from('Vasudev Mahatmya', 'વાસુદેવ માહાત્મ્ય')
-        shade('mahatmya')
-        run(() => info() === say('Covering 1 of 8 around the universe', 'બ્રહ્માંડનું આવરણ ૧ / ૮'), 8, 'first covering')
-        for (const [en, gu] of [['Water', 'જળ'], ['Fire', 'તેજ'], ['Air', 'વાયુ'], ['Space', 'આકાશ'], ['Ahankar', 'અહંકાર'], ['Mahat-tattva', 'મહત્તત્ત્વ'], ['Prakruti, or maya', 'પ્રકૃતિ, એટલે માયા']])
-            run(() => heading() === say(en, gu), 4, en)
-        run(() => heading() === say('The darkness of maya', 'માયાનો અંધકાર'), 4, 'darkness')
-        from('Kariyani 8', 'કારિયાણી ૮')
-        from('Gadhada Pratham 66', 'ગઢડા પ્રથમ ૬૬')
-        // Both sides of the line are named while it is on the screen.
-        const border = page.querySelector('.lok-maya')
-        assert(border.hidden)
-        line = 0.5
-        run(() => !border.hidden && border.style.top === '370px', 1, 'line where maya ends')
-        run(() => heading() === say('We are beyond maya!', 'આપણે માયાથી પર છીએ!'), 6, 'cross the line')
-        line = null
-        run(() => border.hidden, 1, 'line passes')
-        run(() => heading() === say('Maha Vishnu', 'મહાવિષ્ણુ'), 8, 'Maha Vishnu')
-        from('Satsangi Jivan 5.53', 'સત્સંગિજીવન ૫.૫૩')
-        shade('jivan')
-        // Both darshans are real stops: the ride waits there until the child flies on.
+        run(() => snapshot.alt > 6, 5, 'leave Satyalok')
+        // Every darshan above Satyalok is a real stop: the ride waits there until the child flies on.
         const stopAt = (en, gu, ...ref) => {
-            run(() => snapshot.mode === 'stop' && snapshot.alt > 6, 15, en + ' stop')
+            run(() => boxed() && snapshot.mode === 'stop' && snapshot.alt > 6, 20, en + ' stop')
             assert(boxed() && snapshot.low > 0)
             assert(box().innerHTML.includes('<h2>' + say(en, gu)) && box().innerHTML.includes(say('Fly up', 'ઉપર ઊડીએ')))
             from(...ref)
@@ -229,15 +211,52 @@ async function play() {
             run(() => clock > stay, 10, 'wait')
             assert.deepEqual([snapshot.alt, snapshot.mode], [height, 'stop'])
         }
-        stopAt('Maha Vishnu', 'મહાવિષ્ણુ', 'Satsangi Jivan 5.53', 'સત્સંગિજીવન ૫.૫૩')
+        const side = (en, gu) => assert(box().innerHTML.includes(say(en, gu)), en)
+        stopAt('Virat-Purush', 'વૈરાજપુરુષ', 'Gadhada Madhya 31', 'ગઢડા મધ્ય ૩૧')
+        side('Within maya', 'માયાની અંદર')
+        tap('.lok-cta')
+        run(() => page.querySelector('.lok-ref').innerHTML.includes(say('Vasudev Mahatmya', 'વાસુદેવ માહાત્મ્ય')), 10, 'coverings')
+        from('Vasudev Mahatmya', 'વાસુદેવ માહાત્મ્ય')
+        shade('mahatmya')
+        run(() => info() === say('Covering 1 of 8 around the universe', 'બ્રહ્માંડનું આવરણ ૧ / ૮'), 8, 'first covering')
+        for (const [en, gu] of [['Water', 'જળ'], ['Fire', 'તેજ'], ['Air', 'વાયુ'], ['Space', 'આકાશ'], ['Ahankar', 'અહંકાર'], ['Mahat-tattva', 'મહત્તત્ત્વ'], ['Prakruti, or maya', 'પ્રકૃતિ, એટલે માયા']])
+            run(() => heading() === say(en, gu), 4, en)
+        stopAt('Pradhan-Purush', 'પ્રધાનપુરુષ', 'Gadhada Madhya 31', 'ગઢડા મધ્ય ૩૧')
+        side('Within maya', 'માયાની અંદર')
+        tap('.lok-cta')
+        run(() => heading() === say('The darkness of maya', 'માયાનો અંધકાર'), 9, 'darkness')
+        from('Kariyani 8', 'કારિયાણી ૮')
+        from('Gadhada Pratham 66', 'ગઢડા પ્રથમ ૬૬')
+        // Both sides of the line are named while it is on the screen.
+        const border = page.querySelector('.lok-maya')
+        assert(border.hidden)
+        line = 0.5
+        run(() => !border.hidden && border.style.top === '370px', 1, 'line where maya ends')
+        run(() => heading() === say('We are beyond maya!', 'આપણે માયાથી પર છીએ!'), 10, 'cross the line')
+        line = null
+        run(() => border.hidden, 1, 'line passes')
+        run(() => heading() === say('Mahapurush', 'મહાપુરુષ'), 8, 'Mahapurush')
+        from('Satsangi Jivan 4.68', 'સત્સંગિજીવન ૪.૬૮')
+        shade('jivan')
+        stopAt('Mahapurush', 'મહાપુરુષ', 'Satsangi Jivan 4.68', 'સત્સંગિજીવન ૪.૬૮')
         tap('.lok-cta')
         // A paused flight says how to go on.
         listeners.blur()
         run(() => info().includes(say('Tap to fly on', 'આગળ ઊડવા અડો')), 1, 'paused note')
         page.querySelector('canvas').onclick()
-        run(() => heading() === say('Bhuma Purush', 'ભૂમાપુરુષ'), 15, 'Bhuma Purush')
-        stopAt('Bhuma Purush', 'ભૂમાપુરુષ', 'Bhagavatam 10.89', 'ભાગવત ૧૦.૮૯')
-        tap('.lok-cta')
+        // Then Bhagwan's dhams, in the order of Satsangi Jivan 2.18 climbed in reverse. All are beyond maya.
+        for (const [en, gu, ...ref] of [
+            ['Badrikashram', 'બદરિકાશ્રમ', 'Sarangpur 16', 'સારંગપુર ૧૬'],
+            ['Kshirsagar', 'ક્ષીરસાગર', 'Satsangi Jivan 2.18', 'સત્સંગિજીવન ૨.૧૮'],
+            ['Vaikunth', 'વૈકુંઠ', 'Sarangpur 14', 'સારંગપુર ૧૪'],
+            ['Shwetdwip', 'શ્વેતદ્વીપ', 'Vasudev Mahatmya 4', 'વાસુદેવ માહાત્મ્ય ૪'],
+            ['Bhuma Purush', 'ભૂમાપુરુષ', 'Satsangi Jivan 2.18', 'સત્સંગિજીવન ૨.૧૮'],
+        ]) {
+            run(() => heading() === say(en, gu), 15, en)
+            stopAt(en, gu, ...ref)
+            side('Beyond maya', 'માયાથી પર')
+            tap('.lok-cta')
+        }
         run(() => heading() === say('Viraja river', 'વિરજા નદી'), 15, 'Viraja')
         run(() => snapshot.alt === 8, 10, 'Golok')
         from('Bhaktachintamani 159', 'ભક્તચિંતામણિ ૧૫૯')
@@ -354,7 +373,7 @@ async function play() {
     await open()
     press('.lok-alt')
     press('.lok-down')
-    for (const name of ['Bhuma Purush', 'Maha Vishnu']) {
+    for (const name of ['Bhuma Purush', 'Shwetdwip', 'Vaikunth', 'Kshirsagar', 'Badrikashram', 'Mahapurush', 'Pradhan-Purush', 'Virat-Purush']) {
         run(() => snapshot.mode === 'stop' && box().innerHTML.includes('<h2>' + name), 30, 'down to ' + name)
         tap('.lok-alt')
         run(() => snapshot.mode === 'climb', 1, 'leave ' + name)
@@ -362,12 +381,12 @@ async function play() {
     run(() => snapshot.alt === 6 && snapshot.mode === 'stop', 60, 'Golok back to Satyalok')
     assert(boxed())
     game.unmount()
-    // The child can come back to a darshan another day.
+    // The child can come back to a darshan another day, also one saved at its height before the newer stops.
     saved.set('loks', { at: 6.62, got: 1, ride: 'garud' })
     await open()
-    assert(text().includes('Go on from Maha Vishnu'))
+    assert(text().includes('Go on from Mahapurush'))
     press('.lok-alt')
-    assert(box().innerHTML.includes('<h2>Maha Vishnu'))
+    assert(box().innerHTML.includes('<h2>Mahapurush'))
     game.unmount()
     // Each journey tells the next story, then they start again. Skip flies straight on.
     for (const lang of [0, 1]) {
@@ -402,7 +421,7 @@ async function play() {
     saved.set('loks', { at: 2, got: 7, ride: 'rath' })
     await open()
     const dots = page.querySelector('.lok-rail').querySelectorAll('button')
-    assert.deepEqual(dots.map(b => b.attrs['aria-label']), ['Golok', 'Bhuma Purush', 'Maha Vishnu', 'Satyalok', 'Taplok', 'Janlok', 'Maharlok', 'Swarglok', 'Bhuvarlok', 'Mrutyulok'])
+    assert.deepEqual(dots.map(b => b.attrs['aria-label']), ['Golok', 'Bhuma Purush', 'Shwetdwip', 'Vaikunth', 'Kshirsagar', 'Badrikashram', 'Mahapurush', 'Pradhan-Purush', 'Virat-Purush', 'Satyalok', 'Taplok', 'Janlok', 'Maharlok', 'Swarglok', 'Bhuvarlok', 'Mrutyulok'])
     function jump(name) {
         const dot = dots.find(b => b.attrs['aria-label'] === name)
         dot.onclick()
@@ -416,7 +435,7 @@ async function play() {
     run(() => snapshot.mode === 'climb' && snapshot.alt > 1, 7, 'leave Bhuvarlok')
     jump('Maharlok')
     key('keyup', ' ')
-    for (const name of ['Janlok', 'Taplok', 'Satyalok', 'Maha Vishnu', 'Swarglok', 'Bhuma Purush', 'Golok']) jump(name)
+    for (const name of ['Janlok', 'Taplok', 'Satyalok', 'Virat-Purush', 'Mahapurush', 'Badrikashram', 'Kshirsagar', 'Swarglok', 'Shwetdwip', 'Pradhan-Purush', 'Bhuma Purush', 'Vaikunth', 'Golok']) jump(name)
     run(() => snapshot.zk === 1, 10, 'enter Golok after a jump')
     jump('Mrutyulok')
     run(() => snapshot.alt === 0 && snapshot.zk === 0 && snapshot.mode === 'stop', 2, 'back to Earth')
@@ -453,9 +472,9 @@ async function play() {
 
     assert.match(fs.readFileSync('games/lok-yatra/lok.css', 'utf8'), /\.sh-aarti::backdrop \{[^}]*[^-]backdrop-filter: none/, 'darshan stays clear during aarti')
     const offline = fs.readFileSync('sw.js', 'utf8'), shell = fs.readFileSync('index.html', 'utf8')
-    for (const f of ['lok.js', 'lok.css', 'art.js', 'world.js', 'kit.js', 'space.js', 'dham.js', 'beyond.js', 'earth.webp', 'cover.webp']) assert(offline.includes(`'games/lok-yatra/${f}'`) && fs.existsSync('games/lok-yatra/' + f))
+    for (const f of ['lok.js', 'lok.css', 'art.js', 'world.js', 'kit.js', 'space.js', 'dham.js', 'beyond.js', 'darshan.js', 'earth.webp', 'cover.webp']) assert(offline.includes(`'games/lok-yatra/${f}'`) && fs.existsSync('games/lok-yatra/' + f))
     const artwork = fs.readdirSync('games/lok-yatra/art').filter(name => name.endsWith('.webp'))
-    for (const name of ['welcome', 'aarti', 'thaal', 'rose-red', 'rose-pink', 'rose-blush', 'mukta-front', 'mukta-turn', 'mukta-side', 'mukta', 'prayer', 'child', 'back', 'golok', 'carriage', 'spokes', 'maha-vishnu', 'bhuma-purush', 'sudarshan', 'horse', 'harikrishna', 'gold-wall', 'jewel-floor', 'gajra', 'sunburst', 'gopi-matki', 'gopi-kalash', 'gopi-manjira', 'gopi-phool', 'jay', 'vijay', 'lakshmiji', 'radhikaji']) assert(artwork.includes(name + '.webp'))
+    for (const name of ['welcome', 'aarti', 'thaal', 'rose-red', 'rose-pink', 'rose-blush', 'mukta-front', 'mukta-turn', 'mukta-side', 'mukta', 'prayer', 'child', 'back', 'golok', 'carriage', 'spokes', 'maha-vishnu', 'bhuma-resting', 'nar-narayan', 'kshirsagar', 'vaikunth', 'sudarshan', 'horse', 'harikrishna', 'gold-wall', 'jewel-floor', 'gajra', 'sunburst', 'gopi-matki', 'gopi-kalash', 'gopi-manjira', 'gopi-phool', 'jay', 'vijay', 'lakshmiji', 'radhikaji']) assert(artwork.includes(name + '.webp'))
     for (const name of artwork) {
         const path = 'games/lok-yatra/art/' + name
         assert(offline.includes("'" + path + "'"), path + ' missing from offline cache')

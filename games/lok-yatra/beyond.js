@@ -1,13 +1,14 @@
-// Between Satyalok and Golok: the eight coverings, the line where maya ends, Maha Vishnu and Bhuma Purush.
+// Between Satyalok and Golok: Virat-Purush, the eight coverings, Pradhan-Purush, the line where maya ends,
+// Mahapurush, Vaikunth and Bhuma Purush. The other dhams are in darshan.js.
 // Heights are counted in loks, like the ride's own height. Sources are in context/brahma-time.md.
 import * as THREE from '../../lib/three.module.min.js'
-import { TAU, GEMS, Kit, beads, random, clamp, ease, box, glow, lotus } from './kit.js?v=181'
+import { TAU, GEMS, Kit, beads, random, clamp, ease, box, glow, cloudBank, lotus } from './kit.js?v=187'
 
-const NOISE = `float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+export const NOISE = `float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float soft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
      return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
     float cloud(vec2 p){return soft(p)*.55+soft(p*2.1+7.)*.28+soft(p*4.3+19.)*.17;}`
-const LOCAL = 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}'
+export const LOCAL = 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}'
 
 // Earth, water, fire, air, space, ahankar, mahat and prakruti, in the order of Vasudev Mahatmya 16.
 const COVERINGS = [
@@ -63,9 +64,97 @@ export function createBeyond(m, art, GAP, at) {
         layer.rotation.x = Math.PI / 2 - 0.16
     })
 
+    /* ---------- Virat-Purush, whose body is this universe ---------- */
+    // No picture is used: a seated form with folded hands, made of stars, inside the golden egg and above its water.
+    // Seven loks are below his waist and seven above (Satsangi Jivan 4.69.39-44).
+    const virat = place(new THREE.Group(), 0, at.virat * GAP, 0)
+    virat.add(glow(m, '#5a7bff', 30, 0.3), glow(m, '#ffc46a', 15, 0.35))
+    virat.children[0].position.z = virat.children[1].position.z = -5
+    virat.add(
+        new THREE.Mesh(
+            new THREE.PlaneGeometry(15, 15),
+            material(`uniform float time,fade;varying vec2 p;${NOISE}
+                float limb(vec2 q,vec2 a,vec2 b,float r){vec2 d=b-a;return length(q-a-d*clamp(dot(q-a,d)/dot(d,d),0.,1.))-r;}
+                float join(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+                float body(vec2 q){q.x=abs(q.x);
+                 float d=length((q-vec2(0.,3.5))*vec2(1.12,.95))-.92;
+                 d=join(d,limb(q,vec2(0.,4.6),vec2(0.,4.9),.34),.3);
+                 d=join(d,limb(q,vec2(0.,2.6),vec2(0.,1.9),.4),.3);
+                 d=join(d,limb(q,vec2(0.,1.5),vec2(.95,1.45),.5),.4);
+                 d=join(d,limb(q,vec2(0.,1.2),vec2(0.,-2.),1.12),.5);
+                 d=join(d,limb(q,vec2(1.4,1.3),vec2(2.05,-.6),.36),.25);
+                 d=join(d,limb(q,vec2(2.05,-.6),vec2(.15,.35),.3),.2);
+                 return join(d,limb(q,vec2(.4,-2.9),vec2(3.1,-3.),.78),.5);}
+                void main(){float d=body(p),inside=smoothstep(.06,-.06,d);
+                 float mist=cloud(p*.8+vec2(time*.06,-time*.04));
+                 vec3 c=mix(vec3(.03,.04,.2),vec3(.28,.16,.6),smoothstep(.3,.8,mist));
+                 for(int k=0;k<2;k++){float z=k==0?3.2:6.;vec2 cell=floor(p*z),f=fract(p*z)-.5;float s=hash(cell+float(k)*31.);
+                  c+=vec3(1.,.93,.78)*step(.72,s)*exp(-dot(f,f)*55.)*(.6+.4*sin(time*2.+s*70.));}
+                 // Seven loks from the feet to the waist, and seven from the waist to the crown.
+                 float low=step(p.y,-1.5),tall=mix(.88,.33,low),row=7.+(p.y+1.5)/tall,lane=(fract(row)-.5)*tall;
+                 float band=exp(-lane*lane*mix(760.,1500.,low))*step(0.,row)*step(row,14.);
+                 c+=mix(vec3(.4,.6,1.),vec3(1.,.8,.4),step(7.,row))*band*(.45+.25*sin(p.x*2.-time+floor(row)));
+                 c+=vec3(1.,.75,.35)*exp(d*5.)*.75*inside;
+                 float halo=exp(-max(d,0.)*1.7)*(1.-inside);
+                 float a=inside*.96+halo*.5*(1.-smoothstep(5.8,7.4,length(p)));
+                 vec3 o=mix(vec3(1.,.72,.3),c,inside);
+                 // The golden egg, with water in its lowest part.
+                 float egg=length((p-vec2(0.,.35))/vec2(5.35,6.7)),shell=exp(-abs(egg-1.)*34.)+.3*exp(-abs(egg-1.)*8.);
+                 float top=-3.7+.1*sin(p.x*2.2+time*1.3)+.06*sin(p.x*4.6-time*1.7);
+                 float water=smoothstep(.05,-.05,p.y-top)*smoothstep(1.,.97,egg);
+                 vec3 wet=mix(vec3(.05,.28,.55),vec3(.3,.72,.92),cloud(p*vec2(.8,2.4)+vec2(time*.2,0.)))+vec3(.5,.6,.5)*exp(-abs(p.y-top)*16.);
+                 o=mix(o,wet,water*.8);a=max(a,water*.8);
+                 o=mix(o,vec3(1.,.8,.38),clamp(shell,0.,1.));a=max(a,clamp(shell,0.,1.));
+                 gl_FragColor=vec4(o,a*fade);
+                 #include <colorspace_fragment>
+                }`),
+        ),
+    )
+
+    /* ---------- Pradhan-Purush: countless pairs of lights, each bringing forth a universe ---------- */
+    const pradhan = place(new THREE.Group(), 0, at.pradhan * GAP, 0)
+    const PAIR = `vec4 pair(vec2 q,float turn){float a=turn;vec2 o=vec2(cos(a),sin(a)*.42)*.42;
+        float g=exp(-dot(q-o,q-o)*42.),r=exp(-dot(q+o,q+o)*42.);
+        float ang=atan(q.y/.42,q.x),ring=exp(-abs(length(q*vec2(1.,2.38))-.42)*24.)*(.35+.65*pow(.5+.5*cos(2.*(ang-a)+.9),2.));
+        float l=length(q),egg=smoothstep(.2,.17,l)*(.35+.65*smoothstep(.03,.19,l));
+        vec3 c=vec3(1.,.74,.26)*g*1.7+vec3(1.,.4,.66)*r*1.7+vec3(1.,.72,.62)*ring*.55+vec3(.4,.68,1.)*egg*.6+vec3(1.,.95,.85)*(exp(-dot(q-o,q-o)*260.)+exp(-dot(q+o,q+o)*260.)+exp(-l*l*420.)*.7);
+        return vec4(c,1.)*(1.-smoothstep(.75,1.,l));}`
+    pradhan.add(
+        new THREE.Mesh(
+            new THREE.PlaneGeometry(16, 16),
+            material(`uniform float time,fade;varying vec2 p;${PAIR}void main(){gl_FragColor=vec4(pair(p/8.,time*.7).rgb*fade,1.);}`, {}, { blending: THREE.AdditiveBlending }),
+        ),
+    )
+    const pr = random(31),
+        pairAt = [],
+        pairLook = []
+    for (let i = 0; i < 90; i++) {
+        pairAt.push((pr() - 0.5) * 50, (pr() - 0.5) * 34, -7 - pr() * 18)
+        pairLook.push(2 + pr() * 2.6, pr())
+    }
+    const pairs = new THREE.ShaderMaterial({
+        uniforms: { time: { value: 0 }, fade: { value: 1 }, scale: { value: 1 } },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `attribute vec2 look;uniform float time,scale;varying float tone;void main(){tone=look.y;vec3 q=position;q.y+=sin(time*.5+tone*40.)*.4;
+            vec4 v=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*v;gl_PointSize=look.x*scale/-v.z;}`,
+        fragmentShader: `uniform float time,fade;varying float tone;${PAIR}void main(){gl_FragColor=vec4(pair(gl_PointCoord*2.-1.,time*(.5+tone*.6)+tone*30.).rgb*.7*fade,1.);}`,
+    })
+    clocks.push(pairs.uniforms.time)
+    fades.push(pairs.uniforms.fade)
+    const little = new THREE.Points(
+        new THREE.BufferGeometry()
+            .setAttribute('position', new THREE.Float32BufferAttribute(pairAt, 3))
+            .setAttribute('look', new THREE.Float32BufferAttribute(pairLook, 2)),
+        pairs,
+    )
+    little.frustumCulled = false
+    pradhan.add(little)
+
     /* ---------- maya's darkness below, light above, and the line between them ---------- */
     const FAR = -26,
-        low = (at.covering(7) + 0.02) * GAP,
+        low = (at.pradhan + 0.3) * GAP,
         high = (at.bhuma + 1.15) * GAP,
         line = at.line * GAP
     place(
@@ -161,7 +250,7 @@ export function createBeyond(m, art, GAP, at) {
         return sea
     }
 
-    /* ---------- Maha Vishnu, with countless universes around Him ---------- */
+    /* ---------- Mahapurush resting on the waters of creation, with countless golden universes (Satsangi Jivan 4.68-69) ---------- */
     const maha = place(new THREE.Group(), 0, at.maha * GAP, 0)
     ocean(at.maha * GAP - 4.1, '#06336f', '#3fa9e6')
     maha.add(glow(m, '#5fb4ff', 34, 0.3), glow(m, '#ffd98a', 19, 0.8))
@@ -189,7 +278,7 @@ export function createBeyond(m, art, GAP, at) {
             // Fainter behind the words at the top and bottom of the screen.
             float up=gl_Position.y/gl_Position.w;seen*=1.-.72*max(smoothstep(.74,.86,up),1.-smoothstep(-.66,-.42,up));
             gl_PointSize=look.x*scale/-v.z;}`,
-        // Each bubble holds a small universe: deep space, a turning spiral of stars and coloured clouds.
+        // Each golden sphere holds a small universe: deep space, a turning spiral of stars and coloured clouds.
         fragmentShader: `uniform float fade,time;varying float tone,seen;${NOISE}
             void main(){vec2 q=gl_PointCoord*2.-1.;float r=length(q);if(r>1.)discard;
             float tilt=tone*37.,turn=time*(.25+fract(tone*7.)*.35);
@@ -207,7 +296,7 @@ export function createBeyond(m, art, GAP, at) {
             c+=mix(warm,vec3(.8,.84,1.),smoothstep(.05,.5,d))*disc*(.1+.95*arm)+vec3(1.,.93,.78)*heart*.8+vec3(star*.6);
             float rim=smoothstep(.72,.97,r)*(1.-smoothstep(.96,1.,r));
             vec2 e=q-vec2(-.4,-.46);float shine=exp(-dot(e,e)*34.);
-            c+=vec3(.5,.82,1.)*rim+vec3(shine*.75);
+            c=mix(c,vec3(1.,.7,.24),.3*smoothstep(.25,.9,r)+.7*rim)+vec3(1.,.95,.8)*shine*.75;
             gl_FragColor=vec4(c,(1.-smoothstep(.95,1.,r))*(.5+.35*max(rim,disc))*seen*fade);}`,
     })
     clocks.push(universes.uniforms.time)
@@ -236,9 +325,10 @@ export function createBeyond(m, art, GAP, at) {
             pillar.position.set(side * x, -5.2, z)
             bhuma.add(pillar)
         }
-    const seated = art.model('bhuma-purush', 8.9)
-    seated.position.y = -5
-    bhuma.add(seated)
+    // Resting on Shesh, as in Satsangi Jivan 2.18.31.
+    const reclining = art.model('bhuma-resting', 7.7)
+    reclining.position.y = -5
+    bhuma.add(reclining)
     const jewels = []
     for (let i = 0; i < 34; i++) {
         const a = (i / 33 - 0.5) * 2.7
@@ -258,22 +348,49 @@ export function createBeyond(m, art, GAP, at) {
         bhuma.add(flower)
     }
 
+    /* ---------- Vaikunth: Vishnu Bhagwan and Lakshmiji before a bright mandir on golden clouds, with Jay and Vijay ---------- */
+    const vaikunth = place(new THREE.Group(), 0, at.vaikunth * GAP, 0)
+    vaikunth.add(glow(m, '#ffe2a0', 38, 0.45), glow(m, '#ffffff', 16, 0.4))
+    vaikunth.children[0].position.set(0, 1, -8)
+    vaikunth.children[1].position.set(0, 1, -5)
+    const abode = art.model('mandir', 10.4)
+    abode.position.set(0, -4.6, -2.4)
+    const throne = art.model('vaikunth', 6.4)
+    throne.position.set(0, -4.75, 0.3)
+    const court = floor.clone()
+    court.position.set(0, -4.9, -1.2)
+    const mist = cloudBank(m, 11, 26, 5, '#ffe6b8', 12)
+    mist.position.set(0, -7.2, -2)
+    vaikunth.add(mist, court, abode, throne)
+    for (const side of [-1, 1]) {
+        const guard = art.model(side < 0 ? 'jay' : 'vijay', 4.7),
+            flower = lotus(m, 0.8)
+        guard.position.set(side * 3.95, -4.7, 0.9)
+        flower.position.set(side * 6.6, -4.6, 0.6)
+        vaikunth.add(guard, flower)
+    }
+
     const spot = new THREE.Vector3()
     return {
         group,
         // h: height of the view. rider: height of the ride. gone: 1 once Golok fills the sky.
         update(s, h, rider, gone, scale) {
-            group.visible = h > at.covering(0) - 1 && gone < 1
+            group.visible = h > at.virat - 1.1 && gone < 1
             if (!group.visible) return
             const now = s.T * s.move
             for (const c of clocks) c.value = now
             for (const f of fades) f.value = 1 - gone
-            universes.uniforms.scale.value = scale
+            universes.uniforms.scale.value = pairs.uniforms.scale.value = scale
+            virat.visible = Math.abs(h - at.virat) < 0.9
+            pradhan.visible = Math.abs(h - at.pradhan) < 1.1
+            vaikunth.visible = Math.abs(h - at.vaikunth) < 1 && gone < 0.5
+            virat.position.y = at.virat * GAP + Math.sin(s.T * 0.5) * 0.14 * s.move
+            vaikunth.position.y = at.vaikunth * GAP + Math.sin(s.T * 0.6) * 0.14 * s.move
             maha.visible = Math.abs(h - at.maha) < 1.3
             bhuma.visible = Math.abs(h - at.bhuma) < 1.2 && gone < 0.5
             maha.position.y = at.maha * GAP + Math.sin(s.T * 0.7) * 0.16 * s.move
             bhuma.position.y = at.bhuma * GAP + Math.sin(s.T * 0.6) * 0.14 * s.move
-            const cut = ease(clamp((h - at.covering(7) - 0.1) / 0.2)) * (1 - ease(clamp((h - at.line - 0.2) / 0.25)))
+            const cut = ease(clamp((h - at.pradhan - 0.35) / 0.2)) * (1 - ease(clamp((h - at.line - 0.2) / 0.25)))
             chakra.visible = cut > 0.01
             chakra.scale.setScalar(Math.max(cut, 0.01))
             chakra.position.set(0, rider * GAP + 8.4, 1)

@@ -9,7 +9,8 @@ const names = [
     'child', 'back', 'brahma', 'rishi', 'prayer', 'mukta', 'mukta-front', 'mukta-turn', 'mukta-side',
     'garud', 'wing', 'viman', 'neck', 'horse', 'canopy', 'feather',
     'cow', 'airavat', 'tree', 'lotus', 'hibiscus', 'yellow-flower', 'flowers', 'cloud',
-    'golok', 'carriage', 'spokes', 'maha-vishnu', 'bhuma-purush', 'sudarshan',
+    'golok', 'carriage', 'spokes', 'maha-vishnu', 'bhuma-resting', 'sudarshan',
+    'nar-narayan', 'kshirsagar', 'vaikunth',
     'palace', 'hut', 'mandir', 'throne', 'pillar', 'arch',
 ]
 
@@ -31,7 +32,7 @@ export async function loadArt(loader) {
         const group = new THREE.Group()
         if (!map) return group
         // Soft-edged pictures melt into what is behind them.
-        const cloud = ['cloud', 'maha-vishnu', 'bhuma-purush'].includes(name)
+        const cloud = ['cloud', 'maha-vishnu', 'bhuma-resting', 'nar-narayan', 'kshirsagar', 'vaikunth'].includes(name)
         const w = width ?? height * map.image.width / map.image.height
         const geometry = new THREE.PlaneGeometry(w, height).translate(0, height / 2, 0)
         if (flip) geometry.scale(-1, 1, 1)

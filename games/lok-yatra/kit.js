@@ -746,7 +746,7 @@ export function goldPillar(m, h = 6) {
 }
 
 /* ---------- nature ---------- */
-export function island(m, r, top = '#3f8f3a', seed = 1, depth = 0.85) {
+export function island(m, r, top = '#3f8f3a', seed = 1, depth = 0.85, under = '#6e5a4c') {
     const geo = reshape(new THREE.IcosahedronGeometry(1, 26), v => {
         const n = fbm(v.x * 2.4 + seed * 7, v.y * 2.4, v.z * 2.4),
             rough = 1 + (fbm(v.x * 11, v.y * 11, v.z * 11) - 0.5) * 0.17
@@ -762,7 +762,7 @@ export function island(m, r, top = '#3f8f3a', seed = 1, depth = 0.85) {
     })
     const green = new THREE.Color(top),
         k = new Kit()
-    k.add(m.matte, geo, '#6e5a4c', 0, 0, 0, {
+    k.add(m.matte, geo, under, 0, 0, 0, {
         s: r,
         tint: (c, v) => {
             const n = fbm(v.x * 6, v.y * 6, v.z * 6)
@@ -772,7 +772,7 @@ export function island(m, r, top = '#3f8f3a', seed = 1, depth = 0.85) {
     })
     return k.build()
 }
-export function mountain(m, r, h, seed, color = '#ffbf45') {
+export function mountain(m, r, h, seed, color = '#ffbf45', snow = false) {
     const geo = reshape(new THREE.ConeGeometry(r, h, 40, 22), v => {
         const k = clamp(0.5 - v.y / h),
             n = fbm(v.x * 0.5 + seed, v.y * 0.45, v.z * 0.5 + seed)
@@ -782,7 +782,13 @@ export function mountain(m, r, h, seed, color = '#ffbf45') {
         v.y -= ridge * h * 0.13 * k
     })
     return new Kit()
-        .add(m.gold, geo, color, 0, h / 2, 0, { tint: (c, v) => c.multiplyScalar(0.62 + 0.5 * clamp(v.y / h + 0.5)) })
+        .add(snow ? m.matte : m.gold, geo, color, 0, h / 2, 0, {
+            tint: (c, v) => {
+                const up = v.y / h + 0.5
+                if (snow && up + (fbm(v.x * 2 + seed, v.y * 2, v.z * 2) - 0.5) * 0.5 > 0.42) c.set('#f6faff')
+                else c.multiplyScalar(0.62 + 0.5 * clamp(up))
+            },
+        })
         .build()
 }
 export function tree(m, { leaf = '#2f7d33', fruit = '#ffc93a', seed = 1 } = {}) {
@@ -2209,4 +2215,16 @@ export function diya(m) {
     light.position.y = 0.42
     g.add(light)
     return g
+}
+
+// A white swan facing right, resting on water at y = 0.
+export function swan(m) {
+    const k = new Kit()
+    k.add(m.matte, ball(0.4, 20), '#ffffff', 0, 0.16, 0, { s: [1.25, 0.62, 0.72] })
+    k.add(m.matte, ball(0.3, 16), '#eef3fb', -0.12, 0.3, 0, { s: [1.3, 0.6, 0.95], rz: 0.2 })
+    k.add(m.matte, tube([[0.38, 0.2, 0], [0.62, 0.5, 0], [0.42, 0.85, 0], [0.62, 1.04, 0]], 0.075), '#ffffff')
+    k.add(m.matte, ball(0.12, 14), '#ffffff', 0.64, 1.04, 0, { s: [1.2, 0.95, 0.9] })
+    k.add(m.matte, new THREE.ConeGeometry(0.055, 0.22, 10), '#f08a2c', 0.86, 1, 0, { rz: -Math.PI / 2 - 0.12 })
+    for (const z of [-0.09, 0.09]) k.add(m.matte, ball(0.022, 8), '#1c1a22', 0.69, 1.07, z)
+    return k.build(false)
 }

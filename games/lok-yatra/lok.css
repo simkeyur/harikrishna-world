@@ -79,7 +79,7 @@ body[data-view="loks"] nav {
  display: grid;
  place-items: center;
  width: 40px;
- height: clamp(22px, calc((100dvh - 86px - env(safe-area-inset-top)) / 10), 36px);
+ height: clamp(16px, calc((100dvh - 86px - env(safe-area-inset-top)) / 16), 32px);
  border: 0;
  border-radius: 16px;
  padding: 0;
@@ -119,7 +119,7 @@ body[data-view="loks"] nav {
  pointer-events: none;
 }
 @media (min-height: 561px) {
- .lok .lok-jump { height: clamp(25px, calc(5dvh - 8px), 36px); }
+ .lok .lok-jump { height: clamp(22px, 3.2dvh, 32px); }
 }
 .lok-card {
  position: fixed;

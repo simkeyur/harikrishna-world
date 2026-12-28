@@ -28,27 +28,56 @@ const LokYatra = (() => {
         ['Viraja river', 'વિરજા નદી', 'The river of gems around Golok', 'ગોલોક ફરતી મણિઓની નદી'],
         ['Golok', 'ગોલોક'],
     ]
-    // Two darshans on the way from Satyalok to Golok, placed between the lok numbers.
-    const MAHA = 6.62,
-        BHUMA = 6.81
+    // Darshans above Satyalok, placed between the lok numbers. Height shows greatness here, not a place on a map.
+    // Bhagwan's dhams follow the order Sundarji Suthar saw them in samadhi (Satsangi Jivan 2.18.29-35), climbed in reverse.
+    const VIRAT = 6.081,
+        PRADHAN = 6.323,
+        MAHA = 6.473,
+        BADRI = 6.56,
+        KSHIR = 6.647,
+        VAIKUNTH = 6.733,
+        SHWET = 6.82,
+        BHUMA = 6.907
     const DARSHANS = {
-        [MAHA]: ['Maha Vishnu', 'મહાવિષ્ણુ', 'He rests in the Causal Ocean. Countless universes come from Him, like tiny bubbles!', 'તેઓ કારણસમુદ્રમાં પોઢ્યા છે. તેમનામાંથી પરપોટા જેવાં અનંત બ્રહ્માંડ પ્રગટ થાય છે!'],
-        [BHUMA]: ['Bhuma Purush', 'ભૂમાપુરુષ', 'He lives in the light beyond maya. Shri Krishna once brought Arjun here in His chariot!', 'તેઓ માયાથી પર તેજમાં રહે છે. શ્રીકૃષ્ણ એક વાર અર્જુનને રથમાં અહીં લાવ્યા હતા!'],
+        [BADRI]: ['Badrikashram', 'બદરિકાશ્રમ', 'Narnarayan Dev does tap here for the good of us all. This dham is on our Earth, yet its greatness is beyond maya!', 'અહીં નરનારાયણ દેવ આપણા સૌના કલ્યાણ માટે તપ કરે છે. આ ધામ પૃથ્વી પર છે, તોપણ તેનો મહિમા માયાથી પર છે!'],
+        [KSHIR]: ['Kshirsagar', 'ક્ષીરસાગર', 'An ocean as white as milk! Bhagwan gives darshan here with Lakshmiji and Sheshnag. Even Brahma came here to pray to Him!', 'દૂધ જેવો ધોળો સમુદ્ર! અહીં ભગવાન લક્ષ્મીજી અને શેષનાગ સહિત દર્શન આપે છે. બ્રહ્માજી પણ અહીં તેમની પ્રાર્થના કરવા આવ્યા હતા!'],
+        [SHWET]: ['Shwetdwip', 'શ્વેતદ્વીપ', 'A shining white dham of Bhagwan, with fruit trees, lakes and swans. Its muktas always meditate on Him.', 'ભગવાનનું ઝળહળતું શ્વેત ધામ. અહીં ફળવાળાં વૃક્ષો, સરોવર અને હંસ છે. અહીંના મુક્તો સદા ભગવાનનું ધ્યાન કરે છે.'],
+        [VIRAT]: ['Virat-Purush', 'વૈરાજપુરુષ', 'This whole universe is his body, and all fourteen loks are in it. He worships Bhagwan, and all his strength comes from Bhagwan.', 'આ આખું બ્રહ્માંડ તેમનો દેહ છે, અને તેમાં ચૌદ લોક રહેલા છે. તેઓ ભગવાનની ઉપાસના કરે છે, અને તેમની બધી શક્તિ ભગવાનની આપેલી છે.'],
+        [PRADHAN]: ['Pradhan-Purush', 'પ્રધાનપુરુષ', 'Each pair of lights brings forth one Virat-Purush and his universe. There are more pairs than anyone can count!', 'તેજની દરેક જોડીમાંથી એક વૈરાજપુરુષ અને તેમનું બ્રહ્માંડ પ્રગટ થાય છે. આવી જોડીઓ ગણી ન શકાય એટલી છે!'],
+        [MAHA]: ['Mahapurush', 'મહાપુરુષ', 'He rests on the waters of creation, and countless universes come from him. He worships Vasudev Bhagwan, and maya never affects him!', 'તેઓ સૃષ્ટિના જળમાં પોઢ્યા છે, અને તેમનામાંથી અનંત બ્રહ્માંડ પ્રગટ થાય છે. તેઓ વાસુદેવ ભગવાનની ઉપાસના કરે છે, અને માયા તેમને અડતી નથી!'],
+        [BHUMA]: ['Bhuma Purush', 'ભૂમાપુરુષ', 'He lives in Avyakrut Dham, in the light beyond maya. Shri Krishna once brought Arjun here in His chariot!', 'તેઓ માયાથી પર તેજમાં, અવ્યાકૃત ધામમાં રહે છે. શ્રીકૃષ્ણ એક વાર અર્જુનને રથમાં અહીં લાવ્યા હતા!'],
+        [VAIKUNTH]: ['Vaikunth', 'વૈકુંઠ', 'Vishnu Bhagwan lives in this dham with Lakshmiji. Jay and Vijay serve Him here.', 'આ ધામમાં વિષ્ણુ ભગવાન લક્ષ્મીજી સહિત બિરાજે છે. જય અને વિજય અહીં તેમની સેવા કરે છે.'],
     }
+    // Which reference each darshan shows, and the words above its name.
+    const DARSHAN_REF = { [BADRI]: 'badri', [KSHIR]: 'kshir', [SHWET]: 'shwet', [VIRAT]: 'virat', [PRADHAN]: 'pradhan', [MAHA]: 'maha', [BHUMA]: 'bhuma', [VAIKUNTH]: 'vaikunth' }
+    const realmName = i => {
+        return i < MAHA ? t('Within maya', 'માયાની અંદર') : t('Beyond maya', 'માયાથી પર')
+    }
+    // Journeys saved before the newer stops were added.
+    const MOVED = { 6.62: MAHA, 6.81: BHUMA }
     const info = i => LOKS[i] || DARSHANS[i],
         name = i => t(info(i)[0], info(i)[1]),
         about = i => t(info(i)[2], info(i)[3])
     // The realms between Satyalok and Golok need more sky than one lok. Heights are counted in loks:
     // up to Satyalok they match the lok numbers, and Golok stands MORE above its own.
-    const MORE = 6
+    const MORE = 14
     const high = a => a + MORE * clamp(a - 6)
     const CLIMB = {
         high,
-        covering: i => 6.6 + i * 0.28,
-        line: 9.25,
+        virat: high(VIRAT),
+        covering: i => 8 + i * 0.28,
+        pradhan: high(PRADHAN),
+        line: 12,
         maha: high(MAHA),
+        badri: high(BADRI),
+        kshir: high(KSHIR),
+        vaikunth: high(VAIKUNTH),
+        shwet: high(SHWET),
         bhuma: high(BHUMA),
     }
+    // Bottom to top.
+    const HIGH_STOPS = [VIRAT, PRADHAN, MAHA, BADRI, KSHIR, VAIKUNTH, SHWET, BHUMA],
+        HIGH_DARSHANS = HIGH_STOPS.map(high)
     const COVERINGS = [
         ['Earth', 'પૃથ્વી'],
         ['Water', 'જળ'],
@@ -61,9 +90,9 @@ const LokYatra = (() => {
     ]
     // The ride slows for darshan and where maya ends.
     const pace = h => {
-        if (h < 6.3 || h > 12.4) return 1
+        if (h < 6.3 || h > CLIMB.bhuma + 0.75) return 1
         const near = (at, reach, much = 1) => clamp(clamp(1 - Math.abs(h - at) / reach) * much)
-        return mix(0.85, 0.3, ease(Math.max(near(CLIMB.line, 0.5), near(CLIMB.maha, 0.75, 1.4), near(CLIMB.bhuma, 0.75, 1.4))))
+        return mix(0.85, 0.3, ease(Math.max(near(CLIMB.line, 0.5), ...HIGH_DARSHANS.map(at => near(at, 0.75, 1.4)))))
     }
     let W,
         H,
@@ -131,7 +160,7 @@ const LokYatra = (() => {
             top = high(to),
             n = Math.round((top - low) * 3.6) + 2
         // Leave the darshans and the line clear.
-        const open = l => [CLIMB.maha, CLIMB.bhuma].every(at => Math.abs(l + 0.17 - at) > 0.42) && Math.abs(l - CLIMB.line) > 0.16
+        const open = l => HIGH_DARSHANS.every(at => Math.abs(l + 0.17 - at) > 0.42) && Math.abs(l - CLIMB.line) > 0.16
         let x = 0
         for (let i = 0; i < n; i++) {
             const l = mix(low + 0.42, top - 0.38, i / (n - 1))
@@ -192,7 +221,7 @@ const LokYatra = (() => {
     function head() {
         $('.lok-gifts span').textContent = num(got)
     }
-    const destinations = [8, BHUMA, MAHA, 6, 5, 4, 3, 2, 1, 0]
+    const destinations = [8, ...HIGH_STOPS.slice().reverse(), 6, 5, 4, 3, 2, 1, 0]
     const nearest = () => destinations.reduce((a, b) => (Math.abs(high(b) - high(alt)) < Math.abs(high(a) - high(alt)) ? b : a))
     function rail() {
         const nav = $('.lok-rail')
@@ -212,7 +241,7 @@ const LokYatra = (() => {
             button.onclick = () => {
                 if (!world) return
                 if (!done.size) {
-                    const saved = get('loks', {}) || {}
+                    const saved = lastTrip()
                     if (RIDES.includes(saved.ride)) ride = saved.ride
                     if (Number.isInteger(saved.got) && saved.got > 0) got = saved.got
                     head()
@@ -235,8 +264,14 @@ const LokYatra = (() => {
         story: () => STORIES[tale].ref(),
         stem: () => [t('Vachanamrut', 'વચનામૃત'), t('Gadhada Pratham 63', 'ગઢડા પ્રથમ ૬૩')],
         line: () => [t('Vachanamrut Kariyani 8', 'વચનામૃત કારિયાણી ૮'), t('Gadhada Pratham 66', 'ગઢડા પ્રથમ ૬૬')],
-        maha: () => [t('Satsangi Jivan 5.53', 'સત્સંગિજીવન ૫.૫૩'), t('Gadhada Pratham 51', 'ગઢડા પ્રથમ ૫૧')],
-        bhuma: () => [t('Vachanamrut Kariyani 8', 'વચનામૃત કારિયાણી ૮'), t('Bhagavatam 10.89', 'ભાગવત ૧૦.૮૯')],
+        maha: () => [t('Satsangi Jivan 4.68', 'સત્સંગિજીવન ૪.૬૮'), t('Gadhada Madhya 31', 'ગઢડા મધ્ય ૩૧')],
+        bhuma: () => [t('Satsangi Jivan 2.18', 'સત્સંગિજીવન ૨.૧૮'), t('Kariyani 8', 'કારિયાણી ૮')],
+        badri: () => [t('Vachanamrut', 'વચનામૃત'), t('Sarangpur 16', 'સારંગપુર ૧૬')],
+        kshir: () => [t('Satsangi Jivan 2.18', 'સત્સંગિજીવન ૨.૧૮'), t('Partharo 3', 'પરથારો ૩')],
+        shwet: () => [t('Vasudev Mahatmya 4', 'વાસુદેવ માહાત્મ્ય ૪'), t('Satsangi Jivan 2.18', 'સત્સંગિજીવન ૨.૧૮')],
+        virat: () => [t('Gadhada Madhya 31', 'ગઢડા મધ્ય ૩૧'), t('Satsangi Jivan 4.69', 'સત્સંગિજીવન ૪.૬૯')],
+        pradhan: () => [t('Vachanamrut', 'વચનામૃત'), t('Gadhada Madhya 31', 'ગઢડા મધ્ય ૩૧')],
+        vaikunth: () => [t('Sarangpur 14', 'સારંગપુર ૧૪'), t('Satsangi Jivan 2.18', 'સત્સંગિજીવન ૨.૧૮')],
         coverings: () => [t('Vasudev Mahatmya', 'વાસુદેવ માહાત્મ્ય'), t('Chapter 16', 'અધ્યાય ૧૬')],
         golok: () => [CHINTAMANI(), t('Vartal 18 · Gita 15.6', 'વરતાલ ૧૮ · ગીતા ૧૫.૬')],
         path: () => [CHINTAMANI()],
@@ -248,7 +283,9 @@ const LokYatra = (() => {
     // The last part of the way up to Satyalok follows the stem of Brahma's lotus.
     const besideStem = () => mode === 'climb' && heading > 0 && target === 6 && alt > 5.3
     function source() {
-        if (mode === 'climb' ? start >= 6 : DARSHANS[alt] && !screen) return REFS[realm()]()
+        if (mode === 'climb' && start >= 6) return REFS[realm()]()
+        const seen = mode === 'stop' && !screen && alt
+        if (DARSHANS[seen]) return REFS[DARSHAN_REF[seen]]()
         if (besideStem()) return REFS.stem()
         if (mode !== 'stop') return BHUGOL()
         return (REFS[screen] || (alt === 8 && !screen ? REFS.golok : BHUGOL))()
@@ -256,27 +293,27 @@ const LokYatra = (() => {
     // The part of the sky between Satyalok and Golok the ride is in.
     function realm() {
         const h = high(alt)
+        if (h < CLIMB.virat + 0.45) return 'virat'
         if (h < CLIMB.covering(7) + 0.2) return 'coverings'
+        if (h < CLIMB.pradhan + 0.45) return 'pradhan'
         if (h < CLIMB.maha - 0.55) return 'line'
-        if (h < CLIMB.bhuma - 0.6) return 'maha'
-        return h < CLIMB.bhuma + 0.7 ? 'bhuma' : 'path'
+        if (h > CLIMB.bhuma + 0.6) return 'path'
+        return DARSHAN_REF[HIGH_STOPS.reduce((a, b) => (Math.abs(high(b) - h) < Math.abs(high(a) - h) ? b : a))]
     }
     function realmWords() {
         const i = Math.min(7, Math.floor((high(alt) - CLIMB.covering(0)) / 0.28 + 0.5))
         switch (realm()) {
             case 'coverings':
-                if (i < 0) return [t('Beyond Satyalok', 'સત્યલોકથી આગળ'), t('We pass through the eight coverings of the universe.', 'આપણે બ્રહ્માંડનાં આઠ આવરણો પાર કરીએ છીએ.')]
+                if (i < 0) return [t('Around this universe', 'આ બ્રહ્માંડની ફરતે'), t('We pass through the eight coverings of the universe.', 'આપણે બ્રહ્માંડનાં આઠ આવરણો પાર કરીએ છીએ.')]
                 return [t(...COVERINGS[i]), t(`Covering ${num(i + 1)} of ${num(8)} around the universe`, `બ્રહ્માંડનું આવરણ ${num(i + 1)} / ${num(8)}`)]
             case 'line':
                 // The line is far behind the ride, so it is passed a little later on the screen.
                 return riderL() < CLIMB.line + 0.2
                     ? [t('The darkness of maya', 'માયાનો અંધકાર'), t('Look! The Sudarshan Chakra cuts a path to the light, as it did for Shri Krishna and Arjun.', 'જુઓ! શ્રીકૃષ્ણ અને અર્જુન માટે કર્યો હતો તેમ, સુદર્શન ચક્ર તેજ સુધીનો માર્ગ કરે છે.')]
                     : [t('We are beyond maya!', 'આપણે માયાથી પર છીએ!'), t('Maya stays below the line. It cannot come here.', 'માયા રેખાની નીચે જ રહે છે. તે અહીં આવી શકતી નથી.')]
-            case 'maha':
-                return [name(MAHA), about(MAHA)]
-            case 'bhuma':
-                return [name(BHUMA), about(BHUMA)]
         }
+        const at = HIGH_STOPS.find(i => DARSHAN_REF[i] === realm())
+        if (at) return [name(at), about(at)]
         return [name(7), about(7)]
     }
     // The bar takes the color of the shastra named first. Vachanamruts are also named by their village alone.
@@ -419,7 +456,7 @@ const LokYatra = (() => {
         seasons = blinkK = 0
         elapsed = backwards ? REST : 0
         if (i) keep(i)
-        boxStep = i < 8 ? { 0: earthBox, 2: swargBox, 6: satyaBox, [MAHA]: darshanBox, [BHUMA]: darshanBox }[i] || lokBox : null
+        boxStep = i < 8 ? { 0: earthBox, 2: swargBox, 6: satyaBox }[i] || (DARSHANS[i] ? darshanBox : lokBox) : null
         if (pathControl) drawBox()
         else tourWheel()
         reference()
@@ -439,7 +476,7 @@ const LokYatra = (() => {
     /* ---------- the box at each lok, from Earth to Satyalok ---------- */
     let boxStep = null,
         boxTick = null
-    const LANDINGS = [0, 2, 6, MAHA, BHUMA, 8]
+    const LANDINGS = [0, 2, 6, ...HIGH_STOPS, 8]
     const above = i => LANDINGS.find(l => l > i),
         below = i => LANDINGS.findLast(l => l < i)
     const off = to => climb(alt, to)
@@ -500,7 +537,7 @@ const LokYatra = (() => {
         const next = above(alt),
             back = below(alt)
         boxShow(
-            beyond(t('Beyond maya', 'માયાથી પર'), name(alt)) +
+            beyond(realmName(alt), name(alt)) +
                 `<p>${about(alt)}</p><div class="lok-row"><button class="lok-cta">${t('Fly up', 'ઉપર ઊડીએ')}</button><button class="lok-alt">${t('Fly down', 'નીચે ઊડીએ')}</button></div>`,
         )
         boxGo('.lok-cta', () => off(next))
@@ -687,13 +724,17 @@ const LokYatra = (() => {
     const RIDES = ['garud', 'rath', 'viman']
     let ride = 'viman'
     const STOPS = [...destinations, 9]
+    const lastTrip = () => {
+        const saved = get('loks', {}) || {}
+        return { ...saved, at: MOVED[saved.at] ?? saved.at }
+    }
     function intro() {
         reset(0)
         got = 0
         done.clear()
         head()
         rail()
-        const saved = get('loks', {}) || {},
+        const saved = lastTrip(),
             from = STOPS.includes(saved.at) ? saved.at : 0
         scene(() => {
             show(
@@ -1287,7 +1328,7 @@ const LokYatra = (() => {
     // The 3D library is large, so it loads only when a child opens this game.
     async function start3D(here) {
         try {
-            const { createWorld } = await import('./world.js?v=181')
+            const { createWorld } = await import('./world.js?v=187')
             const made = await createWorld(cv, MURTI, CLIMB)
             if (root !== here) return made.dispose()
             world = made
