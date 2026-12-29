@@ -54,7 +54,7 @@ function element(cls = '') {
         pause() { this.playing = false },
         style: {}, hidden: false, textContent: '', disabled: false, clientWidth: 390, clientHeight: 740, attrs: {},
         classList: { add: c => list.add(c), remove: c => list.delete(c), toggle: (c, on) => on ? list.add(c) : list.delete(c), contains: c => list.has(c) },
-        setAttribute(k, v) { this.attrs[k] = v }, addEventListener() {}, focus() {}, setPointerCapture() {}, contains: () => false,
+        setAttribute(k, v) { this.attrs[k] = v }, addEventListener(type, fn) { if (type === 'webglcontextlost') this.lost = fn }, focus() {}, setPointerCapture() {}, contains: () => false,
         get innerHTML() { return html },
         set innerHTML(v) {
             html = v
@@ -73,7 +73,7 @@ function element(cls = '') {
     return el
 }
 const ctx = vm.createContext({
-    lang: 0, console, structuredClone, AbortController, svg: String, art: String, nextIcon: '',
+    performance: { now: () => clock }, lang: 0, console, structuredClone, AbortController, svg: String, art: String, nextIcon: '',
     t: (en, gu) => ctx.lang ? gu : en,
     get: (k, d) => structuredClone(saved.get(k) ?? d),
     save: (k, v) => saved.set(k, structuredClone(v)),
@@ -87,7 +87,7 @@ const ctx = vm.createContext({
     },
     requestAnimationFrame: fn => frames.push(fn), cancelAnimationFrame: () => { frames = [] }
 })
-const code = fs.readFileSync('games/lok-yatra/lok.js', 'utf8'), load = "import('./world.js?v=187')"
+const code = fs.readFileSync('games/lok-yatra/lok.js', 'utf8'), load = "import('./world.js?v=188')"
 assert(code.includes(load))
 vm.runInContext(fs.readFileSync('games/menu.js', 'utf8'), ctx)
 vm.runInContext(fs.readFileSync('games/nitya-seva/aarti.js', 'utf8'), ctx)
@@ -459,6 +459,53 @@ async function play() {
     game.unmount()
     for (const what of ['stop', 'climb', 'path', 'dham', 'fall', 'window', 'choosing']) assert(seen.has(what), what)
     assert(sparkles > 10 && madeWith.length === disposed && madeWith.every(m => m === 'games/nitya-puja/japa-murti.webp'))
+    // If the phone takes the graphics away, the child carries on from the last stop of this journey.
+    ctx.lang = 0
+    const lose = async () => {
+        const main = element(), old = page
+        page = element()
+        Object.defineProperty(main, 'firstElementChild', { value: page })
+        old.parentElement = main
+        old.querySelector('canvas').lost()
+        await new Promise(setImmediate)
+        run(() => frames.length, 1, 'frames after a restart')
+    }
+    const later = () => (clock += 20000)
+    saved.set('loks', { at: 6.733, got: 4, ride: 'rath' })
+    await open()
+    await lose()
+    assert(text().includes('Go on from Vaikunth'), 'the start screen stays the start screen')
+    press('.lok-alt')
+    later()
+    await lose()
+    assert(box().innerHTML.includes('<h2>Vaikunth'))
+    assert.deepEqual([saved.get('loks').got, saved.get('loks').ride], [4, 'rath'])
+    tap('.lok-cta')
+    run(() => snapshot.mode === 'climb' && snapshot.alt > 6.75, 7, 'leave Vaikunth')
+    later()
+    await lose()
+    assert(box().innerHTML.includes('<h2>Vaikunth'), 'a flight goes back to its last stop')
+    await lose()
+    assert(text().includes('Go on from Vaikunth'), 'a second loss straight away shows the start')
+    game.unmount()
+    // A new journey that has only reached Earth does not jump to an older saved place.
+    saved.set('loks', { at: 6, got: 4, ride: 'rath' })
+    await open()
+    press('.lok-cta')
+    press('.lok-alt', 0)
+    press('.lok-cta')
+    later()
+    await lose()
+    assert(box().innerHTML.includes('<h2>Mrutyulok'))
+    game.unmount()
+    saved.set('loks', { at: 9, got: 4, ride: 'rath' })
+    await open()
+    press('.lok-alt')
+    later()
+    await lose()
+    assert(text().includes('Countless muktas'))
+    game.unmount()
+    ctx.lang = 1
     // Without 3D graphics the child sees a friendly note, not an empty sky.
     broken = true
     const log = console.error

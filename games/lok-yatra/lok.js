@@ -455,6 +455,7 @@ const LokYatra = (() => {
         day = 0.25
         seasons = blinkK = 0
         elapsed = backwards ? REST : 0
+        trip = i
         if (i) keep(i)
         boxStep = i < 8 ? { 0: earthBox, 2: swargBox, 6: satyaBox }[i] || (DARSHANS[i] ? darshanBox : lokBox) : null
         if (pathControl) drawBox()
@@ -719,7 +720,10 @@ const LokYatra = (() => {
         day = 0.25
     }
 
-    const keep = at => save('loks', { at, got, ride })
+    // The last stop of the journey being played now, or null when there is none to go back to.
+    let trip = null,
+        rescued = -Infinity
+    const keep = at => save('loks', { at: (trip = at), got, ride })
     // The three ways to Bhagwan's dham named in Vachanamrut Gadhada Pratham 1.
     const RIDES = ['garud', 'rath', 'viman']
     let ride = 'viman'
@@ -729,6 +733,7 @@ const LokYatra = (() => {
         return { ...saved, at: MOVED[saved.at] ?? saved.at }
     }
     function intro() {
+        trip = null
         reset(0)
         got = 0
         done.clear()
@@ -1206,6 +1211,7 @@ const LokYatra = (() => {
             )
             go('.lok-alt', i => {
                 save('loks', {})
+                trip = null
                 burst(26)
                 const o = i
                 scene(() => {
@@ -1305,7 +1311,7 @@ const LokYatra = (() => {
         }
     }
 
-    function mount(main) {
+    function mount(main, back) {
         gameMenu('loks')
         main.innerHTML = `<section class="lok"><canvas tabindex="-1" aria-hidden="true"></canvas><div class="lok-veil"></div><div class="lok-earth" aria-hidden="true" hidden></div><div class="lok-maya" aria-hidden="true" hidden><b></b><span></span></div>
     <div class="lok-top"><a class="lok-pill lok-close" href="#play">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</a><div class="lok-pill lok-gifts" role="img"><i aria-hidden="true"></i><span></span></div><div class="lok-ref"></div><button class="lok-pill lok-lang"></button></div>
@@ -1322,24 +1328,28 @@ const LokYatra = (() => {
         words()
         $('.lok-lang').onclick = switchWords
         intro()
+        if (back) resume(back.at, back.got, back.ride)
         raf = requestAnimationFrame(frame)
         start3D(root)
     }
     // The 3D library is large, so it loads only when a child opens this game.
     async function start3D(here) {
         try {
-            const { createWorld } = await import('./world.js?v=187')
+            const { createWorld } = await import('./world.js?v=188')
             const made = await createWorld(cv, MURTI, CLIMB)
             if (root !== here) return made.dispose()
             world = made
             size()
             root.classList.add('ready')
-            // Phones can take the graphics away from a page in the background. Start again from the saved place.
+            // Phones can take the graphics away. Carry on from the last stop, or show the start if it soon happens again.
             cv.addEventListener('webglcontextlost', () => {
                 if (root !== here) return
-                const main = root.parentElement
+                const main = root.parentElement,
+                    now = performance.now(),
+                    back = trip !== null && now - rescued > 15000 ? { at: trip, got, ride } : null
+                rescued = now
                 unmount()
-                mount(main)
+                mount(main, back)
             })
         } catch (error) {
             console.error('Akshar Udaan could not start its 3D scene:', error)

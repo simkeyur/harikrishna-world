@@ -1,5 +1,5 @@
 // The 3D world of Akshar Udaan. lok.js decides what happens; this file only draws it.
-import { loadArt, brahmaPortrait } from './art.js?v=187'
+import { loadArt, brahmaPortrait } from './art.js?v=188'
 import * as THREE from '../../lib/three.module.min.js'
 import {
     TAU,
@@ -34,11 +34,11 @@ import {
     garud,
     rath,
     reshape,
-} from './kit.js?v=187'
-import { pictures, sky, sun, dust, earthMaps, earth } from './space.js?v=187'
-import { createWay, createThrone } from './dham.js?v=187'
-import { createDhams } from './darshan.js?v=187'
-import { createBeyond } from './beyond.js?v=187'
+} from './kit.js?v=188'
+import { pictures, sky, sun, dust, earthMaps, earth } from './space.js?v=188'
+import { createWay, createThrone } from './dham.js?v=188'
+import { createDhams } from './darshan.js?v=188'
+import { createBeyond } from './beyond.js?v=188'
 
 const GAP = 34 // height between two loks
 

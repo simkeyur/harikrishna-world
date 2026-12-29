@@ -2,7 +2,7 @@
 // Mahapurush, Vaikunth and Bhuma Purush. The other dhams are in darshan.js.
 // Heights are counted in loks, like the ride's own height. Sources are in context/brahma-time.md.
 import * as THREE from '../../lib/three.module.min.js'
-import { TAU, GEMS, Kit, beads, random, clamp, ease, box, glow, cloudBank, lotus } from './kit.js?v=187'
+import { TAU, GEMS, Kit, beads, random, clamp, ease, box, glow, cloudBank, lotus } from './kit.js?v=188'
 
 export const NOISE = `float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float soft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -65,51 +65,25 @@ export function createBeyond(m, art, GAP, at) {
     })
 
     /* ---------- Virat-Purush, whose body is this universe ---------- */
-    // No picture is used: a seated form with folded hands, made of stars, inside the golden egg and above its water.
-    // Seven loks are below his waist and seven above (Satsangi Jivan 4.69.39-44).
+    // He sits up in the golden light of the universe, above its water, with seven loks below his waist
+    // and seven above (Satsangi Jivan 4.69.39-44). The light and water have no outline, so they melt into space.
     const virat = place(new THREE.Group(), 0, at.virat * GAP, 0)
-    virat.add(glow(m, '#5a7bff', 30, 0.3), glow(m, '#ffc46a', 15, 0.35))
+    virat.add(glow(m, '#5a7bff', 30, 0.3), glow(m, '#ffc46a', 17, 0.45))
     virat.children[0].position.z = virat.children[1].position.z = -5
-    virat.add(
-        new THREE.Mesh(
-            new THREE.PlaneGeometry(15, 15),
-            material(`uniform float time,fade;varying vec2 p;${NOISE}
-                float limb(vec2 q,vec2 a,vec2 b,float r){vec2 d=b-a;return length(q-a-d*clamp(dot(q-a,d)/dot(d,d),0.,1.))-r;}
-                float join(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
-                float body(vec2 q){q.x=abs(q.x);
-                 float d=length((q-vec2(0.,3.5))*vec2(1.12,.95))-.92;
-                 d=join(d,limb(q,vec2(0.,4.6),vec2(0.,4.9),.34),.3);
-                 d=join(d,limb(q,vec2(0.,2.6),vec2(0.,1.9),.4),.3);
-                 d=join(d,limb(q,vec2(0.,1.5),vec2(.95,1.45),.5),.4);
-                 d=join(d,limb(q,vec2(0.,1.2),vec2(0.,-2.),1.12),.5);
-                 d=join(d,limb(q,vec2(1.4,1.3),vec2(2.05,-.6),.36),.25);
-                 d=join(d,limb(q,vec2(2.05,-.6),vec2(.15,.35),.3),.2);
-                 return join(d,limb(q,vec2(.4,-2.9),vec2(3.1,-3.),.78),.5);}
-                void main(){float d=body(p),inside=smoothstep(.06,-.06,d);
-                 float mist=cloud(p*.8+vec2(time*.06,-time*.04));
-                 vec3 c=mix(vec3(.03,.04,.2),vec3(.28,.16,.6),smoothstep(.3,.8,mist));
-                 for(int k=0;k<2;k++){float z=k==0?3.2:6.;vec2 cell=floor(p*z),f=fract(p*z)-.5;float s=hash(cell+float(k)*31.);
-                  c+=vec3(1.,.93,.78)*step(.72,s)*exp(-dot(f,f)*55.)*(.6+.4*sin(time*2.+s*70.));}
-                 // Seven loks from the feet to the waist, and seven from the waist to the crown.
-                 float low=step(p.y,-1.5),tall=mix(.88,.33,low),row=7.+(p.y+1.5)/tall,lane=(fract(row)-.5)*tall;
-                 float band=exp(-lane*lane*mix(760.,1500.,low))*step(0.,row)*step(row,14.);
-                 c+=mix(vec3(.4,.6,1.),vec3(1.,.8,.4),step(7.,row))*band*(.45+.25*sin(p.x*2.-time+floor(row)));
-                 c+=vec3(1.,.75,.35)*exp(d*5.)*.75*inside;
-                 float halo=exp(-max(d,0.)*1.7)*(1.-inside);
-                 float a=inside*.96+halo*.5*(1.-smoothstep(5.8,7.4,length(p)));
-                 vec3 o=mix(vec3(1.,.72,.3),c,inside);
-                 // The golden egg, with water in its lowest part.
-                 float egg=length((p-vec2(0.,.35))/vec2(5.35,6.7)),shell=exp(-abs(egg-1.)*34.)+.3*exp(-abs(egg-1.)*8.);
-                 float top=-3.7+.1*sin(p.x*2.2+time*1.3)+.06*sin(p.x*4.6-time*1.7);
-                 float water=smoothstep(.05,-.05,p.y-top)*smoothstep(1.,.97,egg);
-                 vec3 wet=mix(vec3(.05,.28,.55),vec3(.3,.72,.92),cloud(p*vec2(.8,2.4)+vec2(time*.2,0.)))+vec3(.5,.6,.5)*exp(-abs(p.y-top)*16.);
-                 o=mix(o,wet,water*.8);a=max(a,water*.8);
-                 o=mix(o,vec3(1.,.8,.38),clamp(shell,0.,1.));a=max(a,clamp(shell,0.,1.));
-                 gl_FragColor=vec4(o,a*fade);
-                 #include <colorspace_fragment>
-                }`),
-        ),
+    const viratSea = new THREE.Mesh(
+        new THREE.PlaneGeometry(16, 6),
+        material(`uniform float time,fade;varying vec2 p;${NOISE}
+            void main(){float far=length(vec2(p.x/7.4,(p.y-.4)/2.5)),ripple=cloud(p*vec2(.7,3.6)+vec2(time*.2,time*.1));
+             vec3 c=mix(vec3(.02,.12,.42),vec3(.16,.5,.95),smoothstep(.3,.75,ripple))+vec3(1.,.55,.16)*smoothstep(.42,.8,ripple)*exp(-p.x*p.x*.12);
+             gl_FragColor=vec4(c,smoothstep(1.,.1,far)*.85*fade);
+             #include <colorspace_fragment>
+            }`),
     )
+    viratSea.position.set(0, -4.1, -0.4)
+    const viratForm = art.model('virat-purush', 9.7)
+    viratForm.position.y = -4.25
+    viratForm.children.forEach(o => (o.renderOrder = 1))
+    virat.add(viratSea, viratForm)
 
     /* ---------- Pradhan-Purush: countless pairs of lights, each bringing forth a universe ---------- */
     const pradhan = place(new THREE.Group(), 0, at.pradhan * GAP, 0)
