@@ -39,6 +39,7 @@ async function createWorld(canvas, murti, climb) {
             if (s.choosing) seen.add('choosing')
             seen.add(s.zk < 0.5 ? s.mode : s.inside)
             if (s.seva) seen.add(s.seva)
+            if (s.shower && s.showerT < 1) seen.add('phool')
             if (s.window) seen.add('window')
             return line
         }
@@ -87,7 +88,7 @@ const ctx = vm.createContext({
     },
     requestAnimationFrame: fn => frames.push(fn), cancelAnimationFrame: () => { frames = [] }
 })
-const code = fs.readFileSync('games/lok-yatra/lok.js', 'utf8'), load = "import('./world.js?v=188')"
+const code = fs.readFileSync('games/lok-yatra/lok.js', 'utf8'), load = "import('./world.js?v=189')"
 assert(code.includes(load))
 vm.runInContext(fs.readFileSync('games/menu.js', 'utf8'), ctx)
 vm.runInContext(fs.readFileSync('games/nitya-seva/aarti.js', 'utf8'), ctx)
@@ -333,11 +334,22 @@ async function play() {
         assert(text().includes(say('Harikrishna Maharaj sits', 'હરિકૃષ્ણ મહારાજ બિરાજે')))
         assert.equal(saved.get('loks').got, gifts)
         press('.lok-cta')
+        const picked = saved.get('loks').bag, sum = b => Object.values(b).reduce((a, n) => a + n, 0)
+        assert(gifts > 0 && sum(picked) === gifts)
         for (let i = 0; i < 3; i++) {
             press('.lok-alt', i)
             assert.equal((text().match(/✓/g) || []).length, i + 1)
             run(() => seen.has(['phool', 'thal', 'aarti'][i]), 1, 'seva')
         }
+        // Every collected flower is showered in the same mix, once, and the bucket empties.
+        const count = () => page.querySelector('.lok-gifts').textContent + page.querySelector('.lok-gifts span').textContent
+        run(() => snapshot.showerT === 1, 7, 'shower lands')
+        assert.equal(JSON.stringify(snapshot.shower), JSON.stringify(picked))
+        assert.equal(count(), say('0', '૦'))
+        assert.equal(JSON.stringify([saved.get('loks').got, saved.get('loks').bag, saved.get('loks').gave]), JSON.stringify([0, {}, picked]))
+        press('.lok-alt', 0)
+        assert.equal(snapshot.showerT, 1, 'a second shower is not possible')
+        assert.match(text(), /disabled>✓/)
         const host = page.querySelector('.lok-aarti')
         const dialog = host.querySelector('.sh-aarti')
         const audio = dialog.querySelector('audio')
@@ -504,6 +516,44 @@ async function play() {
     later()
     await lose()
     assert(text().includes('Countless muktas'))
+    game.unmount()
+    ctx.lang = 1
+    // Reopening the game does not fill the bucket again, and the flowers stay at Maharaj's feet.
+    ctx.lang = 0
+    saved.set('loks', { at: 9, got: 0, bag: {}, gave: { lotus: 2, feather: 3 }, ride: 'rath' })
+    await open()
+    press('.lok-alt')
+    press('.lok-cta')
+    press('.lok-cta')
+    assert.match(text(), /disabled>✓ Flowers</)
+    run(() => snapshot.shower, 1, 'flowers still there')
+    assert.deepEqual([snapshot.shower.lotus, snapshot.shower.feather, snapshot.showerT], [2, 3, 1])
+    game.unmount()
+    // An older journey has only a total, and an empty bucket has nothing to shower.
+    saved.set('loks', { at: 9, got: 7, ride: 'rath' })
+    await open()
+    press('.lok-alt')
+    press('.lok-cta')
+    press('.lok-cta')
+    assert(text().includes('Flowers · 7'))
+    press('.lok-alt', 0)
+    assert.equal(JSON.stringify(saved.get('loks').gave), JSON.stringify({ lotus: 2, feather: 3, 'yellow-flower': 1, hibiscus: 1 }))
+    game.unmount()
+    // A new journey starts with an empty bucket and can shower again.
+    await open()
+    press('.lok-cta')
+    press('.lok-alt', 0)
+    press('.lok-cta')
+    run(() => snapshot.shower === null, 1, 'new journey')
+    game.unmount()
+    saved.set('loks', { at: 9, got: 0, ride: 'rath' })
+    await open()
+    press('.lok-alt')
+    press('.lok-cta')
+    press('.lok-cta')
+    assert.match(text(), /disabled>Flowers</)
+    press('.lok-alt', 0)
+    assert(!saved.get('loks').gave)
     game.unmount()
     ctx.lang = 1
     // Without 3D graphics the child sees a friendly note, not an empty sky.

@@ -1,8 +1,8 @@
 // Three dhams of Bhagwan above maya: Badrikashram, Kshirsagar and Shwetdwip.
 // In Shwetdwip Bhagwan is shown as light, because we found no description of His form there. Sources are in context/brahma-time.md.
 import * as THREE from '../../lib/three.module.min.js'
-import { TAU, random, glow, cloudBank, island, mountain, tree, lotus, many, swan } from './kit.js?v=188'
-import { NOISE, LOCAL } from './beyond.js?v=188'
+import { TAU, random, glow, cloudBank, island, mountain, tree, lotus, many, swan } from './kit.js?v=189'
+import { NOISE, LOCAL } from './beyond.js?v=189'
 
 const put = (g, thing, x, y, z, s = 1) => {
     thing.position.set(x, y, z)

@@ -2,7 +2,7 @@
 import * as THREE from '../../lib/three.module.min.js'
 
 const names = [
-    'thaal', 'rose-red', 'rose-pink', 'rose-blush',
+    'thaal',
     'gopi-matki', 'gopi-kalash', 'gopi-phool', 'gopi-manjira',
     'jay', 'vijay', 'lakshmiji', 'radhikaji',
     'gajra', 'gold-wall', 'jewel-floor', 'sunburst', 'harikrishna', 'welcome',

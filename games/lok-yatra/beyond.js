@@ -2,7 +2,7 @@
 // Mahapurush, Vaikunth and Bhuma Purush. The other dhams are in darshan.js.
 // Heights are counted in loks, like the ride's own height. Sources are in context/brahma-time.md.
 import * as THREE from '../../lib/three.module.min.js'
-import { TAU, GEMS, Kit, beads, random, clamp, ease, box, glow, cloudBank, lotus } from './kit.js?v=188'
+import { TAU, GEMS, Kit, beads, random, clamp, ease, box, glow, cloudBank, lotus } from './kit.js?v=189'
 
 export const NOISE = `float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float soft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);

@@ -154,6 +154,35 @@ const LokYatra = (() => {
     const span = () => Math.min(W * 0.36, H * (side() ? 0.37 : 0.255))
     // What floats along the way to collect: pictures in art/, in the order they come.
     const GIFTS = ['lotus', 'feather', 'yellow-flower', 'hibiscus', 'feather']
+    // How many of each kind are in the bucket, and the ones showered on Maharaj, once on each journey.
+    let bag = {},
+        gave = null,
+        showerT = 1
+    const total = b => Object.values(b || {}).reduce((a, n) => a + n, 0)
+    const cleanBag = b => {
+        const out = {}
+        for (const k of new Set(GIFTS)) if (Number.isInteger(b?.[k]) && b[k] > 0) out[k] = b[k]
+        return out
+    }
+    function fill(saved) {
+        got = Number.isInteger(saved?.got) && saved.got > 0 ? saved.got : 0
+        bag = cleanBag(saved?.bag)
+        // Older journeys saved only the total, so share it out in the order gifts come.
+        if (total(bag) !== got) {
+            bag = {}
+            for (let i = 0; i < got; i++) bag[GIFTS[i % GIFTS.length]] = (bag[GIFTS[i % GIFTS.length]] || 0) + 1
+        }
+        gave = total(cleanBag(saved?.gave)) ? cleanBag(saved.gave) : null
+        showerT = 1
+    }
+    function shower() {
+        gave = bag
+        bag = {}
+        got = 0
+        showerT = 0
+        // Saved at once, so closing the game cannot fill the bucket again.
+        keep(9)
+    }
     function plan(from, to) {
         items = []
         const low = high(from),
@@ -201,6 +230,7 @@ const LokYatra = (() => {
             o.hit = 1
             if (o.k === 'gift') {
                 got++
+                bag[o.pic] = (bag[o.pic] || 0) + 1
                 burst(9)
                 head()
             } else slow = 1.1
@@ -219,7 +249,9 @@ const LokYatra = (() => {
     let start = 0
     const burst = n => world?.sparkle(n, state())
     function head() {
-        $('.lok-gifts span').textContent = num(got)
+        // The bucket empties while the flowers fall.
+        const left = got + (showerT < 1 ? Math.round(total(gave) * (1 - clamp(showerT / 0.6))) : 0)
+        $('.lok-gifts span').textContent = num(left)
     }
     const destinations = [8, ...HIGH_STOPS.slice().reverse(), 6, 5, 4, 3, 2, 1, 0]
     const nearest = () => destinations.reduce((a, b) => (Math.abs(high(b) - high(alt)) < Math.abs(high(a) - high(alt)) ? b : a))
@@ -243,7 +275,7 @@ const LokYatra = (() => {
                 if (!done.size) {
                     const saved = lastTrip()
                     if (RIDES.includes(saved.ride)) ride = saved.ride
-                    if (Number.isInteger(saved.got) && saved.got > 0) got = saved.got
+                    fill(saved)
                     head()
                 }
                 const paused = i === 8 && pathControl && !travel
@@ -365,6 +397,8 @@ const LokYatra = (() => {
             wide,
             seva,
             sevaT,
+            shower: gave,
+            showerT,
             riderL: riderL(),
             lean: tx - lx,
             side: side(),
@@ -380,6 +414,10 @@ const LokYatra = (() => {
         raf = requestAnimationFrame(frame)
         if (!world) return
         T += dt
+        if (showerT < 1) {
+            showerT = Math.min(1, showerT + dt / 6)
+            head()
+        }
         const running = !pathControl || travel !== 0
         if (running && fall && !zk) {
             fall.k = Math.min(1, fall.k + dt / (calm ? 1 : 5.5))
@@ -723,7 +761,7 @@ const LokYatra = (() => {
     // The last stop of the journey being played now, or null when there is none to go back to.
     let trip = null,
         rescued = -Infinity
-    const keep = at => save('loks', { at: (trip = at), got, ride })
+    const keep = at => save('loks', { at: (trip = at), got, bag, gave, ride })
     // The three ways to Bhagwan's dham named in Vachanamrut Gadhada Pratham 1.
     const RIDES = ['garud', 'rath', 'viman']
     let ride = 'viman'
@@ -735,7 +773,7 @@ const LokYatra = (() => {
     function intro() {
         trip = null
         reset(0)
-        got = 0
+        fill()
         done.clear()
         head()
         rail()
@@ -748,18 +786,18 @@ const LokYatra = (() => {
             go('.lok-cta', () => rideCard(false, () => arrive(0)))
             // A journey saved before rides existed gets to choose one now.
             go('.lok-alt', () => {
-                const on = () => resume(from, saved.got, ride)
+                const on = () => resume(from, saved, ride)
                 if (!RIDES.includes(saved.ride)) return rideCard(false, on)
                 ride = saved.ride
                 on()
             })
         })
     }
-    function resume(at, n, chosen) {
+    function resume(at, saved, chosen) {
         ride = RIDES.includes(chosen) ? chosen : 'viman'
         const stop = Math.min(at, 8)
         reset(stop)
-        got = Number.isInteger(n) && n > 0 ? n : 0
+        fill(saved)
         for (const i of destinations) if (i <= stop) done.add(i)
         head()
         rail()
@@ -1096,21 +1134,27 @@ const LokYatra = (() => {
                 beyond(t('In the heart of the light', 'એ પ્રકાશની મધ્યમાં'), t('Akshardham', 'અક્ષરધામ')) +
                     `<p>${t('Harikrishna Maharaj sits on a jewelled throne. Everyone here does His darshan and serves Him with love.', 'રત્નજડિત સિંહાસન પર હરિકૃષ્ણ મહારાજ બિરાજે છે. અહીં સૌ પ્રેમથી તેમનાં દર્શન અને સેવા કરે છે.')}</p><div class="lok-row"><button class="lok-cta">${t('Do seva', 'સેવા કરીએ')}</button></div>`,
             )
-            go('.lok-cta', () => sevaCard(new Set()))
+            go('.lok-cta', () => sevaCard(new Set(gave ? ['phool'] : [])))
         })
     }
     function sevaCard(did) {
         scene(() => {
             const O = [
-                ['phool', t('Flowers', 'ફૂલ')],
+                ['phool', t('Flowers', 'ફૂલ') + (gave || !got ? '' : ' · ' + num(got))],
                 ['thal', t('Thal', 'થાળ')],
                 ['aarti', t('Aarti', 'આરતી')],
             ]
             show(
-                `<h2>${t('What will you offer?', 'તમે શું અર્પણ કરશો?')}</h2><div class="lok-row lok-three">${O.map(o => `<button class="lok-alt" aria-pressed="${did.has(o[0])}">${did.has(o[0]) ? '✓ ' : ''}${o[1]}</button>`).join('')}</div>${did.size ? `<div class="lok-row"><button class="lok-cta">${t('What time is it here?', 'અહીં કેટલા વાગ્યા છે?')}</button></div>` : ''}`,
+                `<h2>${t('What will you offer?', 'તમે શું અર્પણ કરશો?')}</h2><div class="lok-row lok-three">${O.map(o => `<button class="lok-alt" aria-pressed="${did.has(o[0])}"${o[0] === 'phool' && (gave || !got) ? ' disabled' : ''}>${did.has(o[0]) ? '✓ ' : ''}${o[1]}</button>`).join('')}</div>${did.size ? `<div class="lok-row"><button class="lok-cta">${t('What time is it here?', 'અહીં કેટલા વાગ્યા છે?')}</button></div>` : ''}`,
                 did.size,
             )
             go('.lok-alt', i => {
+                if (O[i][0] === 'phool') {
+                    if (gave || !got) return
+                    did.add('phool')
+                    shower()
+                    return step()
+                }
                 seva = O[i][0]
                 sevaT = 0
                 did.add(seva)
@@ -1221,7 +1265,7 @@ const LokYatra = (() => {
                         t('Help someone at home', 'હું ઘરમાં મદદ કરીશ'),
                     ][o]
                     show(
-                        `<div class="lok-where">${t('My promise for today', 'આજનો મારો નિયમ')}</div><div class="lok-big">${a}</div><p>${t('Jay Swaminarayan! You collected', 'જય સ્વામિનારાયણ! તમે મહારાજ માટે')} ${num(got)} ${t('flowers and feathers for Maharaj.', 'ફૂલ અને મોરપીંછ ભેગાં કર્યાં.')}</p><div class="lok-row"><button class="lok-alt">${t('Play again', 'ફરી રમીએ')}</button></div>`,
+                        `<div class="lok-where">${t('My promise for today', 'આજનો મારો નિયમ')}</div><div class="lok-big">${a}</div><p>${gave ? t(`Jay Swaminarayan! You showered Maharaj with ${num(total(gave))} flowers and feathers.`, `જય સ્વામિનારાયણ! તમે મહારાજ પર ${num(total(gave))} ફૂલ અને મોરપીંછ વરસાવ્યાં.`) : t(`Jay Swaminarayan! You collected ${num(got)} flowers and feathers for Maharaj.`, `જય સ્વામિનારાયણ! તમે મહારાજ માટે ${num(got)} ફૂલ અને મોરપીંછ ભેગાં કર્યાં.`)}</p><div class="lok-row"><button class="lok-alt">${t('Play again', 'ફરી રમીએ')}</button></div>`,
                     )
                     go('.lok-alt', intro)
                 })
@@ -1328,14 +1372,14 @@ const LokYatra = (() => {
         words()
         $('.lok-lang').onclick = switchWords
         intro()
-        if (back) resume(back.at, back.got, back.ride)
+        if (back) resume(back.at, back, back.ride)
         raf = requestAnimationFrame(frame)
         start3D(root)
     }
     // The 3D library is large, so it loads only when a child opens this game.
     async function start3D(here) {
         try {
-            const { createWorld } = await import('./world.js?v=188')
+            const { createWorld } = await import('./world.js?v=189')
             const made = await createWorld(cv, MURTI, CLIMB)
             if (root !== here) return made.dispose()
             world = made
@@ -1346,7 +1390,7 @@ const LokYatra = (() => {
                 if (root !== here) return
                 const main = root.parentElement,
                     now = performance.now(),
-                    back = trip !== null && now - rescued > 15000 ? { at: trip, got, ride } : null
+                    back = trip !== null && now - rescued > 15000 ? { at: trip, got, bag, gave, ride } : null
                 rescued = now
                 unmount()
                 mount(main, back)

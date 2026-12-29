@@ -31,8 +31,8 @@ import {
     cow,
     peacock,
     diya,
-} from './kit.js?v=188'
-import { sky } from './space.js?v=188'
+} from './kit.js?v=189'
+import { sky } from './space.js?v=189'
 
 export const STEP = 7 // world units for one step of the journey
 const FIRST_GATE = 12.6,
@@ -1132,24 +1132,41 @@ export function createThrone(m, pics, photo) {
     })
 
     /* seva */
-    const r = random(5)
-    const petals = ['rose-red', 'rose-pink', 'rose-blush'].map((name, i) => {
-        const map = m.art.maps[name]
-        const geometry = reshape(new THREE.PlaneGeometry(0.38, 0.38, 5, 5), v => {
-            v.z = v.x * v.x * 1.5 + v.y * v.y * 0.65
-        })
-        const material = new THREE.MeshBasicMaterial({
-            map: map || null, color: map ? 0xffffff : [0xbf123d, 0xef385b, 0xff92ae][i],
-            side: THREE.DoubleSide, alphaTest: 0.42, toneMapped: false,
-        })
-        const mesh = new THREE.InstancedMesh(map ? geometry : new THREE.CircleGeometry(0.13, 10), material, 40)
+    // The shower: the same kinds the child collected, in the same mix, as many as were collected.
+    // A small bucket is repeated so that it still feels like a shower, and a very full one is thinned evenly.
+    const r = random(5),
+        MOST = 120
+    const kinds = Object.fromEntries([['lotus', 0.62], ['feather', 0.95], ['yellow-flower', 0.46], ['hibiscus', 0.56]].map(([name, tall]) => {
+        const map = m.art.maps[name],
+            wide = map ? (tall * map.image.width) / map.image.height : tall
+        const mesh = new THREE.InstancedMesh(
+            map ? new THREE.PlaneGeometry(wide, tall) : new THREE.CircleGeometry(0.2, 10),
+            new THREE.MeshBasicMaterial({ map: map || null, color: map ? 0xffffff : 0xef385b, side: THREE.DoubleSide, alphaTest: 0.42, toneMapped: false }),
+            MOST,
+        )
         mesh.frustumCulled = false
+        mesh.count = 0
         mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-        return mesh
-    })
-    const drops = Array.from({ length: 120 }, () => [
-        (r() - 0.5) * 7, r() * 0.4, 1.4 + r() * 1.6, r() * TAU, 0.75 + r() * 0.7,
+        scene.add(mesh)
+        return [name, mesh]
+    }))
+    const drops = Array.from({ length: MOST }, () => [
+        (r() - 0.5) * 9.4, r() * 0.42, 1.5 + r() * 2.1, r() * TAU, 0.8 + r() * 0.45,
     ])
+    let poured = null,
+        falling = []
+    function mixOf(gave) {
+        const names = Object.keys(kinds).filter(k => gave[k] > 0),
+            all = names.reduce((a, k) => a + gave[k], 0),
+            count = Math.min(MOST, Math.max(40, all)),
+            used = Object.fromEntries(names.map(k => [k, 0]))
+        // Always take the kind that is furthest behind its share, so the mix is even all the way through.
+        return Array.from({ length: all ? count : 0 }, (_, i) => {
+            const k = names.reduce((a, b) => ((gave[b] / all) * (i + 1) - used[b] > (gave[a] / all) * (i + 1) - used[a] ? b : a))
+            used[k]++
+            return k
+        })
+    }
     const o = new THREE.Object3D()
     const thal = m.art.model('thaal', 2.1)
     if (!m.art.maps.thaal) {
@@ -1159,7 +1176,7 @@ export function createThrone(m, pics, photo) {
             dish.add(m.matte, ball(0.24, 12), '#ffab32', 0.6 * Math.cos(i), 0.2, 0.6 * Math.sin(i))
         thal.add(dish.build())
     }
-    scene.add(...petals, thal)
+    scene.add(thal)
 
     const sabha = assembly(m.art)
     scene.add(sabha.group)
@@ -1199,19 +1216,26 @@ export function createThrone(m, pics, photo) {
             rays.material.uniforms.time.value = s.T * s.move
             halo.scale.setScalar(1 + (1 - arrival) * 0.86 + Math.sin(s.T * 0.9) * 0.025 * s.move)
             const k = s.sevaT
-            for (const mesh of petals) mesh.visible = s.seva === 'phool'
-            if (s.seva === 'phool') {
-                drops.forEach(([x, start, z, a, scale], i) => {
-                    const f = s.move ? clamp((k - start) / 0.52) : 1
-                    const flutter = Math.sin(f * 10 + a) * (1 - ease(f))
-                    const landing = z < 1.65 ? 0.72 : 0.34
-                    o.position.set(x + flutter * 0.56, mix(11, landing, f * (0.6 + f * 0.4)), z)
-                    o.rotation.set(-1.18 + flutter * 1.7, flutter * 0.8, a + f * 5)
-                    o.scale.setScalar(scale * (f > 0 ? 1 - ease(clamp((k - 0.92) / 0.08)) : 0))
-                    o.updateMatrix()
-                    petals[i % 3].setMatrixAt(Math.floor(i / 3), o.matrix)
-                })
-                for (const mesh of petals) mesh.instanceMatrix.needsUpdate = true
+            if (poured !== s.shower) {
+                poured = s.shower
+                falling = poured ? mixOf(poured) : []
+            }
+            const next = Object.fromEntries(Object.keys(kinds).map(name => [name, 0]))
+            falling.forEach((name, i) => {
+                const [x, start, z, a, scale] = drops[i],
+                    f = s.move ? clamp((s.showerT - start) / 0.55) : 1,
+                    flutter = Math.sin(f * 10 + a) * (1 - ease(f))
+                // They stay at Maharaj's feet after they land.
+                o.position.set(x + flutter * 0.6, mix(12, (z < 1.65 ? 0.72 : 0.34) + (i % 7) * 0.012, f * (0.6 + f * 0.4)), z)
+                o.rotation.set(-1.05 + flutter * 1.5, flutter * 0.8, a + f * 5)
+                o.scale.setScalar(f > 0 ? scale : 0)
+                o.updateMatrix()
+                kinds[name].setMatrixAt(next[name]++, o.matrix)
+            })
+            for (const [name, mesh] of Object.entries(kinds)) {
+                mesh.count = next[name]
+                mesh.visible = next[name] > 0
+                mesh.instanceMatrix.needsUpdate = true
             }
             thal.visible = s.seva === 'thal'
             const e = s.move ? ease(clamp(k * 2.2)) : 1

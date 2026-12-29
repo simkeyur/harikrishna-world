@@ -223,7 +223,8 @@ body[data-view="loks"] nav {
  background: #dff1e5;
  color: #125340;
 }
-.lok .lok-cta:disabled {
+.lok .lok-cta:disabled,
+.lok .lok-alt:disabled {
  opacity: 0.5;
  cursor: default;
 }
